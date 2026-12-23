@@ -1,0 +1,87 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://holocube.local/schemas/cli-output.schema.json",
+  "title": "Holocube CLI Output Contract Schema (v1.0)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "cli_output_schema",
+    "command",
+    "ok",
+    "exit_code",
+    "runtime_used",
+    "timestamp_utc",
+    "outcome",
+    "data",
+    "error"
+  ],
+  "properties": {
+    "cli_output_schema": { "const": "1.0" },
+    "command": { "type": "string", "minLength": 1 },
+    "ok": { "type": "boolean" },
+    "exit_code": { "type": "integer", "minimum": 0, "maximum": 255 },
+    "runtime_used": { "type": "string", "minLength": 1 },
+    "timestamp_utc": { "type": "string", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$" },
+    "outcome": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["execution_outcome", "verification_level", "certification_status"],
+      "properties": {
+        "execution_outcome": { "enum": ["NOT_STARTED", "BLOCKED", "PARTIALLY_COMPLETED", "COMPLETED", "FAILED"] },
+        "verification_level": { "enum": ["NOT_TESTED", "STRUCTURALLY_VERIFIED", "INTEGRITY_VERIFIED", "INDEPENDENTLY_VERIFIED"] },
+        "certification_status": { "enum": ["NOT_APPLICABLE", "UNCERTIFIED", "CERTIFIED", "WAIVED_BY_CEO_DISCLOSED"] }
+      },
+      "if": {
+        "properties": { "certification_status": { "const": "CERTIFIED" } },
+        "required": ["certification_status"]
+      },
+      "then": {
+        "properties": {
+          "execution_outcome": { "const": "COMPLETED" },
+          "verification_level": { "enum": ["STRUCTURALLY_VERIFIED", "INTEGRITY_VERIFIED", "INDEPENDENTLY_VERIFIED"] }
+        }
+      }
+    },
+    "data": { "type": ["object", "null"] },
+    "error": {
+      "oneOf": [
+        { "type": "null" },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["error_code", "message", "ceo_brief"],
+          "properties": {
+            "error_code": { "type": "string", "minLength": 1 },
+            "message": { "type": "string", "minLength": 1 },
+            "ceo_brief": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["what_happened", "why_holocube_stopped", "risk_if_ignored", "action_required"],
+              "properties": {
+                "what_happened": { "type": "string", "minLength": 1 },
+                "why_holocube_stopped": { "type": "string", "minLength": 1 },
+                "risk_if_ignored": { "type": "string", "minLength": 1 },
+                "action_required": { "type": "string", "minLength": 1 }
+              }
+            }
+          }
+        }
+      ]
+    }
+  },
+  "allOf": [
+    {
+      "if": { "properties": { "ok": { "const": true } }, "required": ["ok"] },
+      "then": { "properties": { "exit_code": { "const": 0 }, "error": { "type": "null" } } }
+    },
+    {
+      "if": { "properties": { "ok": { "const": false } }, "required": ["ok"] },
+      "then": {
+        "properties": {
+          "exit_code": { "enum": [10, 20, 30, 40, 50, 78, 90] },
+          "error": { "type": "object" }
+        }
+      }
+    }
+  ]
+}

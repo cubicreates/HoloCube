@@ -1,0 +1,191 @@
+{
+  "cli_contract_version": "1.0",
+  "cli_output_schema": "1.0",
+  "exit_codes": {
+    "OK": 0,
+    "VALIDATION_FAILED": 10,
+    "CONFLICT_OR_DIVERGENCE": 20,
+    "PRECONDITION_BLOCKED": 30,
+    "SANDBOX_OR_PERMISSION_BLOCKED": 40,
+    "LOCK_CONTENTION_OR_UNCERTAIN": 50,
+    "CAPABILITY_UNAVAILABLE_IN_FALLBACK": 78,
+    "INTERNAL_IO_ERROR": 90
+  },
+  "outcome_axes": {
+    "execution_outcome": ["NOT_STARTED", "BLOCKED", "PARTIALLY_COMPLETED", "COMPLETED", "FAILED"],
+    "verification_level": ["NOT_TESTED", "STRUCTURALLY_VERIFIED", "INTEGRITY_VERIFIED", "INDEPENDENTLY_VERIFIED"],
+    "certification_status": ["NOT_APPLICABLE", "UNCERTIFIED", "CERTIFIED", "WAIVED_BY_CEO_DISCLOSED"]
+  },
+  "commands": {
+    "version": {
+      "implemented_in_milestone": "M0",
+      "currently_implemented": true,
+      "tier0_node_supported": true,
+      "mutates_state": false,
+      "idempotent": true,
+      "retry_class": "Retry-Safe",
+      "requires_sirrp": false,
+      "description": "Report Holocube engine identity, version, milestone, and locked decision range."
+    },
+    "env": {
+      "implemented_in_milestone": "M0",
+      "currently_implemented": true,
+      "tier0_node_supported": true,
+      "mutates_state": false,
+      "idempotent": true,
+      "retry_class": "Retry-Safe",
+      "requires_sirrp": false,
+      "description": "Detect OS, Python/Node/Shell/Git runtimes against runtime-compatibility.json and optionally run non-destructive temp write probe."
+    },
+    "parse-strict-json": {
+      "implemented_in_milestone": "M0",
+      "currently_implemented": true,
+      "tier0_node_supported": true,
+      "mutates_state": false,
+      "idempotent": true,
+      "retry_class": "Retry-Safe",
+      "requires_sirrp": false,
+      "description": "Parse JSON strictly rejecting duplicate keys at any depth, BOM, trailing commas, and non-RFC constants."
+    },
+    "validate-schema": {
+      "implemented_in_milestone": "M0",
+      "currently_implemented": true,
+      "tier0_node_supported": false,
+      "mutates_state": false,
+      "idempotent": true,
+      "retry_class": "Retry-Safe",
+      "requires_sirrp": false,
+      "description": "Validate a JSON payload against a canonical Holocube JSON Schema (Python primary only in M0; Node returns exit 78)."
+    },
+    "validate-path": {
+      "implemented_in_milestone": "M0",
+      "currently_implemented": true,
+      "tier0_node_supported": false,
+      "mutates_state": false,
+      "idempotent": true,
+      "retry_class": "Retry-Safe",
+      "requires_sirrp": false,
+      "description": "Validate path containment, symlink/junction detection, UNC/reserved name blocks, case collisions, and engine-repo guard."
+    },
+    "project": {
+      "implemented_in_milestone": "M1",
+      "currently_implemented": false,
+      "tier0_node_supported": true,
+      "mutates_state": true,
+      "idempotent": false,
+      "retry_class": "Retry-After-Inspection",
+      "requires_sirrp": false,
+      "description": "Initialize, attach, or migrate .holocube project-local workspace (Scheduled for M1)."
+    },
+    "version-branch": {
+      "implemented_in_milestone": "M4",
+      "currently_implemented": false,
+      "tier0_node_supported": false,
+      "mutates_state": true,
+      "idempotent": false,
+      "retry_class": "Retry-After-Inspection",
+      "requires_sirrp": true,
+      "description": "Multiverse major version branching and status management (Scheduled for M4)."
+    },
+    "handover": {
+      "implemented_in_milestone": "M3",
+      "currently_implemented": false,
+      "tier0_node_supported": true,
+      "mutates_state": true,
+      "idempotent": true,
+      "retry_class": "Retry-Safe",
+      "requires_sirrp": false,
+      "description": "Render, validate, stage, assemble, and repair external AI Mega Prompts and handovers (Scheduled for M3)."
+    },
+    "ledger": {
+      "implemented_in_milestone": "M1",
+      "currently_implemented": false,
+      "tier0_node_supported": true,
+      "mutates_state": true,
+      "idempotent": true,
+      "retry_class": "Retry-With-Key",
+      "requires_sirrp": false,
+      "description": "Host-locked Zone 3 Umbrella Ledger append, verify, sync, and view rebuild (Scheduled for M1)."
+    },
+    "backup": {
+      "implemented_in_milestone": "M1",
+      "currently_implemented": false,
+      "tier0_node_supported": true,
+      "mutates_state": true,
+      "idempotent": false,
+      "retry_class": "Retry-With-Key",
+      "requires_sirrp": false,
+      "description": "Zone 4 sanitized backups, hash verification, external anchors, staged prune, and Level 3 test-restore (Scheduled for M1)."
+    },
+    "recover": {
+      "implemented_in_milestone": "M2",
+      "currently_implemented": false,
+      "tier0_node_supported": false,
+      "mutates_state": true,
+      "idempotent": false,
+      "retry_class": "Non-Retryable-New-Auth-Required",
+      "requires_sirrp": true,
+      "description": "Inspect damaged workspaces and perform SIRRP-protected restoration (Scheduled for M2)."
+    },
+    "sirrp": {
+      "implemented_in_milestone": "M2",
+      "currently_implemented": false,
+      "tier0_node_supported": true,
+      "mutates_state": true,
+      "idempotent": false,
+      "retry_class": "Retry-After-Inspection",
+      "requires_sirrp": false,
+      "description": "SIRRP transaction journal begin, step, end, abort, reconcile, and status (Scheduled for M2)."
+    },
+    "guard": {
+      "implemented_in_milestone": "M3",
+      "currently_implemented": false,
+      "tier0_node_supported": true,
+      "mutates_state": false,
+      "idempotent": true,
+      "retry_class": "Retry-Safe",
+      "requires_sirrp": false,
+      "description": "Protected-tree integrity snapshots and departmental accountability gate checks (Scheduled for M3)."
+    },
+    "install": {
+      "implemented_in_milestone": "M5",
+      "currently_implemented": false,
+      "tier0_node_supported": true,
+      "mutates_state": true,
+      "idempotent": true,
+      "retry_class": "Retry-After-Inspection",
+      "requires_sirrp": false,
+      "description": "Transactional installation of Holocube core and platform adapters (Scheduled for M5)."
+    },
+    "update": {
+      "implemented_in_milestone": "M5",
+      "currently_implemented": false,
+      "tier0_node_supported": true,
+      "mutates_state": true,
+      "idempotent": true,
+      "retry_class": "Retry-After-Inspection",
+      "requires_sirrp": false,
+      "description": "Transactional update with 4-way customization triage (Scheduled for M5)."
+    },
+    "uninstall": {
+      "implemented_in_milestone": "M5",
+      "currently_implemented": false,
+      "tier0_node_supported": true,
+      "mutates_state": true,
+      "idempotent": true,
+      "retry_class": "Retry-Safe",
+      "requires_sirrp": false,
+      "description": "Ownership-aware removal preserving company, projects, and backups (Scheduled for M5)."
+    },
+    "diag": {
+      "implemented_in_milestone": "M5",
+      "currently_implemented": false,
+      "tier0_node_supported": false,
+      "mutates_state": false,
+      "idempotent": true,
+      "retry_class": "Retry-Safe",
+      "requires_sirrp": false,
+      "description": "Context-budget, permission, and adapter diagnostics (Scheduled for M5)."
+    }
+  }
+}

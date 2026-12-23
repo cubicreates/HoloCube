@@ -1,0 +1,95 @@
+{
+  "vectors": [
+    {
+      "id": "M0-JSON-01",
+      "description": "Valid nested JSON object with arrays and escapes",
+      "raw": "{\"protocol\": \"holocube_envelope_v1\", \"attachments\": [{\"path\": \"a.md\", \"tier\": \"essential\"}], \"ok\": true, \"count\": 2}",
+      "expect_ok": true,
+      "expect_error_code": null
+    },
+    {
+      "id": "M0-JSON-02",
+      "description": "Duplicate root key rejected",
+      "raw": "{\"protocol\": \"holocube_envelope_v1\", \"protocol\": \"other\"}",
+      "expect_ok": false,
+      "expect_error_code": "DUPLICATE_JSON_KEY"
+    },
+    {
+      "id": "M0-JSON-03",
+      "description": "Duplicate nested object key rejected",
+      "raw": "{\"meta\": {\"a\": 1, \"b\": {\"x\": 10, \"x\": 20}}}",
+      "expect_ok": false,
+      "expect_error_code": "DUPLICATE_JSON_KEY"
+    },
+    {
+      "id": "M0-JSON-04",
+      "description": "Duplicate key inside attachment_attestations array item rejected",
+      "raw": "{\"attachment_attestations\": [{\"path\": \"PRD.md\", \"tier\": \"essential\", \"tier\": \"recommended\"}]}",
+      "expect_ok": false,
+      "expect_error_code": "DUPLICATE_JSON_KEY"
+    },
+    {
+      "id": "M0-JSON-05",
+      "description": "Unicode-escaped duplicate key rejected",
+      "raw": "{\"key\": 1, \"\\u006bey\": 2}",
+      "expect_ok": false,
+      "expect_error_code": "DUPLICATE_JSON_KEY"
+    },
+    {
+      "id": "M0-JSON-06",
+      "description": "Single __proto__ key permitted safely without prototype pollution",
+      "raw": "{\"__proto__\": {\"safe\": true}}",
+      "expect_ok": true,
+      "expect_error_code": null
+    },
+    {
+      "id": "M0-JSON-07",
+      "description": "Duplicate __proto__ key rejected",
+      "raw": "{\"__proto__\": 1, \"__proto__\": 2}",
+      "expect_ok": false,
+      "expect_error_code": "DUPLICATE_JSON_KEY"
+    },
+    {
+      "id": "M0-JSON-08",
+      "description": "UTF-8 BOM rejected",
+      "raw": "\ufeff{\"ok\": true}",
+      "expect_ok": false,
+      "expect_error_code": "INVALID_JSON_SYNTAX"
+    },
+    {
+      "id": "M0-JSON-09",
+      "description": "Trailing comma rejected",
+      "raw": "{\"ok\": true,}",
+      "expect_ok": false,
+      "expect_error_code": "INVALID_JSON_SYNTAX"
+    },
+    {
+      "id": "M0-JSON-10",
+      "description": "Unquoted object key rejected",
+      "raw": "{ok: true}",
+      "expect_ok": false,
+      "expect_error_code": "INVALID_JSON_SYNTAX"
+    },
+    {
+      "id": "M0-JSON-11",
+      "description": "Truncated JSON rejected",
+      "raw": "{\"protocol\": \"holocube_envelope_v1\"",
+      "expect_ok": false,
+      "expect_error_code": "INVALID_JSON_SYNTAX"
+    },
+    {
+      "id": "M0-JSON-12",
+      "description": "Non-RFC NaN constant rejected",
+      "raw": "{\"val\": NaN}",
+      "expect_ok": false,
+      "expect_error_code": "INVALID_JSON_SYNTAX"
+    },
+    {
+      "id": "M0-JSON-13",
+      "description": "Leading zero in number rejected",
+      "raw": "{\"num\": 01}",
+      "expect_ok": false,
+      "expect_error_code": "INVALID_JSON_SYNTAX"
+    }
+  ]
+}

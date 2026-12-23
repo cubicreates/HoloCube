@@ -1,0 +1,199 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://holocube.local/schemas/handover-envelope.schema.json",
+  "title": "Holocube Handover Envelope Schema (holocube_envelope_v1)",
+  "oneOf": [
+    { "$ref": "#/$defs/outboundMegaPrompt" },
+    { "$ref": "#/$defs/inboundHandover" },
+    { "$ref": "#/$defs/repairPatch" }
+  ],
+  "$defs": {
+    "deptEnum": {
+      "enum": ["Holocube-HQ", "Planning", "Resourcing", "Design", "Development", "QA", "Deployment", "Maintenance", "Marketing", "SecOps", "Todd", "Mediator"]
+    },
+    "expectedAttachment": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["path", "tier", "expected_revision_token"],
+      "properties": {
+        "path": { "type": "string", "minLength": 1 },
+        "tier": { "enum": ["inline", "essential", "recommended"] },
+        "expected_revision_token": { "type": "string", "minLength": 1 }
+      }
+    },
+    "attachmentAttestation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "path",
+        "tier",
+        "ceo_supplied",
+        "ai_self_reported_read",
+        "echoed_revision_token",
+        "extracted_key_constraints"
+      ],
+      "properties": {
+        "path": { "type": "string", "minLength": 1 },
+        "tier": { "enum": ["inline", "essential", "recommended"] },
+        "ceo_supplied": { "type": "boolean" },
+        "ai_self_reported_read": { "type": "boolean" },
+        "echoed_revision_token": { "type": ["string", "null"] },
+        "extracted_key_constraints": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 }
+        }
+      }
+    },
+    "outboundMegaPrompt": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "protocol",
+        "schema_version",
+        "envelope_kind",
+        "handover_id",
+        "handover_type",
+        "project_id",
+        "project_slug",
+        "version_id",
+        "version_label",
+        "project_classification",
+        "sender_department",
+        "recipient_department",
+        "expected_attachments"
+      ],
+      "properties": {
+        "protocol": { "const": "holocube_envelope_v1" },
+        "schema_version": { "type": "string", "pattern": "^1\\.[0-9]+$" },
+        "envelope_kind": { "const": "outbound_mega_prompt" },
+        "handover_id": { "type": "string", "minLength": 4 },
+        "handover_type": { "enum": ["hq_to_planning", "hq_to_resourcing", "hq_to_marketing", "hq_to_mediator"] },
+        "project_id": { "type": "string", "minLength": 4 },
+        "project_slug": { "type": "string", "minLength": 1 },
+        "version_id": { "type": "string", "minLength": 4 },
+        "version_label": { "type": "string", "minLength": 1 },
+        "project_classification": { "enum": ["TBD", "Mini", "Medium", "Mega"] },
+        "sender_department": { "$ref": "#/$defs/deptEnum" },
+        "recipient_department": { "$ref": "#/$defs/deptEnum" },
+        "multipart_word_target": { "type": "integer", "minimum": 500, "maximum": 20000 },
+        "expected_attachments": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/expectedAttachment" }
+        }
+      }
+    },
+    "inboundHandover": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "protocol",
+        "schema_version",
+        "envelope_kind",
+        "handover_id",
+        "handover_type",
+        "project_id",
+        "project_slug",
+        "version_id",
+        "version_label",
+        "project_classification",
+        "sender_department",
+        "recipient_department",
+        "part",
+        "total_parts",
+        "completeness_status",
+        "attachment_attestations",
+        "decisions_count",
+        "open_questions_blocking"
+      ],
+      "properties": {
+        "protocol": { "const": "holocube_envelope_v1" },
+        "schema_version": { "type": "string", "pattern": "^1\\.[0-9]+$" },
+        "envelope_kind": { "const": "inbound_handover" },
+        "handover_id": { "type": "string", "minLength": 4 },
+        "handover_type": { "enum": ["planning_to_hq", "resourcing_to_hq", "marketing_to_hq", "mediator_to_hq"] },
+        "project_id": { "type": "string", "minLength": 4 },
+        "project_slug": { "type": "string", "minLength": 1 },
+        "version_id": { "type": "string", "minLength": 4 },
+        "version_label": { "type": "string", "minLength": 1 },
+        "project_classification": { "enum": ["TBD", "Mini", "Medium", "Mega"] },
+        "sender_department": { "$ref": "#/$defs/deptEnum" },
+        "recipient_department": { "$ref": "#/$defs/deptEnum" },
+        "external_model_self_report": { "type": ["string", "null"] },
+        "part": { "type": "integer", "minimum": 1 },
+        "total_parts": { "type": "integer", "minimum": 1 },
+        "completeness_status": { "enum": ["complete", "partial_multipart", "blocked_missing_attachments"] },
+        "validation_stage": { "enum": ["UNVALIDATED", "STRUCTURALLY_VALID_PENDING_REVIEW", "SUBSTANTIVELY_ACCEPTED"] },
+        "attachment_attestations": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/attachmentAttestation" }
+        },
+        "decisions_count": { "type": "integer", "minimum": 0 },
+        "open_questions_blocking": { "type": "boolean" }
+      },
+      "if": {
+        "properties": { "handover_type": { "enum": ["resourcing_to_hq", "marketing_to_hq", "mediator_to_hq"] } },
+        "required": ["handover_type"]
+      },
+      "then": {
+        "properties": { "project_classification": { "enum": ["Mini", "Medium", "Mega"] } }
+      }
+    },
+    "repairPatch": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "protocol",
+        "schema_version",
+        "envelope_kind",
+        "repair_id",
+        "target_handover_id",
+        "target_part",
+        "handover_type",
+        "project_id",
+        "project_slug",
+        "version_id",
+        "version_label",
+        "project_classification",
+        "sender_department",
+        "recipient_department",
+        "repair_mode",
+        "repaired_sections",
+        "prior_part_sha256",
+        "repaired_content_sha256",
+        "completeness_status"
+      ],
+      "properties": {
+        "protocol": { "const": "holocube_envelope_v1" },
+        "schema_version": { "type": "string", "pattern": "^1\\.[0-9]+$" },
+        "envelope_kind": { "const": "repair_patch" },
+        "repair_id": { "type": "string", "minLength": 4 },
+        "target_handover_id": { "type": "string", "minLength": 4 },
+        "target_part": { "type": "integer", "minimum": 1 },
+        "handover_type": { "enum": ["planning_to_hq", "resourcing_to_hq", "marketing_to_hq", "mediator_to_hq"] },
+        "project_id": { "type": "string", "minLength": 4 },
+        "project_slug": { "type": "string", "minLength": 1 },
+        "version_id": { "type": "string", "minLength": 4 },
+        "version_label": { "type": "string", "minLength": 1 },
+        "project_classification": { "enum": ["TBD", "Mini", "Medium", "Mega"] },
+        "sender_department": { "$ref": "#/$defs/deptEnum" },
+        "recipient_department": { "$ref": "#/$defs/deptEnum" },
+        "external_model_self_report": { "type": ["string", "null"] },
+        "repair_mode": { "enum": ["append_truncated_tail", "replace_missing_sections", "supply_missing_attestation"] },
+        "repaired_sections": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "type": "string", "minLength": 1 }
+        },
+        "prior_part_sha256": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
+        "repaired_content_sha256": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
+        "completeness_status": { "const": "complete" },
+        "attachment_attestations": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/attachmentAttestation" }
+        },
+        "decisions_count": { "type": "integer", "minimum": 0 },
+        "open_questions_blocking": { "type": "boolean" }
+      }
+    }
+  }
+}

@@ -1,0 +1,61 @@
+{
+  "schema_version": "1.0",
+  "last_verified_date": "2026-12-24",
+  "runtimes": {
+    "python": {
+      "role": "primary_engine",
+      "minimum_supported_version": "3.11.0",
+      "recommended_version": "3.13.5",
+      "tested_versions": ["3.13.5"],
+      "eol_policy": "Maintained upstream CPython bugfix/security releases only; <=3.10 EOL rejected.",
+      "last_verified_date": "2026-12-24",
+      "platform_exceptions": [
+        "Windows hosts may expose Python solely via the `py -3` launcher when `python`/`python3` are absent from PATH."
+      ]
+    },
+    "node": {
+      "role": "tier0_fallback",
+      "minimum_supported_version": "20.11.0",
+      "recommended_version": "22.18.0",
+      "tested_versions": ["22.18.0"],
+      "eol_policy": "Active or Maintenance Node.js LTS releases only; <=18 EOL and odd non-LTS <20 rejected.",
+      "last_verified_date": "2026-12-24",
+      "platform_exceptions": [
+        "Node.js implements Tier-0 safety subset only; unsupported commands return exit code 78."
+      ]
+    },
+    "powershell": {
+      "role": "windows_bootstrap_wrapper",
+      "minimum_supported_version": "5.1.0",
+      "recommended_version": "7.4.0",
+      "tested_versions": ["5.1.26100"],
+      "eol_policy": "Windows PowerShell 5.1 supported as Windows OS built-in bootstrapper; PowerShell 7+ LTS supported cross-platform.",
+      "last_verified_date": "2026-12-24",
+      "platform_exceptions": [
+        "PowerShell 5.1 does not support `&&` / `||` chaining and defaults Out-File UTF8 to BOM; wrappers avoid both."
+      ]
+    },
+    "posix_shell": {
+      "role": "unix_bootstrap_wrapper",
+      "minimum_supported_version": "4.0.0",
+      "recommended_version": "5.2.0",
+      "tested_versions": ["5.2.26"],
+      "eol_policy": "POSIX sh or GNU Bash 4+ for wrapper invocation.",
+      "last_verified_date": "2026-12-24",
+      "platform_exceptions": [
+        "On Windows, POSIX bash is optional (e.g., Git for Windows bash.exe); wrappers never require bash when cmd/pwsh is available."
+      ]
+    },
+    "git": {
+      "role": "optional_vcs_and_worktree_engine",
+      "minimum_supported_version": "2.35.0",
+      "recommended_version": "2.50.1",
+      "tested_versions": ["2.50.1"],
+      "eol_policy": "Maintained Git 2.35+ recommended for worktrees and bundles; Git is recommended but optional per D-14/Blueprint §14.",
+      "last_verified_date": "2026-12-24",
+      "platform_exceptions": [
+        "Codex App/Cloud sandboxes may run in detached-HEAD worktrees where branch/push commands are restricted."
+      ]
+    }
+  }
+}

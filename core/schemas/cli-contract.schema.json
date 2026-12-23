@@ -1,0 +1,56 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://holocube.local/schemas/cli-contract.schema.json",
+  "title": "Holocube CLI Contract Schema",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["cli_contract_version", "cli_output_schema", "exit_codes", "outcome_axes", "commands"],
+  "properties": {
+    "cli_contract_version": { "const": "1.0" },
+    "cli_output_schema": { "const": "1.0" },
+    "exit_codes": {
+      "type": "object",
+      "additionalProperties": { "type": "integer", "minimum": 0, "maximum": 255 }
+    },
+    "outcome_axes": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["execution_outcome", "verification_level", "certification_status"],
+      "properties": {
+        "execution_outcome": { "type": "array", "minItems": 1, "items": { "type": "string" } },
+        "verification_level": { "type": "array", "minItems": 1, "items": { "type": "string" } },
+        "certification_status": { "type": "array", "minItems": 1, "items": { "type": "string" } }
+      }
+    },
+    "commands": {
+      "type": "object",
+      "minProperties": 1,
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "implemented_in_milestone",
+          "currently_implemented",
+          "tier0_node_supported",
+          "mutates_state",
+          "idempotent",
+          "retry_class",
+          "requires_sirrp",
+          "description"
+        ],
+        "properties": {
+          "implemented_in_milestone": { "enum": ["M0", "M1", "M2", "M3", "M4", "M5"] },
+          "currently_implemented": { "type": "boolean" },
+          "tier0_node_supported": { "type": "boolean" },
+          "mutates_state": { "type": "boolean" },
+          "idempotent": { "type": "boolean" },
+          "retry_class": {
+            "enum": ["Retry-Safe", "Retry-With-Key", "Retry-After-Inspection", "Non-Retryable-New-Auth-Required"]
+          },
+          "requires_sirrp": { "type": "boolean" },
+          "description": { "type": "string", "minLength": 1 }
+        }
+      }
+    }
+  }
+}

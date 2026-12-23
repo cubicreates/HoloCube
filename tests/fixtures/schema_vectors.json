@@ -1,0 +1,338 @@
+{
+  "vectors": [
+    {
+      "id": "M0-SCHEMA-01",
+      "schema": "handover-envelope",
+      "expect_valid": true,
+      "payload": {
+        "protocol": "holocube_envelope_v1",
+        "schema_version": "1.0",
+        "envelope_kind": "outbound_mega_prompt",
+        "handover_id": "ho_plan_01",
+        "handover_type": "hq_to_planning",
+        "project_id": "hc_proj_01",
+        "project_slug": "pulsenotes",
+        "version_id": "hc_ver_01",
+        "version_label": "1.0",
+        "project_classification": "TBD",
+        "sender_department": "Holocube-HQ",
+        "recipient_department": "Planning",
+        "expected_attachments": []
+      }
+    },
+    {
+      "id": "M0-SCHEMA-02",
+      "schema": "handover-envelope",
+      "expect_valid": false,
+      "description": "Outbound prompt must reject inbound-only field attachment_attestations",
+      "payload": {
+        "protocol": "holocube_envelope_v1",
+        "schema_version": "1.0",
+        "envelope_kind": "outbound_mega_prompt",
+        "handover_id": "ho_plan_01",
+        "handover_type": "hq_to_planning",
+        "project_id": "hc_proj_01",
+        "project_slug": "pulsenotes",
+        "version_id": "hc_ver_01",
+        "version_label": "1.0",
+        "project_classification": "TBD",
+        "sender_department": "Holocube-HQ",
+        "recipient_department": "Planning",
+        "expected_attachments": [],
+        "attachment_attestations": []
+      }
+    },
+    {
+      "id": "M0-SCHEMA-03",
+      "schema": "handover-envelope",
+      "expect_valid": true,
+      "description": "Inbound planning_to_hq allows TBD classification",
+      "payload": {
+        "protocol": "holocube_envelope_v1",
+        "schema_version": "1.0",
+        "envelope_kind": "inbound_handover",
+        "handover_id": "ho_plan_01",
+        "handover_type": "planning_to_hq",
+        "project_id": "hc_proj_01",
+        "project_slug": "pulsenotes",
+        "version_id": "hc_ver_01",
+        "version_label": "1.0",
+        "project_classification": "TBD",
+        "sender_department": "Planning",
+        "recipient_department": "Holocube-HQ",
+        "part": 1,
+        "total_parts": 1,
+        "completeness_status": "complete",
+        "attachment_attestations": [],
+        "decisions_count": 2,
+        "open_questions_blocking": false
+      }
+    },
+    {
+      "id": "M0-SCHEMA-04",
+      "schema": "handover-envelope",
+      "expect_valid": false,
+      "description": "Inbound resourcing_to_hq forbids TBD classification",
+      "payload": {
+        "protocol": "holocube_envelope_v1",
+        "schema_version": "1.0",
+        "envelope_kind": "inbound_handover",
+        "handover_id": "ho_res_01",
+        "handover_type": "resourcing_to_hq",
+        "project_id": "hc_proj_01",
+        "project_slug": "pulsenotes",
+        "version_id": "hc_ver_01",
+        "version_label": "1.0",
+        "project_classification": "TBD",
+        "sender_department": "Resourcing",
+        "recipient_department": "Holocube-HQ",
+        "part": 1,
+        "total_parts": 1,
+        "completeness_status": "complete",
+        "attachment_attestations": [],
+        "decisions_count": 2,
+        "open_questions_blocking": false
+      }
+    },
+    {
+      "id": "M0-SCHEMA-05",
+      "schema": "handover-envelope",
+      "expect_valid": false,
+      "description": "Inbound part > total_parts rejected",
+      "payload": {
+        "protocol": "holocube_envelope_v1",
+        "schema_version": "1.0",
+        "envelope_kind": "inbound_handover",
+        "handover_id": "ho_res_01",
+        "handover_type": "resourcing_to_hq",
+        "project_id": "hc_proj_01",
+        "project_slug": "pulsenotes",
+        "version_id": "hc_ver_01",
+        "version_label": "1.0",
+        "project_classification": "Mini",
+        "sender_department": "Resourcing",
+        "recipient_department": "Holocube-HQ",
+        "part": 3,
+        "total_parts": 2,
+        "completeness_status": "complete",
+        "attachment_attestations": [],
+        "decisions_count": 1,
+        "open_questions_blocking": false
+      }
+    },
+    {
+      "id": "M0-SCHEMA-06",
+      "schema": "handover-envelope",
+      "expect_valid": true,
+      "description": "Valid repair_patch with 7-field lineage",
+      "payload": {
+        "protocol": "holocube_envelope_v1",
+        "schema_version": "1.0",
+        "envelope_kind": "repair_patch",
+        "repair_id": "rep_01",
+        "target_handover_id": "ho_res_01",
+        "target_part": 1,
+        "handover_type": "resourcing_to_hq",
+        "project_id": "hc_proj_01",
+        "project_slug": "pulsenotes",
+        "version_id": "hc_ver_01",
+        "version_label": "1.0",
+        "project_classification": "Medium",
+        "sender_department": "Resourcing",
+        "recipient_department": "Holocube-HQ",
+        "repair_mode": "append_truncated_tail",
+        "repaired_sections": ["## 5", "## 6"],
+        "prior_part_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "repaired_content_sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "completeness_status": "complete"
+      }
+    },
+    {
+      "id": "M0-SCHEMA-07",
+      "schema": "sirrp-journal",
+      "expect_valid": true,
+      "payload": {
+        "sirrp_schema": "1.1",
+        "tx_id": "tx_01",
+        "project_id": "hc_proj_01",
+        "version_id": "hc_ver_01",
+        "owning_department": "Deployment",
+        "operation_class": "db_migration",
+        "classification_source": "cli_detected_and_dept_declared",
+        "idempotency": "non_idempotent_inspect_before_retry",
+        "state": "IN_FLIGHT",
+        "journal_durability": {
+          "local_journal_fsynced": true,
+          "parent_dir_fsynced": false,
+          "filesystem_note": "NTFS FlushFileBuffers"
+        },
+        "safeguard_status": {
+          "external_backup_snapshot_id": "snap_01",
+          "external_backup_waived_by_ceo": false,
+          "waiver_scope_note": "Backup waiver never waives local SIRRP journal"
+        },
+        "next_session_brief": {
+          "what_was_attempted": "Apply migration 004",
+          "what_to_inspect_first": ["Check schema_migrations"],
+          "safe_actions": ["holocube sirrp status"],
+          "prohibited_actions": ["blind DOWN migration"]
+        },
+        "pre_op_baseline": {
+          "git_head": "abc1234",
+          "clean_tracked_tree_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+          "pre_existing_dirty_state": {
+            "has_uncommitted_work": false,
+            "stash_archive_path": null,
+            "dirty_manifest_sha256": null
+          }
+        },
+        "steps": [
+          {
+            "idx": 1,
+            "id": "apply_004",
+            "idempotent": false,
+            "phase": "INTENT_RECORDED",
+            "intent_utc": "2026-12-24T00:00:00Z",
+            "started_utc": null,
+            "completed_utc": null,
+            "verified_utc": null
+          }
+        ],
+        "verification_evidence": null
+      }
+    },
+    {
+      "id": "M0-SCHEMA-08",
+      "schema": "sirrp-journal",
+      "expect_valid": false,
+      "description": "RECOVERED_COMPENSATED_DISCLOSED requires irreversible_side_effects and verification_evidence",
+      "payload": {
+        "sirrp_schema": "1.1",
+        "tx_id": "tx_02",
+        "project_id": "hc_proj_01",
+        "version_id": "hc_ver_01",
+        "owning_department": "Deployment",
+        "operation_class": "deployment",
+        "classification_source": "department_declared",
+        "idempotency": "non_idempotent_inspect_before_retry",
+        "state": "RECOVERED_COMPENSATED_DISCLOSED",
+        "journal_durability": {
+          "local_journal_fsynced": true,
+          "parent_dir_fsynced": false,
+          "filesystem_note": "NTFS"
+        },
+        "safeguard_status": {
+          "external_backup_snapshot_id": null,
+          "external_backup_waived_by_ceo": true,
+          "waiver_scope_note": "Local journal active"
+        },
+        "next_session_brief": {
+          "what_was_attempted": "Deploy v1",
+          "what_to_inspect_first": ["Check webhook logs"],
+          "safe_actions": ["inspect"],
+          "prohibited_actions": ["claim exact rollback"]
+        },
+        "pre_op_baseline": {
+          "git_head": "abc1234",
+          "clean_tracked_tree_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+          "pre_existing_dirty_state": {
+            "has_uncommitted_work": false,
+            "stash_archive_path": null,
+            "dirty_manifest_sha256": null
+          }
+        },
+        "steps": [
+          {
+            "idx": 1,
+            "id": "cutover",
+            "idempotent": false,
+            "phase": "EXECUTION_COMPLETED",
+            "intent_utc": "2026-12-24T00:00:00Z",
+            "started_utc": "2026-12-24T00:00:01Z",
+            "completed_utc": "2026-12-24T00:00:02Z",
+            "verified_utc": null
+          }
+        ],
+        "verification_evidence": null
+      }
+    },
+    {
+      "id": "M0-SCHEMA-09",
+      "schema": "accountability-contract",
+      "expect_valid": true,
+      "payload": {
+        "contract_schema_version": "1.0",
+        "department_id": "QA",
+        "owns": ["Independent verification"],
+        "permitted_actions": ["Read repo", "Run tests"],
+        "forbidden_actions": ["Modify application source code"],
+        "required_evidence": ["Exact command and exit code"],
+        "writable_canonical_paths": [".holocube/qa/**"],
+        "downstream_recipients": ["Development", "Deployment", "CEO"],
+        "completion_gate_criteria": ["Tree unchanged check PASS"]
+      }
+    },
+    {
+      "id": "M0-SCHEMA-10",
+      "schema": "accountability-contract",
+      "expect_valid": false,
+      "description": "Missing forbidden_actions rejected",
+      "payload": {
+        "contract_schema_version": "1.0",
+        "department_id": "QA",
+        "owns": ["Independent verification"],
+        "permitted_actions": ["Read repo"],
+        "required_evidence": ["Exit code"],
+        "writable_canonical_paths": [".holocube/qa/**"],
+        "downstream_recipients": ["CEO"],
+        "completion_gate_criteria": ["PASS"]
+      }
+    },
+    {
+      "id": "M0-SCHEMA-11",
+      "schema": "platform-evidence-register",
+      "expect_valid": true,
+      "payload": {
+        "register_schema_version": "1.0",
+        "records": [
+          {
+            "record_id": "EV-AGY-CLI-01",
+            "platform": "Google Antigravity",
+            "product_surface": "Antigravity CLI (agy)",
+            "tested_version_or_build": "1.1.27",
+            "capability": "CLI binary present on Windows host",
+            "official_doc_url": "https://antigravity.google/docs/cli/reference.md",
+            "date_checked": "2026-12-24",
+            "evidence_basis": "locally_inspected",
+            "availability": "Native",
+            "enforcement_strength": "Advisory",
+            "known_limitations": "Live Holocube plugin install not yet run in M0",
+            "confidence": "High",
+            "last_verified_date": "2026-12-24"
+          }
+        ]
+      }
+    },
+    {
+      "id": "M0-SCHEMA-12",
+      "schema": "cli-output",
+      "expect_valid": false,
+      "description": "CERTIFIED cannot be combined with NOT_TESTED",
+      "payload": {
+        "cli_output_schema": "1.0",
+        "command": "version",
+        "ok": true,
+        "exit_code": 0,
+        "runtime_used": "python-3.13.5",
+        "timestamp_utc": "2026-12-24T00:00:00Z",
+        "outcome": {
+          "execution_outcome": "COMPLETED",
+          "verification_level": "NOT_TESTED",
+          "certification_status": "CERTIFIED"
+        },
+        "data": {},
+        "error": null
+      }
+    }
+  ]
+}

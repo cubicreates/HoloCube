@@ -1,0 +1,9 @@
+{
+  "sentinel": "holocube_engine_source_v1",
+  "product": "holocube",
+  "repository_identity": "holocube",
+  "is_holocube_engine_source": true,
+  "disable_customer_company_router": true,
+  "preserve_contributor_tooling": true,
+  "architecture_baseline": "Phase 1 v1.0 (D-00..D-25)"
+}

@@ -1,0 +1,71 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://holocube.local/schemas/test-evidence-record.schema.json",
+  "title": "Holocube Eleven-Field Test Evidence Record & Bundle Schema",
+  "oneOf": [
+    { "$ref": "#/$defs/evidenceRecord" },
+    { "$ref": "#/$defs/evidenceBundle" }
+  ],
+  "$defs": {
+    "evidenceRecord": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "test_id",
+        "component_and_version",
+        "environment_and_surface",
+        "preconditions",
+        "procedure",
+        "expected_result",
+        "actual_result",
+        "evidence_or_log_ref",
+        "outcome",
+        "known_limitations",
+        "related_defects"
+      ],
+      "properties": {
+        "test_id": { "type": "string", "minLength": 3 },
+        "component_and_version": { "type": "string", "minLength": 1 },
+        "environment_and_surface": { "type": "string", "minLength": 1 },
+        "preconditions": { "type": "string", "minLength": 1 },
+        "procedure": { "type": "string", "minLength": 1 },
+        "expected_result": { "type": "string", "minLength": 1 },
+        "actual_result": { "type": "string", "minLength": 1 },
+        "evidence_or_log_ref": { "type": "string", "minLength": 1 },
+        "outcome": { "enum": ["PASS", "FAIL", "BLOCKED", "NOT_TESTED"] },
+        "known_limitations": { "type": "string", "minLength": 1 },
+        "related_defects": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 }
+        }
+      }
+    },
+    "evidenceBundle": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["bundle_schema_version", "milestone", "generated_utc", "summary", "records"],
+      "properties": {
+        "bundle_schema_version": { "const": "1.0" },
+        "milestone": { "type": "string", "minLength": 2 },
+        "generated_utc": { "type": "string", "minLength": 1 },
+        "summary": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["total", "pass", "fail", "blocked", "not_tested"],
+          "properties": {
+            "total": { "type": "integer", "minimum": 0 },
+            "pass": { "type": "integer", "minimum": 0 },
+            "fail": { "type": "integer", "minimum": 0 },
+            "blocked": { "type": "integer", "minimum": 0 },
+            "not_tested": { "type": "integer", "minimum": 0 }
+          }
+        },
+        "records": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/$defs/evidenceRecord" }
+        }
+      }
+    }
+  }
+}

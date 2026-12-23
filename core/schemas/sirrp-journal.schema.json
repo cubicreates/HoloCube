@@ -1,0 +1,205 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://holocube.local/schemas/sirrp-journal.schema.json",
+  "title": "Holocube SIRRP Transaction Journal Schema (v1.1)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "sirrp_schema",
+    "tx_id",
+    "project_id",
+    "version_id",
+    "owning_department",
+    "operation_class",
+    "classification_source",
+    "idempotency",
+    "state",
+    "journal_durability",
+    "safeguard_status",
+    "next_session_brief",
+    "pre_op_baseline",
+    "steps",
+    "verification_evidence"
+  ],
+  "properties": {
+    "sirrp_schema": { "const": "1.1" },
+    "tx_id": { "type": "string", "minLength": 4 },
+    "project_id": { "type": "string", "minLength": 4 },
+    "version_id": { "type": "string", "minLength": 4 },
+    "owning_department": { "type": "string", "minLength": 1 },
+    "operation_class": {
+      "enum": [
+        "bulk_refactor",
+        "dependency_upgrade",
+        "db_migration",
+        "deployment",
+        "emergency_patch",
+        "destructive_cleanup",
+        "recover_restore",
+        "version_create"
+      ]
+    },
+    "classification_source": {
+      "enum": ["cli_detected", "department_declared", "cli_detected_and_dept_declared", "elevated_on_ambiguity"]
+    },
+    "idempotency": {
+      "enum": ["idempotent", "retry_with_key", "non_idempotent_inspect_before_retry"]
+    },
+    "state": {
+      "enum": [
+        "PREPARING",
+        "ABORTED_PRE_EXEC",
+        "CHECKPOINTED",
+        "IN_FLIGHT",
+        "VERIFYING_COMPLETION",
+        "SAFE_STOPPING",
+        "PAUSED_AT_SAFE_BOUNDARY",
+        "INTERRUPTED_NEEDS_RECONCILIATION",
+        "ROLLING_BACK",
+        "VERIFYING_ROLLBACK",
+        "RECOVERING_FORWARD",
+        "VERIFYING_RECOVERY",
+        "ROLLBACK_FAILED_QUARANTINED",
+        "RECOVERY_FAILED_QUARANTINED",
+        "ARCHIVING_TERMINAL",
+        "COMPLETED_VERIFIED",
+        "ROLLED_BACK_EXACT_VERIFIED",
+        "RECOVERED_COMPENSATED_DISCLOSED",
+        "RECOVERED_FORWARD_VERIFIED"
+      ]
+    },
+    "journal_durability": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["local_journal_fsynced", "parent_dir_fsynced", "filesystem_note"],
+      "properties": {
+        "local_journal_fsynced": { "type": "boolean" },
+        "parent_dir_fsynced": { "type": "boolean" },
+        "filesystem_note": { "type": "string", "minLength": 1 }
+      }
+    },
+    "safeguard_status": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["external_backup_snapshot_id", "external_backup_waived_by_ceo", "waiver_scope_note"],
+      "properties": {
+        "external_backup_snapshot_id": { "type": ["string", "null"] },
+        "external_backup_waived_by_ceo": { "type": "boolean" },
+        "waiver_scope_note": { "type": "string", "minLength": 1 }
+      }
+    },
+    "next_session_brief": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["what_was_attempted", "what_to_inspect_first", "safe_actions", "prohibited_actions"],
+      "properties": {
+        "what_was_attempted": { "type": "string", "minLength": 1 },
+        "what_to_inspect_first": { "type": "array", "minItems": 1, "items": { "type": "string", "minLength": 1 } },
+        "safe_actions": { "type": "array", "minItems": 1, "items": { "type": "string", "minLength": 1 } },
+        "prohibited_actions": { "type": "array", "minItems": 1, "items": { "type": "string", "minLength": 1 } }
+      }
+    },
+    "pre_op_baseline": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["git_head", "clean_tracked_tree_sha256", "pre_existing_dirty_state"],
+      "properties": {
+        "git_head": { "type": ["string", "null"] },
+        "clean_tracked_tree_sha256": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
+        "pre_existing_dirty_state": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["has_uncommitted_work", "stash_archive_path", "dirty_manifest_sha256"],
+          "properties": {
+            "has_uncommitted_work": { "type": "boolean" },
+            "stash_archive_path": { "type": ["string", "null"] },
+            "dirty_manifest_sha256": { "type": ["string", "null"] }
+          }
+        }
+      }
+    },
+    "steps": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["idx", "id", "idempotent", "phase", "intent_utc", "started_utc", "completed_utc", "verified_utc"],
+        "properties": {
+          "idx": { "type": "integer", "minimum": 1 },
+          "id": { "type": "string", "minLength": 1 },
+          "idempotent": { "type": "boolean" },
+          "phase": {
+            "enum": ["INTENT_RECORDED", "EXECUTION_CONFIRMED_STARTED", "EXECUTION_COMPLETED", "COMPLETION_VERIFIED"]
+          },
+          "intent_utc": { "type": "string", "minLength": 1 },
+          "started_utc": { "type": ["string", "null"] },
+          "completed_utc": { "type": ["string", "null"] },
+          "verified_utc": { "type": ["string", "null"] }
+        }
+      }
+    },
+    "irreversible_side_effects": {
+      "type": "array",
+      "items": { "type": "string", "minLength": 1 }
+    },
+    "verification_evidence": {
+      "oneOf": [
+        { "type": "null" },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["verified_utc", "workspace_tree_sha256", "checks_executed"],
+          "properties": {
+            "verified_utc": { "type": "string", "minLength": 1 },
+            "workspace_tree_sha256": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
+            "checks_executed": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["command", "exit_code", "summary"],
+                "properties": {
+                  "command": { "type": "string", "minLength": 1 },
+                  "exit_code": { "type": "integer" },
+                  "summary": { "type": "string", "minLength": 1 }
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "state": {
+            "enum": [
+              "COMPLETED_VERIFIED",
+              "ROLLED_BACK_EXACT_VERIFIED",
+              "RECOVERED_COMPENSATED_DISCLOSED",
+              "RECOVERED_FORWARD_VERIFIED"
+            ]
+          }
+        },
+        "required": ["state"]
+      },
+      "then": {
+        "properties": { "verification_evidence": { "type": "object" } }
+      }
+    },
+    {
+      "if": {
+        "properties": { "state": { "const": "RECOVERED_COMPENSATED_DISCLOSED" } },
+        "required": ["state"]
+      },
+      "then": {
+        "required": ["irreversible_side_effects"],
+        "properties": { "irreversible_side_effects": { "type": "array", "minItems": 1 } }
+      }
+    }
+  ]
+}

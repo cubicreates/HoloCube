@@ -1,0 +1,49 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://holocube.local/schemas/platform-evidence-register.schema.json",
+  "title": "Holocube Surface-Specific Platform Capability Evidence Register Schema",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["register_schema_version", "records"],
+  "properties": {
+    "register_schema_version": { "const": "1.0" },
+    "records": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "record_id",
+          "platform",
+          "product_surface",
+          "tested_version_or_build",
+          "capability",
+          "official_doc_url",
+          "date_checked",
+          "evidence_basis",
+          "availability",
+          "enforcement_strength",
+          "known_limitations",
+          "confidence",
+          "last_verified_date"
+        ],
+        "properties": {
+          "record_id": { "type": "string", "minLength": 3 },
+          "platform": { "enum": ["Google Antigravity", "Claude Code", "OpenAI Codex", "Generic"] },
+          "product_surface": { "type": "string", "minLength": 1 },
+          "tested_version_or_build": { "type": "string", "minLength": 1 },
+          "capability": { "type": "string", "minLength": 1 },
+          "official_doc_url": { "type": "string", "minLength": 1 },
+          "date_checked": { "type": "string", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$" },
+          "evidence_basis": { "enum": ["documentation_verified", "locally_inspected", "live_tested"] },
+          "availability": { "enum": ["Native", "Adapter-Supported", "Partial", "Manual Fallback", "Unsupported"] },
+          "enforcement_strength": { "enum": ["Preventive", "Detective", "Advisory", "Manual"] },
+          "known_limitations": { "type": "string", "minLength": 1 },
+          "confidence": { "enum": ["High", "Medium-High", "Medium", "Low"] },
+          "last_verified_date": { "type": "string", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$" }
+        }
+      }
+    }
+  }
+}

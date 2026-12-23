@@ -1,0 +1,54 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://holocube.local/schemas/runtime-compatibility.schema.json",
+  "title": "Holocube Runtime Compatibility Manifest Schema",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "last_verified_date", "runtimes"],
+  "properties": {
+    "schema_version": { "const": "1.0" },
+    "last_verified_date": { "type": "string", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$" },
+    "runtimes": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["python", "node", "powershell", "posix_shell", "git"],
+      "properties": {
+        "python": { "$ref": "#/$defs/runtimeEntry" },
+        "node": { "$ref": "#/$defs/runtimeEntry" },
+        "powershell": { "$ref": "#/$defs/runtimeEntry" },
+        "posix_shell": { "$ref": "#/$defs/runtimeEntry" },
+        "git": { "$ref": "#/$defs/runtimeEntry" }
+      }
+    }
+  },
+  "$defs": {
+    "runtimeEntry": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "role",
+        "minimum_supported_version",
+        "recommended_version",
+        "tested_versions",
+        "eol_policy",
+        "last_verified_date",
+        "platform_exceptions"
+      ],
+      "properties": {
+        "role": { "type": "string", "minLength": 1 },
+        "minimum_supported_version": { "type": "string", "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$" },
+        "recommended_version": { "type": "string", "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$" },
+        "tested_versions": {
+          "type": "array",
+          "items": { "type": "string", "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$" }
+        },
+        "eol_policy": { "type": "string", "minLength": 1 },
+        "last_verified_date": { "type": "string", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$" },
+        "platform_exceptions": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 }
+        }
+      }
+    }
+  }
+}
