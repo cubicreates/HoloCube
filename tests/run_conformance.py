@@ -483,26 +483,35 @@ def main() -> int:
             )
         )
 
-    # 6. M0-CLI-01..04: CLI contract, M1+ unimplemented honesty, Node exit 78, and wrappers
-    rc_m1, out_m1, _ = _run_py_cli(["--json", "backup", "list"])
-    obj_m1 = json.loads(out_m1)
-    p_m1 = (
-        rc_m1 == 30
-        and obj_m1["error"]["error_code"] == "MILESTONE_NOT_YET_IMPLEMENTED"
-        and obj_m1["outcome"]["execution_outcome"] == "NOT_STARTED"
-        and obj_m1["outcome"]["verification_level"] == "NOT_TESTED"
-    )
+    # 6. M0-CLI-01..04: CLI contract, M2+ unimplemented honesty, Node exit 78, and wrappers
+    cli_contract = load_file_strict(REPO_ROOT / "core" / "schemas" / "cli-contract.json")
+    unimpl_cmds = [k for k, v in cli_contract["commands"].items() if not v["currently_implemented"]]
+    all_unimpl_ok = True
+    last_rc, last_err = -1, None
+    for ucmd in unimpl_cmds:
+        rc_u, out_u, _ = _run_py_cli(["--json", ucmd, "status"])
+        obj_u = json.loads(out_u)
+        ok_u = (
+            rc_u == 30
+            and obj_u["error"]["error_code"] == "MILESTONE_NOT_YET_IMPLEMENTED"
+            and obj_u["outcome"]["execution_outcome"] == "NOT_STARTED"
+            and obj_u["outcome"]["verification_level"] == "NOT_TESTED"
+        )
+        if not ok_u:
+            all_unimpl_ok = False
+        last_rc = rc_u
+        last_err = obj_u["error"]["error_code"] if obj_u.get("error") else None
     records.append(
         _record(
             test_id="M0-CLI-01",
-            component="holocube_cli 0.1.0-m0",
+            component="holocube_cli",
             surface=surface_label,
-            preconditions="cli-contract.json marks backup currently_implemented=false",
-            procedure="Invoke unimplemented M1 command `backup list`",
-            expected="exit 30 MILESTONE_NOT_YET_IMPLEMENTED, execution_outcome=NOT_STARTED, verification_level=NOT_TESTED",
-            actual=f"exit={rc_m1}, err={obj_m1['error']['error_code']}",
-            log_ref="cli:backup list",
-            outcome="PASS" if p_m1 else "FAIL",
+            preconditions=f"cli-contract.json marks {len(unimpl_cmds)} future commands currently_implemented=false",
+            procedure="Invoke every unimplemented command in cli-contract.json (`<cmd> status`) including `sirrp status`",
+            expected="All unimplemented commands exit 30 MILESTONE_NOT_YET_IMPLEMENTED, execution_outcome=NOT_STARTED, verification_level=NOT_TESTED",
+            actual=f"checked={len(unimpl_cmds)}, all_ok={all_unimpl_ok}, last_exit={last_rc}, last_err={last_err}",
+            log_ref="cli:unimplemented-commands",
+            outcome="PASS" if (all_unimpl_ok and len(unimpl_cmds) > 0) else "FAIL",
         )
     )
 
@@ -525,15 +534,15 @@ def main() -> int:
 
     # Wrapper tests: holocube.cmd, holocube.ps1, and POSIX holocube (via Git Bash)
     cmd_proc = subprocess.run(["cmd", "/c", str(TOOLS_DIR / "wrappers" / "holocube.cmd"), "--json", "version"], capture_output=True, text=True, timeout=15)
-    cmd_err_proc = subprocess.run(["cmd", "/c", str(TOOLS_DIR / "wrappers" / "holocube.cmd"), "--json", "backup", "list"], capture_output=True, text=True, timeout=15)
+    cmd_err_proc = subprocess.run(["cmd", "/c", str(TOOLS_DIR / "wrappers" / "holocube.cmd"), "--json", "sirrp", "status"], capture_output=True, text=True, timeout=15)
     ps_proc = subprocess.run(["powershell", "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", str(TOOLS_DIR / "wrappers" / "holocube.ps1"), "--json", "version"], capture_output=True, text=True, timeout=15)
-    ps_err_proc = subprocess.run(["powershell", "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", str(TOOLS_DIR / "wrappers" / "holocube.ps1"), "--json", "backup", "list"], capture_output=True, text=True, timeout=15)
+    ps_err_proc = subprocess.run(["powershell", "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", str(TOOLS_DIR / "wrappers" / "holocube.ps1"), "--json", "sirrp", "status"], capture_output=True, text=True, timeout=15)
     bash_exe = r"C:\Program Files\Git\bin\bash.exe"
     sh_rc = -1
     sh_err_rc = -1
     if os.path.exists(bash_exe):
         sh_proc = subprocess.run([bash_exe, str(TOOLS_DIR / "wrappers" / "holocube"), "--json", "version"], capture_output=True, text=True, timeout=15)
-        sh_err_proc = subprocess.run([bash_exe, str(TOOLS_DIR / "wrappers" / "holocube"), "--json", "backup", "list"], capture_output=True, text=True, timeout=15)
+        sh_err_proc = subprocess.run([bash_exe, str(TOOLS_DIR / "wrappers" / "holocube"), "--json", "sirrp", "status"], capture_output=True, text=True, timeout=15)
         sh_rc = sh_proc.returncode
         sh_err_rc = sh_err_proc.returncode
     wrappers_ok = (
@@ -546,11 +555,11 @@ def main() -> int:
     records.append(
         _record(
             test_id="M0-CLI-03",
-            component="wrappers (cmd/ps1/sh) 0.1.0-m0",
+            component="wrappers (cmd/ps1/sh)",
             surface=surface_label,
             preconditions="Wrappers exist under core/tools/wrappers/",
-            procedure="Invoke holocube.cmd, holocube.ps1, and POSIX holocube for `--json version` (0) and `--json backup list` (30)",
-            expected="All available wrappers exit 0 on version and propagate exit 30 on unimplemented backup list",
+            procedure="Invoke holocube.cmd, holocube.ps1, and POSIX holocube for `--json version` (0) and `--json sirrp status` (30)",
+            expected="All available wrappers exit 0 on version and propagate exit 30 on unimplemented sirrp status",
             actual=f"cmd={cmd_proc.returncode}/{cmd_err_proc.returncode}, ps1={ps_proc.returncode}/{ps_err_proc.returncode}, sh={sh_rc}/{sh_err_rc}",
             log_ref="core/tools/wrappers/*",
             outcome="PASS" if wrappers_ok else "FAIL",

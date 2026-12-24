@@ -48,7 +48,33 @@
             "enum": ["Retry-Safe", "Retry-With-Key", "Retry-After-Inspection", "Non-Retryable-New-Auth-Required"]
           },
           "requires_sirrp": { "type": "boolean" },
-          "description": { "type": "string", "minLength": 1 }
+          "description": { "type": "string", "minLength": 1 },
+          "subcommands": {
+            "type": "object",
+            "minProperties": 1,
+            "additionalProperties": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "tier0_node_supported",
+                "mutates_state",
+                "idempotent",
+                "retry_class",
+                "requires_sirrp",
+                "description"
+              ],
+              "properties": {
+                "tier0_node_supported": { "type": "boolean" },
+                "mutates_state": { "type": "boolean" },
+                "idempotent": { "type": "boolean" },
+                "retry_class": {
+                  "enum": ["Retry-Safe", "Retry-With-Key", "Retry-After-Inspection", "Non-Retryable-New-Auth-Required"]
+                },
+                "requires_sirrp": { "type": "boolean" },
+                "description": { "type": "string", "minLength": 1 }
+              }
+            }
+          }
         }
       }
     }

@@ -69,13 +69,55 @@
     },
     "project": {
       "implemented_in_milestone": "M1",
-      "currently_implemented": false,
+      "currently_implemented": true,
       "tier0_node_supported": true,
       "mutates_state": true,
       "idempotent": false,
       "retry_class": "Retry-After-Inspection",
       "requires_sirrp": false,
-      "description": "Initialize, attach, or migrate .holocube project-local workspace (Scheduled for M1)."
+      "description": "Initialize, inspect, attach, version, or migrate .holocube project-local workspaces.",
+      "subcommands": {
+        "init": {
+          "tier0_node_supported": true,
+          "mutates_state": true,
+          "idempotent": false,
+          "retry_class": "Retry-After-Inspection",
+          "requires_sirrp": false,
+          "description": "Initialize .holocube/ and register immutable project_id in Zone 3."
+        },
+        "status": {
+          "tier0_node_supported": true,
+          "mutates_state": false,
+          "idempotent": true,
+          "retry_class": "Retry-Safe",
+          "requires_sirrp": false,
+          "description": "Inspect project identity, Zone 3 binding, snapshot divergence, journals, and backups."
+        },
+        "attach": {
+          "tier0_node_supported": true,
+          "mutates_state": true,
+          "idempotent": true,
+          "retry_class": "Retry-After-Inspection",
+          "requires_sirrp": false,
+          "description": "Re-bind relocated/renamed workspace or stage portable ledger snapshot read-only."
+        },
+        "new-version": {
+          "tier0_node_supported": false,
+          "mutates_state": true,
+          "idempotent": false,
+          "retry_class": "Retry-After-Inspection",
+          "requires_sirrp": false,
+          "description": "Create an independent major project version record without implicit decision inheritance."
+        },
+        "migrate": {
+          "tier0_node_supported": false,
+          "mutates_state": true,
+          "idempotent": false,
+          "retry_class": "Retry-After-Inspection",
+          "requires_sirrp": true,
+          "description": "Run explicit SIRRP-journaled project schema migration."
+        }
+      }
     },
     "version-branch": {
       "implemented_in_milestone": "M4",
@@ -99,23 +141,139 @@
     },
     "ledger": {
       "implemented_in_milestone": "M1",
-      "currently_implemented": false,
+      "currently_implemented": true,
       "tier0_node_supported": true,
       "mutates_state": true,
       "idempotent": true,
       "retry_class": "Retry-With-Key",
       "requires_sirrp": false,
-      "description": "Host-locked Zone 3 Umbrella Ledger append, verify, sync, and view rebuild (Scheduled for M1)."
+      "description": "Host-locked Zone 3 Umbrella Ledger append, verify, sync, view rebuild, and snapshot import.",
+      "subcommands": {
+        "append": {
+          "tier0_node_supported": true,
+          "mutates_state": true,
+          "idempotent": true,
+          "retry_class": "Retry-With-Key",
+          "requires_sirrp": false,
+          "description": "Append a hash-chained event to Zone 3 events.jsonl under host-scoped lock."
+        },
+        "verify": {
+          "tier0_node_supported": true,
+          "mutates_state": false,
+          "idempotent": true,
+          "retry_class": "Retry-Safe",
+          "requires_sirrp": false,
+          "description": "Read-only hash-chain, schema, and torn-tail integrity verification."
+        },
+        "sync": {
+          "tier0_node_supported": true,
+          "mutates_state": true,
+          "idempotent": true,
+          "retry_class": "Retry-After-Inspection",
+          "requires_sirrp": false,
+          "description": "Export read-only portable ledger snapshot with divergence detection."
+        },
+        "rebuild-views": {
+          "tier0_node_supported": false,
+          "mutates_state": true,
+          "idempotent": true,
+          "retry_class": "Retry-Safe",
+          "requires_sirrp": false,
+          "description": "Reconstruct all derived Markdown/JSON ledger views from events.jsonl."
+        },
+        "lock-inspect": {
+          "tier0_node_supported": false,
+          "mutates_state": false,
+          "idempotent": true,
+          "retry_class": "Retry-Safe",
+          "requires_sirrp": false,
+          "description": "Inspect Zone 3 ledger lock ownership and host/PID liveness."
+        },
+        "recover-tail": {
+          "tier0_node_supported": false,
+          "mutates_state": true,
+          "idempotent": true,
+          "retry_class": "Retry-After-Inspection",
+          "requires_sirrp": false,
+          "description": "Quarantine a torn trailing JSONL line without losing committed events."
+        },
+        "import-snapshot": {
+          "tier0_node_supported": false,
+          "mutates_state": true,
+          "idempotent": true,
+          "retry_class": "Retry-After-Inspection",
+          "requires_sirrp": false,
+          "description": "Stage or reconcile an imported portable ledger snapshot."
+        }
+      }
     },
     "backup": {
       "implemented_in_milestone": "M1",
-      "currently_implemented": false,
+      "currently_implemented": true,
       "tier0_node_supported": true,
       "mutates_state": true,
       "idempotent": false,
       "retry_class": "Retry-With-Key",
       "requires_sirrp": false,
-      "description": "Zone 4 sanitized backups, hash verification, external anchors, staged prune, and Level 3 test-restore (Scheduled for M1)."
+      "description": "Zone 4 sanitized backups, hash verification, external anchors, test-restore, restore, and staged prune.",
+      "subcommands": {
+        "create": {
+          "tier0_node_supported": true,
+          "mutates_state": true,
+          "idempotent": false,
+          "retry_class": "Retry-With-Key",
+          "requires_sirrp": false,
+          "description": "Create a 5-layer sanitized, hash-chained Zone 4 backup snapshot."
+        },
+        "verify": {
+          "tier0_node_supported": true,
+          "mutates_state": false,
+          "idempotent": true,
+          "retry_class": "Retry-Safe",
+          "requires_sirrp": false,
+          "description": "Verify backup files, catalog hash chain, git bundle, and optional external anchor."
+        },
+        "list": {
+          "tier0_node_supported": true,
+          "mutates_state": false,
+          "idempotent": true,
+          "retry_class": "Retry-Safe",
+          "requires_sirrp": false,
+          "description": "List cataloged snapshots, assurance levels, and any unsealed .staging leftovers."
+        },
+        "anchor": {
+          "tier0_node_supported": true,
+          "mutates_state": true,
+          "idempotent": true,
+          "retry_class": "Retry-Safe",
+          "requires_sirrp": false,
+          "description": "Export a standalone external tamper-evidence anchor digest file."
+        },
+        "test-restore": {
+          "tier0_node_supported": false,
+          "mutates_state": true,
+          "idempotent": true,
+          "retry_class": "Retry-Safe",
+          "requires_sirrp": false,
+          "description": "Run isolated Level 3 restoration test and record verification evidence."
+        },
+        "restore": {
+          "tier0_node_supported": false,
+          "mutates_state": true,
+          "idempotent": false,
+          "retry_class": "Non-Retryable-New-Auth-Required",
+          "requires_sirrp": true,
+          "description": "SIRRP-journaled restore preserving pre-existing dirty worktree files."
+        },
+        "prune": {
+          "tier0_node_supported": false,
+          "mutates_state": true,
+          "idempotent": false,
+          "retry_class": "Retry-After-Inspection",
+          "requires_sirrp": true,
+          "description": "Retention pruning protecting pinned, SIRRP-referenced, and last-known-good backups."
+        }
+      }
     },
     "recover": {
       "implemented_in_milestone": "M2",

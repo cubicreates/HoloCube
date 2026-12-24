@@ -1,0 +1,113 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://holocube.local/schemas/ledger-event.schema.json",
+  "title": "Holocube Umbrella Project Ledger Event & State Schema (v1.0)",
+  "oneOf": [
+    { "$ref": "#/$defs/ledgerEvent" },
+    { "$ref": "#/$defs/ledgerState" }
+  ],
+  "$defs": {
+    "ledgerEvent": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "event_schema_ver",
+        "seq",
+        "event_id",
+        "timestamp_utc",
+        "project_id",
+        "version_id",
+        "actor_department",
+        "event_type",
+        "summary",
+        "payload",
+        "prev_entry_sha256",
+        "entry_sha256"
+      ],
+      "properties": {
+        "event_schema_ver": { "type": "string", "pattern": "^1\\.[0-9]+$" },
+        "seq": { "type": "integer", "minimum": 1 },
+        "event_id": { "type": "string", "minLength": 4 },
+        "timestamp_utc": { "type": "string", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$" },
+        "project_id": { "type": "string", "pattern": "^hc_proj_[a-z0-9]{12,32}$" },
+        "version_id": { "type": ["string", "null"] },
+        "actor_department": {
+          "enum": [
+            "system",
+            "ceo",
+            "planning",
+            "resourcing",
+            "design",
+            "development",
+            "qa",
+            "deployment",
+            "maintenance",
+            "marketing",
+            "secops",
+            "todd",
+            "arbitration"
+          ]
+        },
+        "event_type": {
+          "enum": [
+            "PROJECT_INITIALIZED",
+            "WORKSPACE_REBOUND",
+            "PROJECT_MIGRATED",
+            "VERSION_REGISTERED",
+            "VERSION_STATUS_CHANGED",
+            "DECISION_RECORDED",
+            "MILESTONE_RECORDED",
+            "SRS_AMENDMENT_RECORDED",
+            "SECURITY_EVENT_RECORDED",
+            "MAINTENANCE_EVENT_RECORDED",
+            "ARBITRATION_RECORDED",
+            "BACKUP_CREATED",
+            "BACKUP_TEST_RESTORED",
+            "BACKUP_RESTORED",
+            "BACKUP_PRUNED",
+            "SNAPSHOT_IMPORTED_READONLY",
+            "SNAPSHOT_RECONCILED",
+            "LEDGER_TAIL_RECOVERED"
+          ]
+        },
+        "summary": { "type": "string", "minLength": 1 },
+        "payload": { "type": "object" },
+        "prev_entry_sha256": { "type": "string", "pattern": "^(GENESIS|[a-f0-9]{64})$" },
+        "entry_sha256": { "type": "string", "pattern": "^[a-f0-9]{64}$" }
+      },
+      "if": {
+        "properties": { "seq": { "const": 1 } },
+        "required": ["seq"]
+      },
+      "then": {
+        "properties": { "prev_entry_sha256": { "const": "GENESIS" } }
+      }
+    },
+    "ledgerState": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema_version",
+        "project_id",
+        "rev",
+        "last_seq",
+        "last_event_id",
+        "last_entry_sha256",
+        "imported_snapshot_state",
+        "updated_utc"
+      ],
+      "properties": {
+        "schema_version": { "const": "1.0" },
+        "project_id": { "type": "string", "pattern": "^hc_proj_[a-z0-9]{12,32}$" },
+        "rev": { "type": "integer", "minimum": 0 },
+        "last_seq": { "type": "integer", "minimum": 0 },
+        "last_event_id": { "type": ["string", "null"] },
+        "last_entry_sha256": { "type": "string", "pattern": "^(GENESIS|[a-f0-9]{64})$" },
+        "imported_snapshot_state": {
+          "enum": ["NONE", "READ_ONLY_PENDING_RECONCILIATION", "RECONCILED"]
+        },
+        "updated_utc": { "type": "string", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$" }
+      }
+    }
+  }
+}

@@ -1,0 +1,154 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://holocube.local/schemas/backup-manifest.schema.json",
+  "title": "Holocube Zone 4 Backup Manifest & Catalog Schema (v1.0)",
+  "oneOf": [
+    { "$ref": "#/$defs/backupManifest" },
+    { "$ref": "#/$defs/backupCatalog" }
+  ],
+  "$defs": {
+    "fileHashEntry": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["rel_path", "sha256", "size_bytes"],
+      "properties": {
+        "rel_path": { "type": "string", "minLength": 1 },
+        "sha256": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
+        "size_bytes": { "type": "integer", "minimum": 0 }
+      }
+    },
+    "backupManifest": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "manifest_schema_version",
+        "snapshot_id",
+        "project_id",
+        "version_id",
+        "version_label",
+        "trigger",
+        "pinned",
+        "initial_assurance_level",
+        "created_utc",
+        "idempotency_key",
+        "prev_manifest_sha256",
+        "files",
+        "ledger_files",
+        "git_bundle_included",
+        "git_bundle_sha256",
+        "git_bundle_omitted_reason",
+        "protection_summary",
+        "manifest_body_sha256"
+      ],
+      "properties": {
+        "manifest_schema_version": { "const": "1.0" },
+        "snapshot_id": { "type": "string", "pattern": "^hc_snap_[a-z0-9_]+$" },
+        "project_id": { "type": "string", "pattern": "^hc_proj_[a-z0-9]{12,32}$" },
+        "version_id": { "type": "string", "pattern": "^hc_ver_[a-z0-9_]{6,48}$" },
+        "version_label": { "type": "string", "minLength": 1 },
+        "trigger": {
+          "enum": [
+            "initial",
+            "milestone",
+            "pre_release",
+            "pre_destructive",
+            "security_incident",
+            "final_release",
+            "routine_pre_op"
+          ]
+        },
+        "pinned": { "type": "boolean" },
+        "initial_assurance_level": {
+          "enum": ["DOCUMENTATION_BACKUP", "SOURCE_RECOVERY_SNAPSHOT"]
+        },
+        "created_utc": { "type": "string", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$" },
+        "idempotency_key": { "type": ["string", "null"] },
+        "prev_manifest_sha256": { "type": "string", "pattern": "^(GENESIS|[a-f0-9]{64})$" },
+        "files": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/fileHashEntry" }
+        },
+        "ledger_files": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/fileHashEntry" }
+        },
+        "git_bundle_included": { "type": "boolean" },
+        "git_bundle_sha256": { "type": ["string", "null"] },
+        "git_bundle_omitted_reason": { "type": ["string", "null"] },
+        "protection_summary": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["excluded_count", "redacted_count", "quarantined_count"],
+          "properties": {
+            "excluded_count": { "type": "integer", "minimum": 0 },
+            "redacted_count": { "type": "integer", "minimum": 0 },
+            "quarantined_count": { "type": "integer", "minimum": 0 }
+          }
+        },
+        "manifest_body_sha256": { "type": "string", "pattern": "^[a-f0-9]{64}$" }
+      }
+    },
+    "catalogSnapshotEntry": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "snapshot_id",
+        "manifest_sha256",
+        "prev_manifest_sha256",
+        "trigger",
+        "pinned",
+        "effective_assurance_level",
+        "created_utc",
+        "idempotency_key",
+        "restoration_test_evidence"
+      ],
+      "properties": {
+        "snapshot_id": { "type": "string", "pattern": "^hc_snap_[a-z0-9_]+$" },
+        "manifest_sha256": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
+        "prev_manifest_sha256": { "type": "string", "pattern": "^(GENESIS|[a-f0-9]{64})$" },
+        "trigger": {
+          "enum": [
+            "initial",
+            "milestone",
+            "pre_release",
+            "pre_destructive",
+            "security_incident",
+            "final_release",
+            "routine_pre_op"
+          ]
+        },
+        "pinned": { "type": "boolean" },
+        "effective_assurance_level": {
+          "enum": ["DOCUMENTATION_BACKUP", "SOURCE_RECOVERY_SNAPSHOT", "TESTED_RESTORATION_POINT"]
+        },
+        "created_utc": { "type": "string", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$" },
+        "idempotency_key": { "type": ["string", "null"] },
+        "restoration_test_evidence": { "type": ["object", "null"] }
+      }
+    },
+    "backupCatalog": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "catalog_schema_version",
+        "project_id",
+        "last_manifest_sha256",
+        "snapshots",
+        "prune_audit_log"
+      ],
+      "properties": {
+        "catalog_schema_version": { "const": "1.0" },
+        "project_id": { "type": "string", "pattern": "^hc_proj_[a-z0-9]{12,32}$" },
+        "last_manifest_sha256": { "type": "string", "pattern": "^(GENESIS|[a-f0-9]{64})$" },
+        "snapshots": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/catalogSnapshotEntry" }
+        },
+        "prune_audit_log": {
+          "type": "array",
+          "items": { "type": "object" }
+        }
+      }
+    }
+  }
+}

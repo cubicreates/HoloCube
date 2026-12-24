@@ -11,7 +11,8 @@ The root sentinel file `.holocube-engine-repo` indicates that this directory is 
 3. **No silent runtime installation or host mutations:** Never modify `%LOCALAPPDATA%\holocube`, `~/.holocube`, `~/.gemini`, `~/.claude`, or `~/.codex` during automated tests; use isolated temporary directories.
 4. **Windows & POSIX portability:** On Windows PowerShell 5.1, invoke Python via `py -3` when `python`/`python3` are not on `PATH`. Always write UTF-8 without BOM.
 
-## Running M0 Conformance Tests
+## Running Conformance Tests
 ```powershell
 py -3 tests/run_conformance.py
+py -3 tests/run_m1_conformance.py
 ```
