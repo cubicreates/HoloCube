@@ -34,6 +34,7 @@
     "decision": { "enum": ["ALLOW", "DENY", "ESCALATE_CEO"] },
     "governing_rule": { "type": "string", "minLength": 1 },
     "reason": { "type": "string", "minLength": 1 },
-    "required_next_action": { "type": "string", "minLength": 1 }
+    "required_next_action": { "type": "string", "minLength": 1 },
+    "enforcement_layer": { "enum": ["POLICY_LEVEL", "APPLICATION_LEVEL", "HOST_OS_LEVEL"] }
   }
 }

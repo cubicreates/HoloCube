@@ -121,13 +121,151 @@
     },
     "version-branch": {
       "implemented_in_milestone": "M4",
-      "currently_implemented": false,
+      "currently_implemented": true,
       "tier0_node_supported": false,
       "mutates_state": true,
       "idempotent": false,
       "retry_class": "Retry-After-Inspection",
       "requires_sirrp": true,
-      "description": "Multiverse major version branching and status management (Scheduled for M4)."
+      "description": "Multiverse major version branching, safe switching, comparison, archival, and security maintenance.",
+      "subcommands": {
+        "create": {
+          "tier0_node_supported": false,
+          "mutates_state": true,
+          "idempotent": false,
+          "retry_class": "Retry-After-Inspection",
+          "requires_sirrp": true,
+          "description": "Create an independent major version record and optional Git branch/worktree under SIRRP."
+        },
+        "list": {
+          "tier0_node_supported": false,
+          "mutates_state": false,
+          "idempotent": true,
+          "retry_class": "Retry-Safe",
+          "requires_sirrp": false,
+          "description": "List all registered versions, lifecycle states, and Git branches."
+        },
+        "switch": {
+          "tier0_node_supported": false,
+          "mutates_state": true,
+          "idempotent": true,
+          "retry_class": "Retry-After-Inspection",
+          "requires_sirrp": true,
+          "description": "Safely switch active version and Git branch, blocking dirty working trees."
+        },
+        "set-status": {
+          "tier0_node_supported": false,
+          "mutates_state": true,
+          "idempotent": true,
+          "retry_class": "Retry-Safe",
+          "requires_sirrp": false,
+          "description": "Transition version lifecycle status (active, maintenance, security_only, deprecated, archived)."
+        },
+        "compare": {
+          "tier0_node_supported": false,
+          "mutates_state": false,
+          "idempotent": true,
+          "retry_class": "Retry-Safe",
+          "requires_sirrp": false,
+          "description": "Compare two versions, inherited decisions, maintenance history, and Git diff stat."
+        },
+        "security-maint": {
+          "tier0_node_supported": false,
+          "mutates_state": true,
+          "idempotent": false,
+          "retry_class": "Retry-With-Key",
+          "requires_sirrp": false,
+          "description": "Record security maintenance and backport lineage against an older non-archived version."
+        }
+      }
+    },
+    "specialist": {
+      "implemented_in_milestone": "M4",
+      "currently_implemented": true,
+      "tier0_node_supported": false,
+      "mutates_state": false,
+      "idempotent": true,
+      "retry_class": "Retry-Safe",
+      "requires_sirrp": false,
+      "description": "Inspect canonical Development specialist divisions and enforce permission/ownership boundaries.",
+      "subcommands": {
+        "list": {
+          "tier0_node_supported": false,
+          "mutates_state": false,
+          "idempotent": true,
+          "retry_class": "Retry-Safe",
+          "requires_sirrp": false,
+          "description": "List all 6 canonical specialist divisions under Development."
+        },
+        "check": {
+          "tier0_node_supported": false,
+          "mutates_state": true,
+          "idempotent": true,
+          "retry_class": "Retry-Safe",
+          "requires_sirrp": false,
+          "description": "Check specialist permission ceiling and task file ownership."
+        }
+      }
+    },
+    "task": {
+      "implemented_in_milestone": "M4",
+      "currently_implemented": true,
+      "tier0_node_supported": false,
+      "mutates_state": true,
+      "idempotent": false,
+      "retry_class": "Retry-After-Inspection",
+      "requires_sirrp": false,
+      "description": "Ownership-aware specialist task creation, parallel batch planning, handover, and verified integration.",
+      "subcommands": {
+        "create": {
+          "tier0_node_supported": false,
+          "mutates_state": true,
+          "idempotent": false,
+          "retry_class": "Retry-After-Inspection",
+          "requires_sirrp": false,
+          "description": "Create a specialist task with file-ownership conflict detection."
+        },
+        "plan": {
+          "tier0_node_supported": false,
+          "mutates_state": false,
+          "idempotent": true,
+          "retry_class": "Retry-Safe",
+          "requires_sirrp": false,
+          "description": "Compute parallel-safe batches and detect dependency cycles."
+        },
+        "start": {
+          "tier0_node_supported": false,
+          "mutates_state": true,
+          "idempotent": true,
+          "retry_class": "Retry-Safe",
+          "requires_sirrp": false,
+          "description": "Start a task after verifying all dependencies are INTEGRATED."
+        },
+        "handover": {
+          "tier0_node_supported": false,
+          "mutates_state": true,
+          "idempotent": false,
+          "retry_class": "Retry-After-Inspection",
+          "requires_sirrp": false,
+          "description": "Submit specialist handover verifying no unowned files were modified."
+        },
+        "integrate": {
+          "tier0_node_supported": false,
+          "mutates_state": true,
+          "idempotent": false,
+          "retry_class": "Retry-After-Inspection",
+          "requires_sirrp": false,
+          "description": "Development-Head verified task integration preserving failed attempts."
+        },
+        "status": {
+          "tier0_node_supported": false,
+          "mutates_state": false,
+          "idempotent": true,
+          "retry_class": "Retry-Safe",
+          "requires_sirrp": false,
+          "description": "Inspect all specialist tasks, ownership, and failed integration history."
+        }
+      }
     },
     "handover": {
       "implemented_in_milestone": "M3",
@@ -518,6 +656,14 @@
           "retry_class": "Retry-Safe",
           "requires_sirrp": false,
           "description": "Inspect approval mode, department contracts, and guard audit log."
+        },
+        "exec-checked": {
+          "tier0_node_supported": false,
+          "mutates_state": true,
+          "idempotent": false,
+          "retry_class": "Retry-After-Inspection",
+          "requires_sirrp": false,
+          "description": "Application-level execution wrapper that enforces guard permissions before running a command."
         }
       }
     },

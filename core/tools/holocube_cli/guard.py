@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import os
+import subprocess
 import uuid
 from pathlib import Path
 from typing import Any
@@ -80,6 +81,7 @@ def _record_guard_audit(
     governing_rule: str,
     reason: str,
     required_next_action: str,
+    enforcement_layer: str = "POLICY_LEVEL",
 ) -> dict[str, Any]:
     gd = _guard_dir(pdir)
     rec = {
@@ -97,6 +99,7 @@ def _record_guard_audit(
         "governing_rule": governing_rule,
         "reason": reason,
         "required_next_action": required_next_action,
+        "enforcement_layer": enforcement_layer,
     }
     schema = load_file_strict(schemas_dir() / "guard-decision.schema.json")
     errs = validate_against_schema(rec, schema)
@@ -133,6 +136,7 @@ def guard_check(
     permission: str,
     scope: str = "PROJECT",
     target_project_id: str | None = None,
+    enforcement_layer: str = "POLICY_LEVEL",
 ) -> dict[str, Any]:
     """Enforce departmental boundaries, 5-level permissions, scope isolation, and approval modes."""
     pdir, meta = load_project_identity(project_dir)
@@ -180,6 +184,7 @@ def guard_check(
             governing_rule=rule,
             reason=reason,
             required_next_action=next_act,
+            enforcement_layer=enforcement_layer,
         )
         raise HolocubeError(
             error_code=code,
@@ -209,6 +214,7 @@ def guard_check(
             governing_rule=rule,
             reason=reason,
             required_next_action=next_act,
+            enforcement_layer=enforcement_layer,
         )
         raise HolocubeError(
             error_code=code,
@@ -267,6 +273,8 @@ def guard_check(
 
     # 5. QA read-only protected-path check (even if Read/Analyse allowed, never Modify outside .holocube/qa/)
     norm_res = target_resource.replace("\\", "/")
+    if norm_res.startswith("./"):
+        norm_res = norm_res[2:]
     if dept == "QA" and permission in {"Modify", "Execute", "Administer"}:
         _deny(
             "QA_READONLY_VIOLATION",
@@ -274,6 +282,28 @@ def guard_check(
             f"QA cannot '{permission}' '{target_resource}' during independent verification.",
             "Report defects to Development instead of editing code.",
         )
+
+    # 5b. Path traversal block on PROJECT-scoped resources (M4 guard improvement)
+    if scope == "PROJECT":
+        parts = [pt for pt in norm_res.split("/") if pt]
+        if ".." in parts or norm_res.startswith("/") or (len(norm_res) >= 2 and norm_res[1] == ":"):
+            _deny(
+                "GUARD_PATH_TRAVERSAL_DENIED",
+                "D-18/D-20:Project-Path-Containment",
+                f"Target resource '{target_resource}' escapes the project workspace boundary.",
+                "Use a project-relative path without '..' or drive prefixes.",
+            )
+
+    # 5c. Departmental writable_canonical_paths enforcement on Modify (M4 guard improvement)
+    writable_roots = dept_spec.get("writable_canonical_paths", [])
+    if scope == "PROJECT" and permission == "Modify" and writable_roots and not action.startswith("execute_skill:"):
+        if not any(norm_res == wr.rstrip("/") or norm_res.startswith(wr) for wr in writable_roots):
+            _deny(
+                "DEPARTMENT_PATH_BOUNDARY_DENIED",
+                f"D-18:{dept}-Writable-Path-Boundary",
+                f"{dept} cannot Modify '{norm_res}' (allowed writable paths: {writable_roots}).",
+                f"Route modifications to '{norm_res}' through the owning department.",
+            )
 
     # 6. Production deployment authorization check (D-04, Gate 10)
     if ("production" in action.lower() or "deploy_prod" in action.lower() or "production" in norm_res.lower()) and permission in {"Execute", "Administer"}:
@@ -319,8 +349,56 @@ def guard_check(
         governing_rule=f"D-18:{dept}-Authorized",
         reason=f"{dept} authorized for {permission} on {target_resource} [{scope}] under {mode}.",
         required_next_action="Proceed within authorized scope.",
+        enforcement_layer=enforcement_layer,
     )
     return rec
+
+
+def guard_exec_checked(
+    *,
+    project_dir: str | Path,
+    holocube_home: Path,
+    dept: str,
+    action: str,
+    target_resource: str,
+    permission: str,
+    command_argv: list[str],
+    scope: str = "PROJECT",
+) -> dict[str, Any]:
+    """Application-level execution wrapper: enforces guard_check BEFORE running command_argv."""
+    if not command_argv:
+        raise HolocubeError(
+            error_code="EMPTY_COMMAND",
+            message="No command arguments supplied to `guard exec-checked`.",
+            exit_code=EXIT_VALIDATION_FAILED,
+            ceo_brief=CeoBrief(
+                what_happened="Empty command passed to guarded executor.",
+                why_holocube_stopped="Nothing to execute.",
+                risk_if_ignored="None.",
+                action_required="Pass command arguments after `--`.",
+            ),
+        )
+    rec = guard_check(
+        project_dir=project_dir,
+        holocube_home=holocube_home,
+        dept=dept,
+        action=action,
+        target_resource=target_resource,
+        permission=permission,
+        scope=scope,
+        enforcement_layer="APPLICATION_LEVEL",
+    )
+    pdir, _meta = load_project_identity(project_dir)
+    proc = subprocess.run(command_argv, cwd=str(pdir), shell=False, capture_output=True, text=True, check=False)
+    return {
+        "decision_id": rec["decision_id"],
+        "enforcement_layer": "APPLICATION_LEVEL",
+        "command_argv": command_argv,
+        "exit_code": proc.returncode,
+        "stdout": proc.stdout,
+        "stderr": proc.stderr,
+        "honest_boundary_note": "Application-level wrapper blocks unauthorized commands invoked through Holocube CLI; it does not provide OS-level sandboxing against commands run directly outside Holocube.",
+    }
 
 
 def guard_set_mode(

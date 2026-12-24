@@ -6,13 +6,13 @@
       "platform": "Google Antigravity",
       "product_surface": "Antigravity Desktop App",
       "tested_version_or_build": "2.0 (local docs inspected)",
-      "capability": "Subagent context & workspace isolation + file/shell permission enforcement",
+      "capability": "Subagent context isolation + host tool-approval prompts + Holocube CLI policy/application-level guard",
       "official_doc_url": "https://antigravity.google/docs",
       "date_checked": "2026-12-24",
       "evidence_basis": "locally_inspected",
       "availability": "Native",
-      "enforcement_strength": "Preventive",
-      "known_limitations": "Direct user edits outside agent tool calls bypass agent hooks; detected via guard verify-tree-unchanged.",
+      "enforcement_strength": "Detective",
+      "known_limitations": "Context isolation is NOT OS-level permission isolation. Holocube guard CLI provides policy-level checks and application-level execution wrapping (`guard exec-checked`); direct tool/user edits outside Holocube's wrapper are detected post-hoc via `guard verify-tree-unchanged`. Host tool approvals depend on user settings.",
       "confidence": "High",
       "last_verified_date": "2026-12-24"
     },
@@ -27,7 +27,7 @@
       "evidence_basis": "documentation_verified",
       "availability": "Adapter-Supported",
       "enforcement_strength": "Preventive",
-      "known_limitations": "Not live-tested on this Windows host; user-disabled hooks degrade enforcement to Detective.",
+      "known_limitations": "Not live-tested on this Windows host; user-disabled hooks degrade enforcement to Detective. Context isolation alone does not provide OS filesystem sandboxing.",
       "confidence": "Medium-High",
       "last_verified_date": "2026-12-24"
     },
@@ -42,7 +42,7 @@
       "evidence_basis": "documentation_verified",
       "availability": "Adapter-Supported",
       "enforcement_strength": "Preventive",
-      "known_limitations": "Hooks require explicit user trust; Codex Cloud/Public directory disallows lifecycle hooks (Detective/Advisory only).",
+      "known_limitations": "Hooks require explicit user trust; Codex Cloud/Public directory disallows lifecycle hooks (Detective/Advisory only). Sandbox strength varies by OS and host configuration.",
       "confidence": "Medium-High",
       "last_verified_date": "2026-12-24"
     }

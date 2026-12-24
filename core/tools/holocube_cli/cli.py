@@ -29,6 +29,7 @@ from .errors import (
 from .guard import (
     guard_approve,
     guard_check,
+    guard_exec_checked,
     guard_set_mode,
     guard_snapshot_tree,
     guard_status,
@@ -77,6 +78,16 @@ from .skills_engine import (
     skill_update,
     skill_validate,
 )
+from .specialists import (
+    specialist_check,
+    specialist_list,
+    task_create,
+    task_handover,
+    task_integrate,
+    task_plan,
+    task_start,
+    task_status,
+)
 from .storage import (
     attach_project,
     create_new_version,
@@ -88,6 +99,14 @@ from .storage import (
     zone3_project_dir,
 )
 from .strict_json import load_file_strict, loads_strict
+from .version_branch import (
+    version_branch_compare,
+    version_branch_create,
+    version_branch_list,
+    version_branch_security_maint,
+    version_branch_set_status,
+    version_branch_switch,
+)
 
 
 def _repo_root() -> Path:
@@ -401,6 +420,107 @@ def main(argv: list[str] | None = None) -> int:
 
     p_gst = gd_sub.add_parser("status", help="Inspect guard approval state and audit log")
     p_gst.add_argument("--project-dir", default=".")
+
+    p_gexec = gd_sub.add_parser("exec-checked", help="Application-level guard wrapper before running a command")
+    p_gexec.add_argument("--project-dir", default=".")
+    p_gexec.add_argument("--dept", required=True)
+    p_gexec.add_argument("--action", required=True)
+    p_gexec.add_argument("--target", required=True)
+    p_gexec.add_argument("--permission", required=True)
+    p_gexec.add_argument("--scope", default="PROJECT")
+    p_gexec.add_argument("cmd_argv", nargs=argparse.REMAINDER)
+
+    # M4: version-branch
+    p_vb = sub.add_parser("version-branch", help="Major version branching, safe switching, archival, and security maintenance")
+    vb_sub = p_vb.add_subparsers(dest="subcommand", required=True)
+
+    p_vbcr = vb_sub.add_parser("create", help="Create an independent major version record and optional Git branch")
+    p_vbcr.add_argument("--project-dir", default=".")
+    p_vbcr.add_argument("--version-label", required=True)
+    p_vbcr.add_argument("--parent-version-id", default=None)
+    p_vbcr.add_argument("--branch-name", default=None)
+    p_vbcr.add_argument("--inherit-decision", action="append", default=[])
+    p_vbcr.add_argument("--no-git-branch", action="store_true")
+    p_vbcr.add_argument("--checkout", action="store_true")
+    p_vbcr.add_argument("--worktree-path", default=None)
+
+    p_vbls = vb_sub.add_parser("list", help="List registered versions and lifecycle states")
+    p_vbls.add_argument("--project-dir", default=".")
+
+    p_vbsw = vb_sub.add_parser("switch", help="Safely switch active version and Git branch")
+    p_vbsw.add_argument("--project-dir", default=".")
+    p_vbsw.add_argument("--version-id", required=True)
+
+    p_vbst = vb_sub.add_parser("set-status", help="Transition version lifecycle status")
+    p_vbst.add_argument("--project-dir", default=".")
+    p_vbst.add_argument("--version-id", required=True)
+    p_vbst.add_argument("--status", required=True)
+    p_vbst.add_argument("--reason", required=True)
+
+    p_vbcp = vb_sub.add_parser("compare", help="Compare two versions and branch diff stats")
+    p_vbcp.add_argument("--project-dir", default=".")
+    p_vbcp.add_argument("--from-version", required=True)
+    p_vbcp.add_argument("--to-version", required=True)
+
+    p_vbsm = vb_sub.add_parser("security-maint", help="Record security maintenance on an older version")
+    p_vbsm.add_argument("--project-dir", default=".")
+    p_vbsm.add_argument("--version-id", required=True)
+    p_vbsm.add_argument("--summary", required=True)
+    p_vbsm.add_argument("--severity", required=True)
+    p_vbsm.add_argument("--backport-of", default=None)
+
+    # M4: specialist
+    p_sp = sub.add_parser("specialist", help="Canonical Development specialist divisions and permission checks")
+    sp_sub = p_sp.add_subparsers(dest="subcommand", required=True)
+
+    sp_sub.add_parser("list", help="List all 6 canonical specialist divisions under Development")
+
+    p_spck = sp_sub.add_parser("check", help="Check specialist permission ceiling and task file ownership")
+    p_spck.add_argument("--project-dir", default=".")
+    p_spck.add_argument("--specialist", required=True)
+    p_spck.add_argument("--action", required=True)
+    p_spck.add_argument("--target", required=True)
+    p_spck.add_argument("--permission", required=True)
+    p_spck.add_argument("--task-id", default=None)
+
+    # M4: task
+    p_tk = sub.add_parser("task", help="Ownership-aware specialist task coordination and integration")
+    tk_sub = p_tk.add_subparsers(dest="subcommand", required=True)
+
+    p_tkcr = tk_sub.add_parser("create", help="Create a specialist task with file-ownership conflict check")
+    p_tkcr.add_argument("--project-dir", default=".")
+    p_tkcr.add_argument("--title", required=True)
+    p_tkcr.add_argument("--description", required=True)
+    p_tkcr.add_argument("--specialist", required=True)
+    p_tkcr.add_argument("--owned-file", action="append", required=True)
+    p_tkcr.add_argument("--depends-on", action="append", default=[])
+    p_tkcr.add_argument("--execution-mode", default="parallel")
+    p_tkcr.add_argument("--assigned-by", default="Development-Head")
+
+    p_tkpl = tk_sub.add_parser("plan", help="Compute parallel-safe task execution batches")
+    p_tkpl.add_argument("--project-dir", default=".")
+
+    p_tkst = tk_sub.add_parser("start", help="Start a task after dependencies are integrated")
+    p_tkst.add_argument("--project-dir", default=".")
+    p_tkst.add_argument("--task-id", required=True)
+
+    p_tkho = tk_sub.add_parser("handover", help="Submit structured specialist task handover")
+    p_tkho.add_argument("--project-dir", default=".")
+    p_tkho.add_argument("--task-id", required=True)
+    p_tkho.add_argument("--changes-summary", required=True)
+    p_tkho.add_argument("--file-modified", action="append", required=True)
+    p_tkho.add_argument("--test-results", required=True)
+    p_tkho.add_argument("--handover-id", default=None)
+    p_tkho.add_argument("--unresolved-issue", action="append", default=[])
+
+    p_tkin = tk_sub.add_parser("integrate", help="Development-Head verified task integration")
+    p_tkin.add_argument("--project-dir", default=".")
+    p_tkin.add_argument("--task-id", required=True)
+    p_tkin.add_argument("--actor", required=True)
+    p_tkin.add_argument("--verify-cmd", required=True)
+
+    p_tkl = tk_sub.add_parser("status", help="Inspect specialist tasks and integration history")
+    p_tkl.add_argument("--project-dir", default=".")
 
     # M3: skill
     p_sk = sub.add_parser("skill", help="Reusable skills discovery, validation, loading, update, and promotion")
@@ -731,8 +851,150 @@ def main(argv: list[str] | None = None) -> int:
                 res = guard_verify_tree_unchanged(project_dir=args.project_dir)
             elif sc == "status":
                 res = guard_status(project_dir=args.project_dir)
+            elif sc == "exec-checked":
+                argv_raw = list(args.cmd_argv)
+                if argv_raw and argv_raw[0] == "--":
+                    argv_raw = argv_raw[1:]
+                res = guard_exec_checked(
+                    project_dir=args.project_dir,
+                    holocube_home=hc_home,
+                    dept=args.dept,
+                    action=args.action,
+                    target_resource=args.target,
+                    permission=args.permission,
+                    command_argv=argv_raw,
+                    scope=args.scope,
+                )
             else:
                 raise ValueError(f"Unhandled guard subcommand {sc}")
+            payload = build_success_payload(
+                command=full_cmd,
+                execution_outcome="COMPLETED",
+                verification_level="INTEGRITY_VERIFIED",
+                certification_status="NOT_APPLICABLE",
+                data=res,
+            )
+        elif cmd == "version-branch":
+            hc_home = resolve_holocube_home(args.holocube_home)
+            sc = args.subcommand
+            if sc == "create":
+                res = version_branch_create(
+                    project_dir=args.project_dir,
+                    holocube_home=hc_home,
+                    version_label=args.version_label,
+                    parent_version_id=args.parent_version_id,
+                    branch_name=args.branch_name,
+                    inherit_decisions=args.inherit_decision,
+                    create_git_branch=not bool(args.no_git_branch),
+                    checkout_branch=bool(args.checkout),
+                    worktree_path=args.worktree_path,
+                )
+            elif sc == "list":
+                res = version_branch_list(project_dir=args.project_dir)
+            elif sc == "switch":
+                res = version_branch_switch(
+                    project_dir=args.project_dir,
+                    holocube_home=hc_home,
+                    version_id=args.version_id,
+                )
+            elif sc == "set-status":
+                res = version_branch_set_status(
+                    project_dir=args.project_dir,
+                    holocube_home=hc_home,
+                    version_id=args.version_id,
+                    status=args.status,
+                    reason=args.reason,
+                )
+            elif sc == "compare":
+                res = version_branch_compare(
+                    project_dir=args.project_dir,
+                    from_version_id=args.from_version,
+                    to_version_id=args.to_version,
+                )
+            elif sc == "security-maint":
+                res = version_branch_security_maint(
+                    project_dir=args.project_dir,
+                    holocube_home=hc_home,
+                    version_id=args.version_id,
+                    summary=args.summary,
+                    severity=args.severity,
+                    backport_of_version_id=args.backport_of,
+                )
+            else:
+                raise ValueError(f"Unhandled version-branch subcommand {sc}")
+            payload = build_success_payload(
+                command=full_cmd,
+                execution_outcome="COMPLETED",
+                verification_level="INTEGRITY_VERIFIED",
+                certification_status="NOT_APPLICABLE",
+                data=res,
+            )
+        elif cmd == "specialist":
+            hc_home = resolve_holocube_home(args.holocube_home)
+            sc = args.subcommand
+            if sc == "list":
+                res = specialist_list()
+            elif sc == "check":
+                res = specialist_check(
+                    project_dir=args.project_dir,
+                    holocube_home=hc_home,
+                    specialist=args.specialist,
+                    action=args.action,
+                    target_resource=args.target,
+                    permission=args.permission,
+                    task_id=args.task_id,
+                )
+            else:
+                raise ValueError(f"Unhandled specialist subcommand {sc}")
+            payload = build_success_payload(
+                command=full_cmd,
+                execution_outcome="COMPLETED",
+                verification_level="INTEGRITY_VERIFIED",
+                certification_status="NOT_APPLICABLE",
+                data=res,
+            )
+        elif cmd == "task":
+            hc_home = resolve_holocube_home(args.holocube_home)
+            sc = args.subcommand
+            if sc == "create":
+                res = task_create(
+                    project_dir=args.project_dir,
+                    holocube_home=hc_home,
+                    title=args.title,
+                    description=args.description,
+                    specialist=args.specialist,
+                    owned_files=args.owned_file,
+                    depends_on=args.depends_on,
+                    execution_mode=args.execution_mode,
+                    assigned_by=args.assigned_by,
+                )
+            elif sc == "plan":
+                res = task_plan(project_dir=args.project_dir)
+            elif sc == "start":
+                res = task_start(project_dir=args.project_dir, holocube_home=hc_home, task_id=args.task_id)
+            elif sc == "handover":
+                res = task_handover(
+                    project_dir=args.project_dir,
+                    holocube_home=hc_home,
+                    task_id=args.task_id,
+                    changes_summary=args.changes_summary,
+                    files_modified=args.file_modified,
+                    test_results=args.test_results,
+                    handover_id=args.handover_id,
+                    unresolved_issues=args.unresolved_issue,
+                )
+            elif sc == "integrate":
+                res = task_integrate(
+                    project_dir=args.project_dir,
+                    holocube_home=hc_home,
+                    task_id=args.task_id,
+                    actor=args.actor,
+                    verify_cmd=args.verify_cmd,
+                )
+            elif sc == "status":
+                res = task_status(project_dir=args.project_dir)
+            else:
+                raise ValueError(f"Unhandled task subcommand {sc}")
             payload = build_success_payload(
                 command=full_cmd,
                 execution_outcome="COMPLETED",
@@ -1045,8 +1307,150 @@ def main(argv: list[str] | None = None) -> int:
                 res = guard_verify_tree_unchanged(project_dir=args.project_dir)
             elif sc == "status":
                 res = guard_status(project_dir=args.project_dir)
+            elif sc == "exec-checked":
+                argv_raw = list(args.cmd_argv)
+                if argv_raw and argv_raw[0] == "--":
+                    argv_raw = argv_raw[1:]
+                res = guard_exec_checked(
+                    project_dir=args.project_dir,
+                    holocube_home=hc_home,
+                    dept=args.dept,
+                    action=args.action,
+                    target_resource=args.target,
+                    permission=args.permission,
+                    command_argv=argv_raw,
+                    scope=args.scope,
+                )
             else:
                 raise ValueError(f"Unhandled guard subcommand {sc}")
+            payload = build_success_payload(
+                command=full_cmd,
+                execution_outcome="COMPLETED",
+                verification_level="INTEGRITY_VERIFIED",
+                certification_status="NOT_APPLICABLE",
+                data=res,
+            )
+        elif cmd == "version-branch":
+            hc_home = resolve_holocube_home(args.holocube_home)
+            sc = args.subcommand
+            if sc == "create":
+                res = version_branch_create(
+                    project_dir=args.project_dir,
+                    holocube_home=hc_home,
+                    version_label=args.version_label,
+                    parent_version_id=args.parent_version_id,
+                    branch_name=args.branch_name,
+                    inherit_decisions=args.inherit_decision,
+                    create_git_branch=not bool(args.no_git_branch),
+                    checkout_branch=bool(args.checkout),
+                    worktree_path=args.worktree_path,
+                )
+            elif sc == "list":
+                res = version_branch_list(project_dir=args.project_dir)
+            elif sc == "switch":
+                res = version_branch_switch(
+                    project_dir=args.project_dir,
+                    holocube_home=hc_home,
+                    version_id=args.version_id,
+                )
+            elif sc == "set-status":
+                res = version_branch_set_status(
+                    project_dir=args.project_dir,
+                    holocube_home=hc_home,
+                    version_id=args.version_id,
+                    status=args.status,
+                    reason=args.reason,
+                )
+            elif sc == "compare":
+                res = version_branch_compare(
+                    project_dir=args.project_dir,
+                    from_version_id=args.from_version,
+                    to_version_id=args.to_version,
+                )
+            elif sc == "security-maint":
+                res = version_branch_security_maint(
+                    project_dir=args.project_dir,
+                    holocube_home=hc_home,
+                    version_id=args.version_id,
+                    summary=args.summary,
+                    severity=args.severity,
+                    backport_of_version_id=args.backport_of,
+                )
+            else:
+                raise ValueError(f"Unhandled version-branch subcommand {sc}")
+            payload = build_success_payload(
+                command=full_cmd,
+                execution_outcome="COMPLETED",
+                verification_level="INTEGRITY_VERIFIED",
+                certification_status="NOT_APPLICABLE",
+                data=res,
+            )
+        elif cmd == "specialist":
+            hc_home = resolve_holocube_home(args.holocube_home)
+            sc = args.subcommand
+            if sc == "list":
+                res = specialist_list()
+            elif sc == "check":
+                res = specialist_check(
+                    project_dir=args.project_dir,
+                    holocube_home=hc_home,
+                    specialist=args.specialist,
+                    action=args.action,
+                    target_resource=args.target,
+                    permission=args.permission,
+                    task_id=args.task_id,
+                )
+            else:
+                raise ValueError(f"Unhandled specialist subcommand {sc}")
+            payload = build_success_payload(
+                command=full_cmd,
+                execution_outcome="COMPLETED",
+                verification_level="INTEGRITY_VERIFIED",
+                certification_status="NOT_APPLICABLE",
+                data=res,
+            )
+        elif cmd == "task":
+            hc_home = resolve_holocube_home(args.holocube_home)
+            sc = args.subcommand
+            if sc == "create":
+                res = task_create(
+                    project_dir=args.project_dir,
+                    holocube_home=hc_home,
+                    title=args.title,
+                    description=args.description,
+                    specialist=args.specialist,
+                    owned_files=args.owned_file,
+                    depends_on=args.depends_on,
+                    execution_mode=args.execution_mode,
+                    assigned_by=args.assigned_by,
+                )
+            elif sc == "plan":
+                res = task_plan(project_dir=args.project_dir)
+            elif sc == "start":
+                res = task_start(project_dir=args.project_dir, holocube_home=hc_home, task_id=args.task_id)
+            elif sc == "handover":
+                res = task_handover(
+                    project_dir=args.project_dir,
+                    holocube_home=hc_home,
+                    task_id=args.task_id,
+                    changes_summary=args.changes_summary,
+                    files_modified=args.file_modified,
+                    test_results=args.test_results,
+                    handover_id=args.handover_id,
+                    unresolved_issues=args.unresolved_issue,
+                )
+            elif sc == "integrate":
+                res = task_integrate(
+                    project_dir=args.project_dir,
+                    holocube_home=hc_home,
+                    task_id=args.task_id,
+                    actor=args.actor,
+                    verify_cmd=args.verify_cmd,
+                )
+            elif sc == "status":
+                res = task_status(project_dir=args.project_dir)
+            else:
+                raise ValueError(f"Unhandled task subcommand {sc}")
             payload = build_success_payload(
                 command=full_cmd,
                 execution_outcome="COMPLETED",

@@ -1,0 +1,60 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://holocube.local/schemas/specialist-division.schema.json",
+  "title": "Holocube Specialist Division Definition Schema (v1.0)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "parent_department",
+    "specialists"
+  ],
+  "properties": {
+    "schema_version": { "const": "1.0" },
+    "parent_department": { "const": "Development" },
+    "specialists": {
+      "type": "object",
+      "minProperties": 1,
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "specialist_id",
+          "display_name",
+          "parent_department",
+          "responsibilities",
+          "technical_scope",
+          "allowed_permissions",
+          "allowed_operations",
+          "prohibited_operations",
+          "writable_path_patterns",
+          "required_inputs",
+          "expected_outputs",
+          "typical_dependencies",
+          "handover_obligations",
+          "escalation_rules"
+        ],
+        "properties": {
+          "specialist_id": { "type": "string", "minLength": 2 },
+          "display_name": { "type": "string", "minLength": 2 },
+          "parent_department": { "const": "Development" },
+          "responsibilities": { "type": "array", "items": { "type": "string" }, "minItems": 1 },
+          "technical_scope": { "type": "array", "items": { "type": "string" }, "minItems": 1 },
+          "allowed_permissions": {
+            "type": "array",
+            "items": { "enum": ["Read", "Analyse", "Modify", "Execute"] },
+            "minItems": 1
+          },
+          "allowed_operations": { "type": "array", "items": { "type": "string" }, "minItems": 1 },
+          "prohibited_operations": { "type": "array", "items": { "type": "string" }, "minItems": 1 },
+          "writable_path_patterns": { "type": "array", "items": { "type": "string" }, "minItems": 1 },
+          "required_inputs": { "type": "array", "items": { "type": "string" }, "minItems": 1 },
+          "expected_outputs": { "type": "array", "items": { "type": "string" }, "minItems": 1 },
+          "typical_dependencies": { "type": "array", "items": { "type": "string" } },
+          "handover_obligations": { "type": "array", "items": { "type": "string" }, "minItems": 1 },
+          "escalation_rules": { "type": "array", "items": { "type": "string" }, "minItems": 1 }
+        }
+      }
+    }
+  }
+}

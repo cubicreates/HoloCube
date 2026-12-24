@@ -1,0 +1,97 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://holocube.local/schemas/specialist-task.schema.json",
+  "title": "Holocube Ownership-Aware Specialist Task Schema (v1.0)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "task_id",
+    "project_id",
+    "version_id",
+    "title",
+    "description",
+    "assigned_specialist",
+    "assigned_by",
+    "owned_files",
+    "depends_on",
+    "execution_mode",
+    "status",
+    "sirrp_tx_id",
+    "handover_id",
+    "changes_summary",
+    "files_modified",
+    "test_results",
+    "unresolved_issues",
+    "integration_verification",
+    "failed_integration_attempts",
+    "created_utc",
+    "updated_utc"
+  ],
+  "properties": {
+    "schema_version": { "const": "1.0" },
+    "task_id": { "type": "string", "pattern": "^hc_task_[a-z0-9_]{4,40}$" },
+    "project_id": { "type": "string", "pattern": "^hc_proj_[a-z0-9]{12,32}$" },
+    "version_id": { "type": "string", "pattern": "^hc_ver_[a-z0-9_]{4,48}$" },
+    "title": { "type": "string", "minLength": 2 },
+    "description": { "type": "string", "minLength": 2 },
+    "assigned_specialist": { "type": "string", "minLength": 2 },
+    "assigned_by": { "type": "string", "minLength": 2 },
+    "owned_files": {
+      "type": "array",
+      "items": { "type": "string", "minLength": 1 },
+      "minItems": 1
+    },
+    "depends_on": {
+      "type": "array",
+      "items": { "type": "string" }
+    },
+    "execution_mode": { "enum": ["parallel", "serialized"] },
+    "status": {
+      "enum": [
+        "PENDING",
+        "IN_PROGRESS",
+        "HANDED_OVER",
+        "INTEGRATION_PENDING",
+        "INTEGRATED",
+        "FAILED_INTEGRATION",
+        "BLOCKED"
+      ]
+    },
+    "sirrp_tx_id": { "type": ["string", "null"] },
+    "handover_id": { "type": ["string", "null"] },
+    "changes_summary": { "type": ["string", "null"] },
+    "files_modified": { "type": "array", "items": { "type": "string" } },
+    "test_results": { "type": ["string", "null"] },
+    "unresolved_issues": { "type": "array", "items": { "type": "string" } },
+    "integration_verification": {
+      "type": ["object", "null"],
+      "additionalProperties": false,
+      "required": ["verified_by", "verify_cmd", "exit_code", "verified_utc", "summary"],
+      "properties": {
+        "verified_by": { "type": "string" },
+        "verify_cmd": { "type": "string" },
+        "exit_code": { "type": "integer" },
+        "verified_utc": { "type": "string" },
+        "summary": { "type": "string" }
+      }
+    },
+    "failed_integration_attempts": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["attempt_id", "timestamp_utc", "verify_cmd", "exit_code", "reason"],
+        "properties": {
+          "attempt_id": { "type": "string" },
+          "timestamp_utc": { "type": "string" },
+          "verify_cmd": { "type": "string" },
+          "exit_code": { "type": "integer" },
+          "reason": { "type": "string" }
+        }
+      }
+    },
+    "created_utc": { "type": "string", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$" },
+    "updated_utc": { "type": "string", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$" }
+  }
+}

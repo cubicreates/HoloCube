@@ -255,16 +255,20 @@ def skill_load(
             ),
         )
 
-    # Verify all required permissions through Guard
+    # Verify all required permissions through Guard using a clean project-relative logical path
+    try:
+        logical_res = sf.resolve().relative_to(pdir.resolve()).as_posix()
+    except ValueError:
+        logical_res = f"skills/{skill_id}/skill.json"
     for perm in obj["required_permissions"]:
         guard_check(
             project_dir=pdir,
             holocube_home=holocube_home,
             dept=requesting_dept,
             action=f"execute_skill:{skill_id}",
-            target_resource=str(sf),
+            target_resource=logical_res,
             permission=perm,
-            scope="PROJECT" if obj["scope"] == "PROJECT" else "PROJECT",
+            scope="PROJECT",
         )
 
     return {"eligible": True, "skill": obj, "manifest_path": str(sf)}

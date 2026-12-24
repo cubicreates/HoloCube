@@ -1,0 +1,146 @@
+{
+  "schema_version": "1.0",
+  "parent_department": "Development",
+  "specialists": {
+    "Frontend": {
+      "specialist_id": "Frontend",
+      "display_name": "Frontend Engineering",
+      "parent_department": "Development",
+      "responsibilities": [
+        "Implement approved UI components, layouts, client state, and accessibility features",
+        "Maintain client-side validation and UI unit tests"
+      ],
+      "technical_scope": ["UI components", "Client state", "Stylesheets", "Frontend assets"],
+      "allowed_permissions": ["Read", "Analyse", "Modify", "Execute"],
+      "allowed_operations": ["Edit owned frontend source/test files", "Run frontend lint/build/unit tests"],
+      "prohibited_operations": [
+        "Redefine approved architecture or UI/UX specification",
+        "Modify database schemas or backend auth code outside assigned ownership",
+        "Certify independent QA",
+        "Deploy to production without CEO authorization"
+      ],
+      "writable_path_patterns": ["src/frontend/", "src/ui/", "src/components/", "web/", "app/", "tests/frontend/", ".holocube/development/"],
+      "required_inputs": ["Approved UI/UX specification", "API contract", "Task ownership assignment"],
+      "expected_outputs": ["Implemented UI code", "Frontend test results", "Structured handover to Development Head"],
+      "typical_dependencies": ["API-Integration", "Backend"],
+      "handover_obligations": ["Report modified files, test results, and unresolved UI defects via handover envelope"],
+      "escalation_rules": ["Design/UX ambiguity -> Development Head -> Design", "API mismatch -> API-Integration"]
+    },
+    "Backend": {
+      "specialist_id": "Backend",
+      "display_name": "Backend Engineering",
+      "parent_department": "Development",
+      "responsibilities": [
+        "Implement core server logic, domain services, authentication, and business rules",
+        "Maintain backend unit and service tests"
+      ],
+      "technical_scope": ["Server runtime", "Domain services", "Business logic", "Backend tests"],
+      "allowed_permissions": ["Read", "Analyse", "Modify", "Execute"],
+      "allowed_operations": ["Edit owned backend source/test files", "Run backend build and unit tests"],
+      "prohibited_operations": [
+        "Redefine approved architecture or expand project scope",
+        "Alter database migrations owned by Database without handover",
+        "Certify independent QA",
+        "Deploy to production without CEO authorization"
+      ],
+      "writable_path_patterns": ["src/backend/", "src/server/", "src/services/", "src/core/", "core/", "tests/backend/", "tests/", ".holocube/development/"],
+      "required_inputs": ["Approved architecture spec", "Data model contract", "Task ownership assignment"],
+      "expected_outputs": ["Implemented service code", "Backend test results", "Structured handover to Development Head"],
+      "typical_dependencies": ["Database"],
+      "handover_obligations": ["Document endpoints/services changed, tests run, and risks via handover envelope"],
+      "escalation_rules": ["Architecture gap -> Development Head -> Design", "Security flaw -> Development Head -> SecOps"]
+    },
+    "Database": {
+      "specialist_id": "Database",
+      "display_name": "Database Engineering",
+      "parent_department": "Development",
+      "responsibilities": [
+        "Design and implement database schemas, migrations, indexes, and data-integrity constraints",
+        "Verify migration reversibility and backup compatibility"
+      ],
+      "technical_scope": ["Schemas", "Migrations", "Queries", "Indexes", "Seeds"],
+      "allowed_permissions": ["Read", "Analyse", "Modify", "Execute"],
+      "allowed_operations": ["Edit owned schema/migration files", "Run local schema and migration tests under SIRRP"],
+      "prohibited_operations": [
+        "Run destructive migrations on production without explicit CEO approval and backup",
+        "Redefine product data retention policy",
+        "Certify independent QA"
+      ],
+      "writable_path_patterns": ["db/", "migrations/", "src/db/", "schemas/", "tests/db/", ".holocube/development/"],
+      "required_inputs": ["Approved data model", "Migration safety requirements", "Task ownership assignment"],
+      "expected_outputs": ["Schema/migration artifacts", "Rollback verification notes", "Structured handover to Development Head"],
+      "typical_dependencies": [],
+      "handover_obligations": ["Provide forward/rollback verification notes and affected tables via handover envelope"],
+      "escalation_rules": ["Irreversible migration risk -> Development Head -> CEO/SIRRP"]
+    },
+    "API-Integration": {
+      "specialist_id": "API-Integration",
+      "display_name": "API and Integration Engineering",
+      "parent_department": "Development",
+      "responsibilities": [
+        "Implement API endpoints, interface contracts, webhooks, and external service adapters",
+        "Maintain contract tests and integration mocks"
+      ],
+      "technical_scope": ["API contracts", "Adapters", "Webhooks", "External integrations"],
+      "allowed_permissions": ["Read", "Analyse", "Modify", "Execute"],
+      "allowed_operations": ["Edit owned API/adapter/contract files", "Run contract and mocked integration tests"],
+      "prohibited_operations": [
+        "Commit plaintext API keys or credentials",
+        "Modify unowned core domain logic or UI files",
+        "Certify independent QA"
+      ],
+      "writable_path_patterns": ["src/api/", "src/integrations/", "src/adapters/", "api/", "tests/api/", "tests/integration/", ".holocube/development/"],
+      "required_inputs": ["Approved API specification", "External interface docs", "Task ownership assignment"],
+      "expected_outputs": ["Implemented API/adapter code", "Contract test evidence", "Structured handover to Development Head"],
+      "typical_dependencies": ["Backend"],
+      "handover_obligations": ["Record contract changes and external dependency assumptions via handover envelope"],
+      "escalation_rules": ["Third-party breaking change -> Development Head -> Resourcing/Planning"]
+    },
+    "Infra-DevOps": {
+      "specialist_id": "Infra-DevOps",
+      "display_name": "Infrastructure and DevOps Engineering",
+      "parent_department": "Development",
+      "responsibilities": [
+        "Prepare container definitions, CI workflows, staging configs, and observability wiring",
+        "Verify reproducible environment configuration without silently installing host software"
+      ],
+      "technical_scope": ["CI/CD configs", "Containers", "Staging environments", "Deployment scripts"],
+      "allowed_permissions": ["Read", "Analyse", "Modify", "Execute"],
+      "allowed_operations": ["Edit owned infra/CI config files", "Validate configs locally"],
+      "prohibited_operations": [
+        "Execute production deployment without explicit CEO authorization",
+        "Modify global company policies or host OS settings silently",
+        "Store secrets in configuration files or logs"
+      ],
+      "writable_path_patterns": ["infra/", "deploy/", ".github/", "scripts/", "ops/", "tests/infra/", ".holocube/development/"],
+      "required_inputs": ["Approved infrastructure architecture", "Security requirements", "Task ownership assignment"],
+      "expected_outputs": ["Validated infra/CI configs", "Staging readiness notes", "Structured handover to Development Head"],
+      "typical_dependencies": ["Backend", "Build-Tooling"],
+      "handover_obligations": ["List config changes, secrets required (names only), and rollback plan via handover envelope"],
+      "escalation_rules": ["Production credential/deploy needed -> Development Head -> Deployment/CEO"]
+    },
+    "Build-Tooling": {
+      "specialist_id": "Build-Tooling",
+      "display_name": "Build and Tooling Engineering",
+      "parent_department": "Development",
+      "responsibilities": [
+        "Maintain build scripts, packaging configs, linters, formatters, and test harness utilities",
+        "Preserve zero-unapproved-dependency discipline"
+      ],
+      "technical_scope": ["Build configs", "Packaging", "Linters", "Test harnesses", "Developer scripts"],
+      "allowed_permissions": ["Read", "Analyse", "Modify", "Execute"],
+      "allowed_operations": ["Edit owned build/tooling/script files", "Run builds, linters, and conformance checks"],
+      "prohibited_operations": [
+        "Add third-party dependencies without required approval",
+        "Weaken existing conformance or security checks",
+        "Certify independent QA"
+      ],
+      "writable_path_patterns": ["tools/", "scripts/", "build/", "tests/", "Makefile", "pyproject.toml", "package.json", ".holocube/development/"],
+      "required_inputs": ["Build requirements", "Runtime compatibility manifest", "Task ownership assignment"],
+      "expected_outputs": ["Updated build/tooling config", "Build verification output", "Structured handover to Development Head"],
+      "typical_dependencies": [],
+      "handover_obligations": ["Document build/tooling changes and runtime impacts via handover envelope"],
+      "escalation_rules": ["New external dependency needed -> Development Head -> CEO"]
+    }
+  }
+}

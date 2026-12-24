@@ -84,7 +84,18 @@
             "HANDOVER_ACKNOWLEDGED",
             "GUARD_DECISION_RECORDED",
             "APPROVAL_MODE_CHANGED",
-            "SKILL_LIFECYCLE_EVENT"
+            "SKILL_LIFECYCLE_EVENT",
+            "VERSION_BRANCH_CREATED",
+            "VERSION_BRANCH_SWITCHED",
+            "VERSION_BRANCH_ARCHIVED",
+            "VERSION_BRANCH_DEPRECATED",
+            "VERSION_SECURITY_MAINTENANCE_RECORDED",
+            "SPECIALIST_TASK_CREATED",
+            "SPECIALIST_TASK_ASSIGNED",
+            "SPECIALIST_TASK_HANDED_OVER",
+            "SPECIALIST_TASK_INTEGRATED",
+            "SPECIALIST_TASK_INTEGRATION_FAILED",
+            "SPECIALIST_CONFLICT_DETECTED"
           ]
         },
         "summary": { "type": "string", "minLength": 1 },
