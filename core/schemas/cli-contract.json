@@ -737,43 +737,43 @@
     },
     "install": {
       "implemented_in_milestone": "M5",
-      "currently_implemented": false,
-      "tier0_node_supported": true,
+      "currently_implemented": true,
+      "tier0_node_supported": false,
       "mutates_state": true,
       "idempotent": true,
       "retry_class": "Retry-After-Inspection",
       "requires_sirrp": false,
-      "description": "Transactional installation of Holocube core and platform adapters (Scheduled for M5)."
+      "description": "Staged transactional installation of Holocube core and Four-Zone Storage with rollback."
     },
     "update": {
       "implemented_in_milestone": "M5",
-      "currently_implemented": false,
-      "tier0_node_supported": true,
+      "currently_implemented": true,
+      "tier0_node_supported": false,
       "mutates_state": true,
       "idempotent": true,
       "retry_class": "Retry-After-Inspection",
       "requires_sirrp": false,
-      "description": "Transactional update with 4-way customization triage (Scheduled for M5)."
+      "description": "Staged transactional update with integrity checks, 4-way customization quarantine, and rollback."
     },
     "uninstall": {
       "implemented_in_milestone": "M5",
-      "currently_implemented": false,
-      "tier0_node_supported": true,
+      "currently_implemented": true,
+      "tier0_node_supported": false,
       "mutates_state": true,
       "idempotent": true,
       "retry_class": "Retry-Safe",
       "requires_sirrp": false,
-      "description": "Ownership-aware removal preserving company, projects, and backups (Scheduled for M5)."
+      "description": "Ownership-aware removal preserving company, projects, and backups by default."
     },
     "diag": {
       "implemented_in_milestone": "M5",
-      "currently_implemented": false,
+      "currently_implemented": true,
       "tier0_node_supported": false,
       "mutates_state": false,
       "idempotent": true,
       "retry_class": "Retry-Safe",
       "requires_sirrp": false,
-      "description": "Context-budget, permission, and adapter diagnostics (Scheduled for M5)."
+      "description": "Strictly read-only diagnostics verifying hashes, schemas, storage, runtimes, adapters, and project health."
     }
   }
 }

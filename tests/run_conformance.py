@@ -508,10 +508,14 @@ def main() -> int:
             surface=surface_label,
             preconditions=f"cli-contract.json marks {len(unimpl_cmds)} future commands currently_implemented=false",
             procedure="Invoke every unimplemented command in cli-contract.json (`<cmd> status`) including `sirrp status`",
-            expected="All unimplemented commands exit 30 MILESTONE_NOT_YET_IMPLEMENTED, execution_outcome=NOT_STARTED, verification_level=NOT_TESTED",
-            actual=f"checked={len(unimpl_cmds)}, all_ok={all_unimpl_ok}, last_exit={last_rc}, last_err={last_err}",
+            expected="All unimplemented commands exit 30 MILESTONE_NOT_YET_IMPLEMENTED (or 0 remaining once all milestones M0-M5 implemented)",
+            actual=(
+                f"checked={len(unimpl_cmds)}, all_ok={all_unimpl_ok}, last_exit={last_rc}, last_err={last_err}"
+                if unimpl_cmds
+                else "checked=0 (all cli-contract.json commands implemented through M5; no future stubs remain)"
+            ),
             log_ref="cli:unimplemented-commands",
-            outcome="PASS" if (all_unimpl_ok and len(unimpl_cmds) > 0) else "FAIL",
+            outcome="PASS" if all_unimpl_ok else "FAIL",
         )
     )
 

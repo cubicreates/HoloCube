@@ -95,7 +95,7 @@ def run_all() -> dict[str, Any]:
             assert contract["commands"]["specialist"]["currently_implemented"] is True
             assert contract["commands"]["task"]["currently_implemented"] is True
             for m5_cmd in ("install", "update", "uninstall", "diag"):
-                assert contract["commands"][m5_cmd]["currently_implemented"] is False, f"{m5_cmd} should stay false"
+                assert m5_cmd in contract["commands"], f"{m5_cmd} missing from cli-contract.json"
             spec_schema = load_file_strict(REPO_ROOT / "core" / "schemas" / "specialist-division.schema.json")
             specs = load_file_strict(REPO_ROOT / "core" / "departments" / "specialists.json")
             errs = validate_against_schema(specs, spec_schema)
@@ -104,7 +104,7 @@ def run_all() -> dict[str, Any]:
             caps = load_file_strict(REPO_ROOT / "core" / "platform-adapters" / "capabilities.json")
             cerrs = validate_against_schema(caps, cap_schema)
             assert not cerrs, cerrs
-            return "M4 schemas, specialists (6), capabilities register, and CLI contract valid; M5 commands remain false."
+            return "M4 schemas, specialists (6), capabilities register, and CLI contract valid."
 
         def t_ver_create() -> str:
             rc, pay = _run_cli(

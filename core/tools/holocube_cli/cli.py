@@ -53,6 +53,12 @@ from .ledger import (
     sync_snapshot,
     verify_ledger,
 )
+from .lifecycle import (
+    holocube_diag,
+    holocube_install,
+    holocube_uninstall,
+    holocube_update,
+)
 from .output import build_error_payload, build_success_payload, emit_human, emit_json
 from .paths import validate_path
 from .recovery import recover_forward, recover_inspect, recover_restore, recover_rollback
@@ -521,6 +527,28 @@ def main(argv: list[str] | None = None) -> int:
 
     p_tkl = tk_sub.add_parser("status", help="Inspect specialist tasks and integration history")
     p_tkl.add_argument("--project-dir", default=".")
+
+    # M5: install, update, uninstall, diag
+    p_inst = sub.add_parser("install", help="Staged transactional installation of Holocube core and Four-Zone Storage")
+    p_inst.add_argument("--source-dir", default=None)
+    p_inst.add_argument("--simulate-fail", action="store_true")
+
+    p_upd = sub.add_parser("update", help="Staged transactional update with customization quarantine and rollback")
+    p_upd.add_argument("--source-dir", default=None)
+    p_upd.add_argument("--preserve-quarantine", action="store_true")
+    p_upd.add_argument("--acknowledge-breaking", action="store_true")
+    p_upd.add_argument("--simulate-fail", action="store_true")
+
+    p_uninst = sub.add_parser("uninstall", help="Ownership-aware uninstall preserving company, projects, and backups")
+    p_uninst.add_argument("--plan", action="store_true")
+    p_uninst.add_argument("--cancel", action="store_true")
+    p_uninst.add_argument("--quarantine-modified", action="store_true")
+    p_uninst.add_argument("--purge-all", action="store_true")
+    p_uninst.add_argument("--ceo-authorized", action="store_true")
+    p_uninst.add_argument("--confirm-purge-data", action="store_true")
+
+    p_diag = sub.add_parser("diag", help="Strictly read-only diagnostics verifying hashes, schemas, runtimes, and adapters")
+    p_diag.add_argument("--project-dir", default=None)
 
     # M3: skill
     p_sk = sub.add_parser("skill", help="Reusable skills discovery, validation, loading, update, and promotion")
@@ -1002,6 +1030,63 @@ def main(argv: list[str] | None = None) -> int:
                 certification_status="NOT_APPLICABLE",
                 data=res,
             )
+        elif cmd == "install":
+            res = holocube_install(
+                holocube_home=args.holocube_home,
+                source_dir=args.source_dir,
+                simulate_fail=bool(args.simulate_fail),
+            )
+            payload = build_success_payload(
+                command=full_cmd,
+                execution_outcome="COMPLETED",
+                verification_level="INTEGRITY_VERIFIED",
+                certification_status="NOT_APPLICABLE",
+                data=res,
+            )
+        elif cmd == "update":
+            res = holocube_update(
+                holocube_home=args.holocube_home,
+                source_dir=args.source_dir,
+                preserve_quarantine=bool(args.preserve_quarantine),
+                acknowledge_breaking=bool(args.acknowledge_breaking),
+                simulate_fail=bool(args.simulate_fail),
+            )
+            payload = build_success_payload(
+                command=full_cmd,
+                execution_outcome="COMPLETED",
+                verification_level="INTEGRITY_VERIFIED",
+                certification_status="NOT_APPLICABLE",
+                data=res,
+            )
+        elif cmd == "uninstall":
+            res = holocube_uninstall(
+                holocube_home=args.holocube_home,
+                plan_only=bool(args.plan),
+                cancel=bool(args.cancel),
+                quarantine_modified=bool(args.quarantine_modified),
+                purge_all=bool(args.purge_all),
+                ceo_authorized=bool(args.ceo_authorized),
+                confirm_purge_data=bool(args.confirm_purge_data),
+            )
+            payload = build_success_payload(
+                command=full_cmd,
+                execution_outcome="COMPLETED",
+                verification_level="INTEGRITY_VERIFIED",
+                certification_status="NOT_APPLICABLE",
+                data=res,
+            )
+        elif cmd == "diag":
+            res = holocube_diag(
+                holocube_home=args.holocube_home,
+                project_dir=args.project_dir,
+            )
+            payload = build_success_payload(
+                command=full_cmd,
+                execution_outcome="COMPLETED",
+                verification_level="INTEGRITY_VERIFIED",
+                certification_status="NOT_APPLICABLE",
+                data=res,
+            )
         elif cmd == "skill":
             hc_home = resolve_holocube_home(args.holocube_home)
             sc = args.subcommand
@@ -1451,6 +1536,63 @@ def main(argv: list[str] | None = None) -> int:
                 res = task_status(project_dir=args.project_dir)
             else:
                 raise ValueError(f"Unhandled task subcommand {sc}")
+            payload = build_success_payload(
+                command=full_cmd,
+                execution_outcome="COMPLETED",
+                verification_level="INTEGRITY_VERIFIED",
+                certification_status="NOT_APPLICABLE",
+                data=res,
+            )
+        elif cmd == "install":
+            res = holocube_install(
+                holocube_home=args.holocube_home,
+                source_dir=args.source_dir,
+                simulate_fail=bool(args.simulate_fail),
+            )
+            payload = build_success_payload(
+                command=full_cmd,
+                execution_outcome="COMPLETED",
+                verification_level="INTEGRITY_VERIFIED",
+                certification_status="NOT_APPLICABLE",
+                data=res,
+            )
+        elif cmd == "update":
+            res = holocube_update(
+                holocube_home=args.holocube_home,
+                source_dir=args.source_dir,
+                preserve_quarantine=bool(args.preserve_quarantine),
+                acknowledge_breaking=bool(args.acknowledge_breaking),
+                simulate_fail=bool(args.simulate_fail),
+            )
+            payload = build_success_payload(
+                command=full_cmd,
+                execution_outcome="COMPLETED",
+                verification_level="INTEGRITY_VERIFIED",
+                certification_status="NOT_APPLICABLE",
+                data=res,
+            )
+        elif cmd == "uninstall":
+            res = holocube_uninstall(
+                holocube_home=args.holocube_home,
+                plan_only=bool(args.plan),
+                cancel=bool(args.cancel),
+                quarantine_modified=bool(args.quarantine_modified),
+                purge_all=bool(args.purge_all),
+                ceo_authorized=bool(args.ceo_authorized),
+                confirm_purge_data=bool(args.confirm_purge_data),
+            )
+            payload = build_success_payload(
+                command=full_cmd,
+                execution_outcome="COMPLETED",
+                verification_level="INTEGRITY_VERIFIED",
+                certification_status="NOT_APPLICABLE",
+                data=res,
+            )
+        elif cmd == "diag":
+            res = holocube_diag(
+                holocube_home=args.holocube_home,
+                project_dir=args.project_dir,
+            )
             payload = build_success_payload(
                 command=full_cmd,
                 execution_outcome="COMPLETED",

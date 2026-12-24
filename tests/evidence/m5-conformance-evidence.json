@@ -1,0 +1,64 @@
+{
+  "suite": "M5-CONFORMANCE",
+  "total": 9,
+  "passed": 9,
+  "failed": 0,
+  "blocked": 0,
+  "not_tested": 0,
+  "results": [
+    {
+      "test_id": "M5-SCHEMA-01",
+      "title": "M5 CLI contract active and schemas valid",
+      "status": "PASS",
+      "detail": "All M5 commands active in cli-contract.json and M5 schemas parse strictly."
+    },
+    {
+      "test_id": "M5-INST-01",
+      "title": "Interrupted install rollback safety",
+      "status": "PASS",
+      "detail": "Simulated install failure rolled back staging cleanly with zero partial core/engine."
+    },
+    {
+      "test_id": "M5-INST-02",
+      "title": "Reject install inside source repository",
+      "status": "PASS",
+      "detail": "Install inside source repository rejected cleanly (exit 30, ENGINE_REPO_GUARD_TRIGGERED)."
+    },
+    {
+      "test_id": "M5-INST-03",
+      "title": "Fresh install, idempotent repeat, company preservation",
+      "status": "PASS",
+      "detail": "Fresh install verified, repeat install idempotent, company/ preserved."
+    },
+    {
+      "test_id": "M5-DIAG-01",
+      "title": "Read-only diagnostics and SHA-256 verification",
+      "status": "PASS",
+      "detail": "Diagnostics strictly read-only (tree hash unchanged) and core SHA-256 Healthy."
+    },
+    {
+      "test_id": "M5-UPD-01",
+      "title": "Corrupt package rejection and verified update rollback",
+      "status": "PASS",
+      "detail": "Corrupt package rejected (exit 10); simulated update failure rolled back byte-for-byte."
+    },
+    {
+      "test_id": "M5-UPD-02",
+      "title": "Breaking change acknowledgment gate",
+      "status": "PASS",
+      "detail": "Breaking update blocked until --acknowledge-breaking (exit 30)."
+    },
+    {
+      "test_id": "M5-UPD-03",
+      "title": "SHA-256 diag detection, customization quarantine, zone preservation",
+      "status": "PASS",
+      "detail": "diag detected modified core file by SHA-256; update quarantined edit and preserved company/projects/backups."
+    },
+    {
+      "test_id": "M5-UNINST-01",
+      "title": "Uninstall plan, cancel, purge gate, modified quarantine, data retention",
+      "status": "PASS",
+      "detail": "Plan, cancel, purge-auth gate, modified-file quarantine, and default data preservation all verified."
+    }
+  ]
+}
