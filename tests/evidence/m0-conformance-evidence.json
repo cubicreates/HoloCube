@@ -1,12 +1,12 @@
 {
   "bundle_schema_version": "1.0",
   "milestone": "M0",
-  "generated_utc": "2026-12-23T19:01:55Z",
+  "generated_utc": "2026-12-24T04:20:52Z",
   "summary": {
     "total": 40,
-    "pass": 39,
+    "pass": 40,
     "fail": 0,
-    "blocked": 1,
+    "blocked": 0,
     "not_tested": 0
   },
   "records": [
@@ -482,13 +482,13 @@
       "test_id": "M0-PATH-08",
       "component_and_version": "paths.py 0.1.0-m0",
       "environment_and_surface": "Windows 10.0 / Python 3.13.5 / Node",
-      "preconditions": "Attempt creating an in-workspace OS symlink via os.symlink()",
-      "procedure": "Call os.symlink() inside temp directory",
-      "expected_result": "Create symlink for in-workspace symlink TOCTOU test, or report host privilege block honestly",
-      "actual_result": "Blocked by Windows host privilege policy: [WinError 1314] A required privilege is not held by the client: 'C:\\\\Users\\\\Tida\\\\AppData\\\\Local\\\\Temp\\\\hc_m0_path_gcfci7p3\\\\outside_secret_dir' -> 'C:\\\\Users\\\\Tida\\\\AppData\\\\Local\\\\Temp\\\\hc_m0_path_gcfci7p3\\\\workspace with spaces\\\\Проект_ホロキューブ_α\\\\sym_probe'",
-      "evidence_or_log_ref": "os.symlink probe",
-      "outcome": "BLOCKED",
-      "known_limitations": "Windows SeCreateSymbolicLinkPrivilege / Developer Mode disabled on this host; covered via M0-PATH-06 (existing OS symlink) and M0-PATH-07 (NTFS junction).",
+      "preconditions": "Create in-workspace directory and file OS symlinks via os.symlink() without elevation",
+      "procedure": "Verify CLI blocks directory/file symlink escapes and revalidate_for_mutation blocks dir/file TOCTOU symlink swaps",
+      "expected_result": "All 4 symlink checks blocked with REPARSE_POINT_DETECTED (exit 40 on CLI)",
+      "actual_result": "dir_sym_blocked=True, file_sym_blocked=True, toctou_dir_sym_blocked=True, toctou_file_sym_blocked=True",
+      "evidence_or_log_ref": "paths.py + os.symlink live escape/TOCTOU checks",
+      "outcome": "PASS",
+      "known_limitations": "Executed non-elevated under Windows Developer Mode (SYMBOLIC_LINK_FLAG_ALLOW_UNPRIVILEGED_CREATE); user-space revalidation narrows but cannot eliminate kernel-level concurrent filesystem races.",
       "related_defects": []
     },
     {

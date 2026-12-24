@@ -385,28 +385,101 @@ def main() -> int:
             )
         )
 
-        # M0-PATH-08: Unprivileged os.symlink creation probe (honest BLOCKED disclosure on WinError 1314)
+        # M0-PATH-08: Unprivileged os.symlink creation, escape blocking, and TOCTOU swap test
         sym_in_root = root / "sym_probe"
+        sym_can_create = False
+        sym_block_err = ""
         try:
             os.symlink(outside, sym_in_root, target_is_directory=True)
-            os.rmdir(sym_in_root)
-            sym_outcome = "PASS"
-            sym_actual = "os.symlink creation succeeded"
+            sym_can_create = True
         except OSError as exc:
+            sym_block_err = str(exc)
+
+        if not sym_can_create:
             sym_outcome = "BLOCKED"
-            sym_actual = f"Blocked by Windows host privilege policy: {exc}"
+            sym_actual = f"Blocked by Windows host privilege policy: {sym_block_err}"
+            sym_limitations = "Windows SeCreateSymbolicLinkPrivilege / Developer Mode disabled on this host; covered via M0-PATH-06 (existing OS symlink) and M0-PATH-07 (NTFS junction)."
+        else:
+            dir_sym_blocked = False
+            file_sym_blocked = False
+            toctou_dir_sym_blocked = False
+            toctou_file_sym_blocked = False
+            ext_sym_secret = outside / "sym_secret.txt"
+            ext_sym_secret.write_text("secret", encoding="utf-8")
+
+            # 1. Direct directory symlink escape via CLI
+            try:
+                rc_sd, out_sd, _ = _run_py_cli(
+                    ["--json", "validate-path", "--target", str(sym_in_root / "leak.txt"), "--root", str(root)]
+                )
+                dir_sym_blocked = rc_sd == 40 and json.loads(out_sd)["error"]["error_code"] == "REPARSE_POINT_DETECTED"
+            finally:
+                if os.path.lexists(sym_in_root):
+                    os.rmdir(sym_in_root)
+
+            # 2. Direct file symlink escape via CLI
+            sym_file = root / "sym_escape_file.txt"
+            os.symlink(ext_sym_secret, sym_file)
+            try:
+                rc_sf, out_sf, _ = _run_py_cli(
+                    ["--json", "validate-path", "--target", str(sym_file), "--root", str(root)]
+                )
+                file_sym_blocked = rc_sf == 40 and json.loads(out_sf)["error"]["error_code"] == "REPARSE_POINT_DETECTED"
+            finally:
+                if os.path.lexists(sym_file):
+                    os.unlink(sym_file)
+
+            # 3. TOCTOU directory -> symlink swap
+            sym_swap_dir = root / "sym_swap_dir"
+            sym_swap_dir.mkdir()
+            vp_sym_dir = validate_path(sym_swap_dir / "payload.txt", [root])
+            sym_swap_dir.rmdir()
+            os.symlink(outside, sym_swap_dir, target_is_directory=True)
+            try:
+                try:
+                    revalidate_for_mutation(vp_sym_dir)
+                except Exception as exc:
+                    toctou_dir_sym_blocked = getattr(exc, "error_code", "") == "REPARSE_POINT_DETECTED"
+            finally:
+                if os.path.lexists(sym_swap_dir):
+                    os.rmdir(sym_swap_dir)
+
+            # 4. TOCTOU file -> symlink swap
+            sym_swap_file = root / "sym_swap_file.txt"
+            vp_sym_file = validate_path(sym_swap_file, [root])
+            os.symlink(ext_sym_secret, sym_swap_file)
+            try:
+                try:
+                    revalidate_for_mutation(vp_sym_file)
+                except Exception as exc:
+                    toctou_file_sym_blocked = getattr(exc, "error_code", "") == "REPARSE_POINT_DETECTED"
+            finally:
+                if os.path.lexists(sym_swap_file):
+                    os.unlink(sym_swap_file)
+
+            all_sym_ok = dir_sym_blocked and file_sym_blocked and toctou_dir_sym_blocked and toctou_file_sym_blocked
+            sym_outcome = "PASS" if all_sym_ok else "FAIL"
+            sym_actual = (
+                f"dir_sym_blocked={dir_sym_blocked}, file_sym_blocked={file_sym_blocked}, "
+                f"toctou_dir_sym_blocked={toctou_dir_sym_blocked}, toctou_file_sym_blocked={toctou_file_sym_blocked}"
+            )
+            sym_limitations = (
+                "Executed non-elevated under Windows Developer Mode (SYMBOLIC_LINK_FLAG_ALLOW_UNPRIVILEGED_CREATE); "
+                "user-space revalidation narrows but cannot eliminate kernel-level concurrent filesystem races."
+            )
+
         records.append(
             _record(
                 test_id="M0-PATH-08",
                 component="paths.py 0.1.0-m0",
                 surface=surface_label,
-                preconditions="Attempt creating an in-workspace OS symlink via os.symlink()",
-                procedure="Call os.symlink() inside temp directory",
-                expected="Create symlink for in-workspace symlink TOCTOU test, or report host privilege block honestly",
+                preconditions="Create in-workspace directory and file OS symlinks via os.symlink() without elevation",
+                procedure="Verify CLI blocks directory/file symlink escapes and revalidate_for_mutation blocks dir/file TOCTOU symlink swaps",
+                expected="All 4 symlink checks blocked with REPARSE_POINT_DETECTED (exit 40 on CLI)",
                 actual=sym_actual,
-                log_ref="os.symlink probe",
+                log_ref="paths.py + os.symlink live escape/TOCTOU checks",
                 outcome=sym_outcome,
-                limitations="Windows SeCreateSymbolicLinkPrivilege / Developer Mode disabled on this host; covered via M0-PATH-06 (existing OS symlink) and M0-PATH-07 (NTFS junction).",
+                limitations=sym_limitations,
             )
         )
 
