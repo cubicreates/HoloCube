@@ -1,0 +1,78 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://holocube.local/schemas/recovery-report.schema.json",
+  "title": "Holocube Recovery Engine Audit & Inspection Report Schema (v1.0)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "report_schema_version",
+    "report_kind",
+    "project_id",
+    "version_id",
+    "generated_utc",
+    "recoverability_status",
+    "reality_checks",
+    "recommended_actions",
+    "forensics_archive_path",
+    "terminal_sirrp_state",
+    "verification_evidence"
+  ],
+  "properties": {
+    "report_schema_version": { "const": "1.0" },
+    "report_kind": {
+      "enum": ["inspection", "rollback", "forward_recovery", "snapshot_restore"]
+    },
+    "project_id": { "type": "string", "pattern": "^hc_proj_[a-z0-9]{12,32}$" },
+    "version_id": { "type": "string", "pattern": "^hc_ver_[a-z0-9_]{6,48}$" },
+    "generated_utc": {
+      "type": "string",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$"
+    },
+    "recoverability_status": {
+      "enum": [
+        "CLEAN_NO_RECOVERY_NEEDED",
+        "RECOVERABLE_EXACT_ROLLBACK",
+        "RECOVERABLE_COMPENSATED",
+        "RECOVERABLE_FORWARD",
+        "UNCERTAIN_MANUAL_DECISION_REQUIRED",
+        "UNRECOVERABLE_QUARANTINED",
+        "CORRUPTED_STATE_DETECTED"
+      ]
+    },
+    "reality_checks": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "workspace_tree_sha256",
+        "git_head",
+        "git_is_dirty",
+        "orphaned_temp_files",
+        "active_journals",
+        "quarantined_journals",
+        "corrupted_journals",
+        "journal_reality_divergences",
+        "last_verified_safe_checkpoint",
+        "external_plane_findings"
+      ],
+      "properties": {
+        "workspace_tree_sha256": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
+        "git_head": { "type": ["string", "null"] },
+        "git_is_dirty": { "type": "boolean" },
+        "orphaned_temp_files": { "type": "array", "items": { "type": "string" } },
+        "active_journals": { "type": "array", "items": { "type": "object" } },
+        "quarantined_journals": { "type": "array", "items": { "type": "object" } },
+        "corrupted_journals": { "type": "array", "items": { "type": "object" } },
+        "journal_reality_divergences": { "type": "array", "items": { "type": "string" } },
+        "last_verified_safe_checkpoint": { "type": ["object", "null"] },
+        "external_plane_findings": { "type": "array", "items": { "type": "string" } }
+      }
+    },
+    "recommended_actions": {
+      "type": "array",
+      "items": { "type": "string", "minLength": 1 }
+    },
+    "forensics_archive_path": { "type": ["string", "null"] },
+    "terminal_sirrp_state": { "type": ["string", "null"] },
+    "verification_evidence": { "type": ["object", "null"] }
+  }
+}

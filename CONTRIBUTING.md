@@ -15,4 +15,5 @@ The root sentinel file `.holocube-engine-repo` indicates that this directory is 
 ```powershell
 py -3 tests/run_conformance.py
 py -3 tests/run_m1_conformance.py
+py -3 tests/run_m2_conformance.py
 ```

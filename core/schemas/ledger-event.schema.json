@@ -67,7 +67,15 @@
             "BACKUP_PRUNED",
             "SNAPSHOT_IMPORTED_READONLY",
             "SNAPSHOT_RECONCILED",
-            "LEDGER_TAIL_RECOVERED"
+            "LEDGER_TAIL_RECOVERED",
+            "SIRRP_TX_COMPLETED",
+            "SIRRP_TX_ABORTED",
+            "SIRRP_TX_PAUSED",
+            "SIRRP_TX_RECONCILED",
+            "SIRRP_TX_ROLLED_BACK",
+            "SIRRP_TX_RECOVERED",
+            "SIRRP_TX_QUARANTINED",
+            "RECOVERY_INSPECTION_RECORDED"
           ]
         },
         "summary": { "type": "string", "minLength": 1 },

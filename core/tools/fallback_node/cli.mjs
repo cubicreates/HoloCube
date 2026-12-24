@@ -8,6 +8,7 @@ import crypto from "node:crypto";
 import { fileURLToPath } from "node:url";
 
 import { NodeM1Error, runM1Tier0 } from "./m1_tier0.mjs";
+import { runM2SirrpTier0 } from "./m2_tier0.mjs";
 import { buildError, buildSuccess, emit } from "./output.mjs";
 import { loadFileStrict, parseStrictJson, StrictJsonError } from "./strict_json.mjs";
 
@@ -35,6 +36,17 @@ function parseArgs(argv) {
     pin: false,
     idempotencyKey: null,
     exportPath: null,
+    opClass: null,
+    steps: [],
+    txId: null,
+    stepId: null,
+    phase: null,
+    idempotency: "retry_with_key",
+    usedTokens: null,
+    maxTokens: null,
+    reason: "",
+    waiveExternalBackup: false,
+    waiverReason: null,
   };
   const takeNext = (i) => {
     if (i + 1 >= argv.length) return "";
@@ -58,8 +70,19 @@ function parseArgs(argv) {
     else if (a === "--pin") { flags.pin = true; }
     else if (a === "--idempotency-key") { flags.idempotencyKey = takeNext(i); i += 1; }
     else if (a === "--export") { flags.exportPath = takeNext(i); i += 1; }
-    else if (a === "--keep-routine" || a === "--snapshot-id" || a === "--verify-cmd" || a === "--anchor-file") { i += 1; }
-    else if (a === "--confirm" || a === "--quarantine-diverged" || a === "--reconcile-accept" || a === "--no-git-bundle") { /* boolean */ }
+    else if (a === "--op-class") { flags.opClass = takeNext(i); i += 1; }
+    else if (a === "--step") { flags.steps.push(takeNext(i)); i += 1; }
+    else if (a === "--tx-id") { flags.txId = takeNext(i); i += 1; }
+    else if (a === "--step-id") { flags.stepId = takeNext(i); i += 1; }
+    else if (a === "--phase") { flags.phase = takeNext(i); i += 1; }
+    else if (a === "--idempotency") { flags.idempotency = takeNext(i); i += 1; }
+    else if (a === "--used-tokens") { flags.usedTokens = Number(takeNext(i)); i += 1; }
+    else if (a === "--max-tokens") { flags.maxTokens = Number(takeNext(i)); i += 1; }
+    else if (a === "--reason") { flags.reason = takeNext(i); i += 1; }
+    else if (a === "--waive-external-backup") { flags.waiveExternalBackup = true; }
+    else if (a === "--waiver-reason") { flags.waiverReason = takeNext(i); i += 1; }
+    else if (a === "--keep-routine" || a === "--snapshot-id" || a === "--verify-cmd" || a === "--anchor-file" || a === "--db-sqlite" || a === "--deployment-state" || a === "--irreversible-effect" || a === "--elapsed-sec" || a === "--max-sec") { i += 1; }
+    else if (a === "--confirm" || a === "--quarantine-diverged" || a === "--reconcile-accept" || a === "--no-git-bundle" || a === "--confirm-uncertain" || a === "--clear-quarantine" || a === "--simulate-fail") { /* boolean */ }
     else positional.push(a);
   }
   return { asJson, command: positional[0] || "", rest: positional.slice(1), flags };
@@ -210,6 +233,19 @@ function main() {
         verificationLevel: "INTEGRITY_VERIFIED",
         certificationStatus: "NOT_APPLICABLE",
         data: res,
+      });
+      emit(p, asJson);
+      process.exit(0);
+    }
+
+    if (command === "sirrp") {
+      const { data, certificationStatus } = runM2SirrpTier0({ subcommand, flags });
+      const p = buildSuccess({
+        command: fullCmd,
+        executionOutcome: "COMPLETED",
+        verificationLevel: "INTEGRITY_VERIFIED",
+        certificationStatus,
+        data,
       });
       emit(p, asJson);
       process.exit(0);

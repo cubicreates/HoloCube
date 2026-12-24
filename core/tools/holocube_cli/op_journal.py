@@ -132,6 +132,7 @@ def compute_workspace_tree_sha256(project_dir: Path) -> str:
             except OSError:
                 digest = "UNREADABLE"
             entries.append(f"{rel}:{digest}")
+    entries.sort()
     joined = "\n".join(entries).encode("utf-8")
     return sha256_bytes(joined)
 
@@ -165,6 +166,13 @@ def stash_dirty_worktree(project_dir: Path, tx_id: str) -> dict[str, Any]:
         except OSError:
             pass
 
+    prep_path = stash_root / ".stash-prep-manifest.json"
+    safe_write_bytes(
+        prep_path,
+        (json.dumps({"tx_id": tx_id, "started_utc": utc_now_iso(), "status": "PREPARING"}, indent=2) + "\n").encode("utf-8"),
+        [stash_root],
+    )
+
     skip_dirs = {".git", "node_modules", ".venv", "venv", "__pycache__"}
     stashed_entries: list[dict[str, Any]] = []
     for dirpath, dirnames, filenames in os.walk(project_dir):
@@ -189,7 +197,14 @@ def stash_dirty_worktree(project_dir: Path, tx_id: str) -> dict[str, Any]:
                     os.chmod(dst, 0o600)
                 except OSError:
                     pass
-            stashed_entries.append({"rel_path": rel, "sha256": sha256_bytes(data), "size_bytes": len(data)})
+            stashed_entries.append(
+                {
+                    "rel_path": rel,
+                    "sha256": sha256_bytes(data),
+                    "size_bytes": len(data),
+                    "mode": os.stat(src).st_mode & 0o777,
+                }
+            )
 
     manifest_obj = {
         "tx_id": tx_id,
@@ -200,6 +215,7 @@ def stash_dirty_worktree(project_dir: Path, tx_id: str) -> dict[str, Any]:
     manifest_bytes = (json.dumps(manifest_obj, indent=2, ensure_ascii=False) + "\n").encode("utf-8")
     manifest_path = stash_root / "dirty-manifest.sha256.json"
     safe_write_bytes(manifest_path, manifest_bytes, [stash_root])
+    prep_path.unlink(missing_ok=True)
     return {
         "has_uncommitted_work": len(stashed_entries) > 0,
         "stash_archive_path": str(stash_root),
@@ -396,15 +412,18 @@ def find_referenced_snapshot_ids(journals_dirs: list[Path]) -> set[str]:
     for jdir in journals_dirs:
         if not jdir.is_dir():
             continue
-        for fp in jdir.glob("*.json"):
-            try:
-                obj = loads_strict(fp.read_text(encoding="utf-8"))
-            except Exception:
+        for search_dir in (jdir, jdir / "quarantined"):
+            if not search_dir.is_dir():
                 continue
-            if not isinstance(obj, dict):
-                continue
-            if obj.get("state") in active_states:
-                snap = obj.get("safeguard_status", {}).get("external_backup_snapshot_id")
-                if isinstance(snap, str) and snap:
-                    refs.add(snap)
+            for fp in search_dir.glob("*.json"):
+                try:
+                    obj = loads_strict(fp.read_text(encoding="utf-8"))
+                except Exception:
+                    continue
+                if not isinstance(obj, dict):
+                    continue
+                if obj.get("state") in active_states:
+                    snap = obj.get("safeguard_status", {}).get("external_backup_snapshot_id")
+                    if isinstance(snap, str) and snap:
+                        refs.add(snap)
     return refs

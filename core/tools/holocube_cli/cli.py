@@ -37,8 +37,20 @@ from .ledger import (
 )
 from .output import build_error_payload, build_success_payload, emit_human, emit_json
 from .paths import validate_path
+from .recovery import recover_forward, recover_inspect, recover_restore, recover_rollback
 from .runtime_detect import detect_runtimes
 from .schema_validator import validate_against_schema
+from .sirrp import (
+    sirrp_abort,
+    sirrp_begin,
+    sirrp_end,
+    sirrp_monitor,
+    sirrp_reconcile,
+    sirrp_resume,
+    sirrp_safe_stop,
+    sirrp_status,
+    sirrp_step,
+)
 from .storage import (
     attach_project,
     create_new_version,
@@ -205,6 +217,92 @@ def main(argv: list[str] | None = None) -> int:
     p_bpr.add_argument("--project-dir", default=".")
     p_bpr.add_argument("--keep-routine", type=int, default=10)
     p_bpr.add_argument("--confirm", action="store_true")
+
+    # M2: sirrp
+    p_sirrp = sub.add_parser("sirrp", help="SIRRP safe interruption, checkpoints, and reconciliation")
+    sirrp_sub = p_sirrp.add_subparsers(dest="subcommand", required=True)
+
+    p_sbeg = sirrp_sub.add_parser("begin", help="Begin a SIRRP-protected transaction")
+    p_sbeg.add_argument("--project-dir", default=".")
+    p_sbeg.add_argument("--dept", default="development")
+    p_sbeg.add_argument("--op-class", required=True)
+    p_sbeg.add_argument("--summary", required=True)
+    p_sbeg.add_argument("--step", action="append", required=True)
+    p_sbeg.add_argument("--idempotency", default="retry_with_key")
+    p_sbeg.add_argument("--tx-id", default=None)
+    p_sbeg.add_argument("--snapshot-id", default=None)
+    p_sbeg.add_argument("--waive-external-backup", action="store_true")
+    p_sbeg.add_argument("--waiver-reason", default=None)
+
+    p_sstep = sirrp_sub.add_parser("step", help="Advance a SIRRP step phase")
+    p_sstep.add_argument("--project-dir", default=".")
+    p_sstep.add_argument("--tx-id", required=True)
+    p_sstep.add_argument("--step-id", required=True)
+    p_sstep.add_argument("--phase", required=True)
+    p_sstep.add_argument("--irreversible-effect", action="append", default=[])
+
+    p_smon = sirrp_sub.add_parser("monitor", help="Monitor runtime budget, drift, and orphaned temps")
+    p_smon.add_argument("--project-dir", default=".")
+    p_smon.add_argument("--used-tokens", type=int, default=None)
+    p_smon.add_argument("--max-tokens", type=int, default=None)
+    p_smon.add_argument("--elapsed-sec", type=float, default=None)
+    p_smon.add_argument("--max-sec", type=float, default=None)
+
+    p_sstop = sirrp_sub.add_parser("safe-stop", help="Stop safely at a step boundary or flag interruption")
+    p_sstop.add_argument("--project-dir", default=".")
+    p_sstop.add_argument("--tx-id", required=True)
+    p_sstop.add_argument("--reason", required=True)
+
+    p_sres = sirrp_sub.add_parser("resume", help="Resume a PAUSED_AT_SAFE_BOUNDARY transaction")
+    p_sres.add_argument("--project-dir", default=".")
+    p_sres.add_argument("--tx-id", required=True)
+
+    p_sab = sirrp_sub.add_parser("abort", help="Abort a pre-execution transaction cleanly")
+    p_sab.add_argument("--project-dir", default=".")
+    p_sab.add_argument("--tx-id", required=True)
+
+    p_send = sirrp_sub.add_parser("end", help="Verify completion and archive terminal journal")
+    p_send.add_argument("--project-dir", default=".")
+    p_send.add_argument("--tx-id", required=True)
+    p_send.add_argument("--verify-cmd", default=None)
+
+    p_srec = sirrp_sub.add_parser("reconcile", help="Reconcile orphaned temps, partial stashes, and interrupted journals")
+    p_srec.add_argument("--project-dir", default=".")
+
+    p_sstat = sirrp_sub.add_parser("status", help="Inspect SIRRP journals and live workspace hash")
+    p_sstat.add_argument("--project-dir", default=".")
+
+    # M2: recover
+    p_rec = sub.add_parser("recover", help="Recovery engine inspection, rollback, forward recovery, and restore")
+    rec_sub = p_rec.add_subparsers(dest="subcommand", required=True)
+
+    p_rinsp = rec_sub.add_parser("inspect", help="Three-way reality inspection of journals, workspace, and checkpoints")
+    p_rinsp.add_argument("--project-dir", default=".")
+    p_rinsp.add_argument("--tx-id", default=None)
+    p_rinsp.add_argument("--db-sqlite", default=None)
+    p_rinsp.add_argument("--deployment-state", default=None)
+
+    p_rrb = rec_sub.add_parser("rollback", help="Evidence-preserving verified rollback")
+    p_rrb.add_argument("--project-dir", default=".")
+    p_rrb.add_argument("--tx-id", required=True)
+    p_rrb.add_argument("--verify-cmd", default=None)
+    p_rrb.add_argument("--db-sqlite", default=None)
+    p_rrb.add_argument("--deployment-state", default=None)
+    p_rrb.add_argument("--confirm-uncertain", action="store_true")
+    p_rrb.add_argument("--simulate-fail", action="store_true")
+
+    p_rfwd = rec_sub.add_parser("forward", help="Evidence-preserving verified forward recovery")
+    p_rfwd.add_argument("--project-dir", default=".")
+    p_rfwd.add_argument("--tx-id", required=True)
+    p_rfwd.add_argument("--verify-cmd", required=True)
+    p_rfwd.add_argument("--confirm-uncertain", action="store_true")
+    p_rfwd.add_argument("--simulate-fail", action="store_true")
+
+    p_rres = rec_sub.add_parser("restore", help="Restore workspace from verified Zone 4 checkpoint")
+    p_rres.add_argument("--project-dir", default=".")
+    p_rres.add_argument("--snapshot-id", default=None)
+    p_rres.add_argument("--verify-cmd", default=None)
+    p_rres.add_argument("--clear-quarantine", action="store_true")
 
     # Declare future M2-M5 commands so they fail honestly with exit 30
     cli_contract = load_file_strict(_schemas_dir() / "cli-contract.json")
@@ -482,6 +580,119 @@ def main(argv: list[str] | None = None) -> int:
                 execution_outcome="COMPLETED",
                 verification_level=ver_lvl,
                 certification_status=cert,
+                data=res,
+            )
+        elif cmd == "sirrp":
+            hc_home = resolve_holocube_home(args.holocube_home)
+            sc = args.subcommand
+            cert = "NOT_APPLICABLE"
+            if sc == "begin":
+                res, cert = sirrp_begin(
+                    project_dir=args.project_dir,
+                    holocube_home=hc_home,
+                    dept=args.dept,
+                    op_class=args.op_class,
+                    summary=args.summary,
+                    steps=args.step,
+                    idempotency=args.idempotency,
+                    tx_id=args.tx_id,
+                    snapshot_id=args.snapshot_id,
+                    waive_external_backup=bool(args.waive_external_backup),
+                    waiver_reason=args.waiver_reason,
+                )
+            elif sc == "step":
+                res = sirrp_step(
+                    project_dir=args.project_dir,
+                    tx_id=args.tx_id,
+                    step_id=args.step_id,
+                    phase=args.phase,
+                    irreversible_effects=args.irreversible_effect,
+                )
+            elif sc == "monitor":
+                res = sirrp_monitor(
+                    project_dir=args.project_dir,
+                    used_tokens=args.used_tokens,
+                    max_tokens=args.max_tokens,
+                    elapsed_sec=args.elapsed_sec,
+                    max_sec=args.max_sec,
+                )
+            elif sc == "safe-stop":
+                res = sirrp_safe_stop(
+                    project_dir=args.project_dir,
+                    holocube_home=hc_home,
+                    tx_id=args.tx_id,
+                    reason=args.reason,
+                )
+            elif sc == "resume":
+                res = sirrp_resume(project_dir=args.project_dir, tx_id=args.tx_id)
+            elif sc == "abort":
+                res = sirrp_abort(project_dir=args.project_dir, holocube_home=hc_home, tx_id=args.tx_id)
+            elif sc == "end":
+                res = sirrp_end(
+                    project_dir=args.project_dir,
+                    holocube_home=hc_home,
+                    tx_id=args.tx_id,
+                    verify_cmd=args.verify_cmd,
+                )
+            elif sc == "reconcile":
+                res = sirrp_reconcile(project_dir=args.project_dir, holocube_home=hc_home)
+            elif sc == "status":
+                res = sirrp_status(project_dir=args.project_dir)
+            else:
+                raise ValueError(f"Unhandled sirrp subcommand {sc}")
+            payload = build_success_payload(
+                command=full_cmd,
+                execution_outcome="COMPLETED",
+                verification_level="INTEGRITY_VERIFIED",
+                certification_status=cert,
+                data=res,
+            )
+        elif cmd == "recover":
+            hc_home = resolve_holocube_home(args.holocube_home)
+            sc = args.subcommand
+            if sc == "inspect":
+                res = recover_inspect(
+                    project_dir=args.project_dir,
+                    holocube_home=hc_home,
+                    tx_id=args.tx_id,
+                    db_sqlite=args.db_sqlite,
+                    deployment_state=args.deployment_state,
+                )
+            elif sc == "rollback":
+                res = recover_rollback(
+                    project_dir=args.project_dir,
+                    holocube_home=hc_home,
+                    tx_id=args.tx_id,
+                    verify_cmd=args.verify_cmd,
+                    db_sqlite=args.db_sqlite,
+                    deployment_state=args.deployment_state,
+                    confirm_uncertain=bool(args.confirm_uncertain),
+                    simulate_fail=bool(args.simulate_fail),
+                )
+            elif sc == "forward":
+                res = recover_forward(
+                    project_dir=args.project_dir,
+                    holocube_home=hc_home,
+                    tx_id=args.tx_id,
+                    verify_cmd=args.verify_cmd,
+                    confirm_uncertain=bool(args.confirm_uncertain),
+                    simulate_fail=bool(args.simulate_fail),
+                )
+            elif sc == "restore":
+                res = recover_restore(
+                    project_dir=args.project_dir,
+                    holocube_home=hc_home,
+                    snapshot_id=args.snapshot_id,
+                    verify_cmd=args.verify_cmd,
+                    clear_quarantine=bool(args.clear_quarantine),
+                )
+            else:
+                raise ValueError(f"Unhandled recover subcommand {sc}")
+            payload = build_success_payload(
+                command=full_cmd,
+                execution_outcome="COMPLETED",
+                verification_level="INTEGRITY_VERIFIED",
+                certification_status="NOT_APPLICABLE",
                 data=res,
             )
         else:

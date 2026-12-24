@@ -277,23 +277,131 @@
     },
     "recover": {
       "implemented_in_milestone": "M2",
-      "currently_implemented": false,
+      "currently_implemented": true,
       "tier0_node_supported": false,
       "mutates_state": true,
       "idempotent": false,
       "retry_class": "Non-Retryable-New-Auth-Required",
       "requires_sirrp": true,
-      "description": "Inspect damaged workspaces and perform SIRRP-protected restoration (Scheduled for M2)."
+      "description": "Inspect damaged workspaces and perform verified SIRRP-protected rollback, forward recovery, or checkpoint restore.",
+      "subcommands": {
+        "inspect": {
+          "tier0_node_supported": false,
+          "mutates_state": false,
+          "idempotent": true,
+          "retry_class": "Retry-Safe",
+          "requires_sirrp": false,
+          "description": "Three-way reality inspection of journals, stashes, workspace files, Git state, backups, and external planes."
+        },
+        "rollback": {
+          "tier0_node_supported": false,
+          "mutates_state": true,
+          "idempotent": false,
+          "retry_class": "Non-Retryable-New-Auth-Required",
+          "requires_sirrp": true,
+          "description": "Preserve forensics and execute verified exact or compensated rollback."
+        },
+        "forward": {
+          "tier0_node_supported": false,
+          "mutates_state": true,
+          "idempotent": false,
+          "retry_class": "Retry-After-Inspection",
+          "requires_sirrp": true,
+          "description": "Preserve forensics and execute verified forward recovery."
+        },
+        "restore": {
+          "tier0_node_supported": false,
+          "mutates_state": true,
+          "idempotent": false,
+          "retry_class": "Non-Retryable-New-Auth-Required",
+          "requires_sirrp": true,
+          "description": "Restore workspace from the latest verified Zone 4 safe checkpoint."
+        }
+      }
     },
     "sirrp": {
       "implemented_in_milestone": "M2",
-      "currently_implemented": false,
+      "currently_implemented": true,
       "tier0_node_supported": true,
       "mutates_state": true,
       "idempotent": false,
       "retry_class": "Retry-After-Inspection",
       "requires_sirrp": false,
-      "description": "SIRRP transaction journal begin, step, end, abort, reconcile, and status (Scheduled for M2)."
+      "description": "SIRRP transaction journal begin, step, monitor, safe-stop, resume, end, abort, reconcile, and status.",
+      "subcommands": {
+        "begin": {
+          "tier0_node_supported": true,
+          "mutates_state": true,
+          "idempotent": false,
+          "retry_class": "Retry-With-Key",
+          "requires_sirrp": false,
+          "description": "Create pre-op Class S1 baseline stash, optional Zone 4 backup, and fsynced SIRRP v1.1 journal."
+        },
+        "step": {
+          "tier0_node_supported": true,
+          "mutates_state": true,
+          "idempotent": true,
+          "retry_class": "Retry-Safe",
+          "requires_sirrp": false,
+          "description": "Advance a SIRRP step monotonically across the 4-phase execution markers."
+        },
+        "monitor": {
+          "tier0_node_supported": true,
+          "mutates_state": false,
+          "idempotent": true,
+          "retry_class": "Retry-Safe",
+          "requires_sirrp": false,
+          "description": "Monitor context/time budget, orphaned temp files, quarantined journals, and live workspace drift."
+        },
+        "safe-stop": {
+          "tier0_node_supported": true,
+          "mutates_state": true,
+          "idempotent": true,
+          "retry_class": "Retry-Safe",
+          "requires_sirrp": false,
+          "description": "Stop safely at a clean step boundary or mark INTERRUPTED_NEEDS_RECONCILIATION if mid-step."
+        },
+        "resume": {
+          "tier0_node_supported": false,
+          "mutates_state": true,
+          "idempotent": false,
+          "retry_class": "Retry-After-Inspection",
+          "requires_sirrp": false,
+          "description": "Resume a PAUSED_AT_SAFE_BOUNDARY transaction after verifying zero workspace drift."
+        },
+        "abort": {
+          "tier0_node_supported": true,
+          "mutates_state": true,
+          "idempotent": true,
+          "retry_class": "Retry-Safe",
+          "requires_sirrp": false,
+          "description": "Abort a pre-execution transaction when zero steps started and workspace is unchanged."
+        },
+        "end": {
+          "tier0_node_supported": true,
+          "mutates_state": true,
+          "idempotent": true,
+          "retry_class": "Retry-After-Inspection",
+          "requires_sirrp": false,
+          "description": "Verify completion and execute 5-step crash-safe terminal archival."
+        },
+        "reconcile": {
+          "tier0_node_supported": false,
+          "mutates_state": true,
+          "idempotent": true,
+          "retry_class": "Retry-Safe",
+          "requires_sirrp": false,
+          "description": "Reconcile orphaned temps, partial stashes, interrupted journals, and incomplete archival."
+        },
+        "status": {
+          "tier0_node_supported": true,
+          "mutates_state": false,
+          "idempotent": true,
+          "retry_class": "Retry-Safe",
+          "requires_sirrp": false,
+          "description": "Inspect active, paused, interrupted, quarantined, and completed SIRRP journals."
+        }
+      }
     },
     "guard": {
       "implemented_in_milestone": "M3",
