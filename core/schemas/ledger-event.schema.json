@@ -75,7 +75,16 @@
             "SIRRP_TX_ROLLED_BACK",
             "SIRRP_TX_RECOVERED",
             "SIRRP_TX_QUARANTINED",
-            "RECOVERY_INSPECTION_RECORDED"
+            "RECOVERY_INSPECTION_RECORDED",
+            "HANDOVER_CREATED",
+            "HANDOVER_VALIDATED",
+            "HANDOVER_RETURNED_FOR_REVISION",
+            "HANDOVER_REVISED",
+            "HANDOVER_ACCEPTED",
+            "HANDOVER_ACKNOWLEDGED",
+            "GUARD_DECISION_RECORDED",
+            "APPROVAL_MODE_CHANGED",
+            "SKILL_LIFECYCLE_EVENT"
           ]
         },
         "summary": { "type": "string", "minLength": 1 },

@@ -1,0 +1,28 @@
+{
+  "skill_schema_version": "1.0",
+  "skill_id": "holocube-planning-handover",
+  "name": "Planning External Mega Prompt & Handover",
+  "description": "Prepare self-contained external AI Planning Mega Prompts and validate inbound Planning handovers.",
+  "owning_department": "Planning",
+  "scope": "GLOBAL",
+  "version": "1.0.0",
+  "status": "active",
+  "required_inputs": ["CEO idea summary", "project.json"],
+  "expected_outputs": ["outbound_mega_prompt", "PRD handover record"],
+  "required_permissions": ["Read", "Analyse"],
+  "dependencies": [],
+  "execution_instructions": [
+    "Keep conversational requirements discovery in external AI conversations.",
+    "Distinguish verified facts, assumptions, risks, and open questions.",
+    "Never fabricate inspection of missing attachments."
+  ],
+  "validation_requirements": ["handover validate passes with zero errors"],
+  "failure_and_escalation": {
+    "on_failure": "Return handover for revision with actionable missing-field list.",
+    "escalate_to": "Mediator"
+  },
+  "compatibility": {
+    "min_engine_version": "0.4.0-m3",
+    "supported_platforms": ["Google Antigravity", "Claude Code", "OpenAI Codex", "Generic"]
+  }
+}

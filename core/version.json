@@ -2,8 +2,8 @@
   "product": "holocube",
   "repository": "holocube",
   "cli_name": "holocube",
-  "engine_version": "0.3.0-m2",
-  "current_milestone": "M2",
+  "engine_version": "0.4.0-m3",
+  "current_milestone": "M3",
   "architecture_baseline_version": "1.0",
   "locked_decisions": "D-00..D-25"
 }

@@ -1,0 +1,113 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://holocube.local/schemas/handover-record.schema.json",
+  "title": "Holocube M3 Departmental Handover Record Schema (v1.0)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "handover_schema_version",
+    "handover_id",
+    "revision",
+    "parent_handover_id",
+    "sender_department",
+    "recipient_department",
+    "project_id",
+    "version_id",
+    "workflow_stage",
+    "status",
+    "completed_work",
+    "previous_handovers",
+    "decisions_made",
+    "evidence_refs",
+    "open_questions",
+    "known_risks_and_blockers",
+    "required_outputs",
+    "recommended_attachments",
+    "permission_and_scope_requirements",
+    "expected_next_action",
+    "created_utc"
+  ],
+  "properties": {
+    "handover_schema_version": { "const": "1.0" },
+    "handover_id": { "type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{3,63}$" },
+    "revision": { "type": "integer", "minimum": 1 },
+    "parent_handover_id": { "type": ["string", "null"] },
+    "sender_department": {
+      "enum": [
+        "Holocube-HQ", "Planning", "Resourcing", "Design", "Development",
+        "QA", "Deployment", "Maintenance", "Marketing", "SecOps", "Todd", "Mediator"
+      ]
+    },
+    "recipient_department": {
+      "enum": [
+        "Holocube-HQ", "Planning", "Resourcing", "Design", "Development",
+        "QA", "Deployment", "Maintenance", "Marketing", "SecOps", "Todd", "Mediator"
+      ]
+    },
+    "project_id": { "type": "string", "pattern": "^hc_proj_[a-z0-9]{12,32}$" },
+    "version_id": { "type": "string", "pattern": "^hc_ver_[a-z0-9_]{6,48}$" },
+    "workflow_stage": {
+      "enum": [
+        "idea_discovery",
+        "feasibility_and_srs",
+        "architecture_and_design",
+        "implementation",
+        "independent_qa",
+        "deployment_and_release",
+        "maintenance",
+        "marketing",
+        "security_incident",
+        "emergency_todd",
+        "mediation"
+      ]
+    },
+    "status": {
+      "enum": [
+        "DRAFT",
+        "STRUCTURALLY_VALID_PENDING_REVIEW",
+        "RETURNED_FOR_REVISION",
+        "ACCEPTED",
+        "ACKNOWLEDGED"
+      ]
+    },
+    "completed_work": { "type": "array", "minItems": 1, "items": { "type": "string", "minLength": 1 } },
+    "previous_handovers": { "type": "array", "items": { "type": "string", "minLength": 1 } },
+    "decisions_made": { "type": "array", "items": { "type": "string", "minLength": 1 } },
+    "evidence_refs": { "type": "array", "items": { "type": "string", "minLength": 1 } },
+    "open_questions": { "type": "array", "items": { "type": "string", "minLength": 1 } },
+    "known_risks_and_blockers": { "type": "array", "items": { "type": "string", "minLength": 1 } },
+    "required_outputs": { "type": "array", "minItems": 1, "items": { "type": "string", "minLength": 1 } },
+    "recommended_attachments": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["path", "tier", "sha256", "inspected"],
+        "properties": {
+          "path": { "type": "string", "minLength": 1 },
+          "tier": { "enum": ["inline", "essential", "recommended"] },
+          "sha256": { "type": ["string", "null"] },
+          "inspected": { "type": "boolean" }
+        }
+      }
+    },
+    "permission_and_scope_requirements": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["scope", "required_permissions", "approval_mode_required"],
+      "properties": {
+        "scope": { "enum": ["GLOBAL", "PROJECT", "PLATFORM"] },
+        "required_permissions": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "enum": ["Read", "Analyse", "Modify", "Execute", "Administer"] }
+        },
+        "approval_mode_required": { "enum": ["Standard", "MegaApproval", "AutonomousHandoff"] }
+      }
+    },
+    "expected_next_action": { "type": "string", "minLength": 1 },
+    "created_utc": { "type": "string", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$" },
+    "validation_notes": { "type": "array", "items": { "type": "string" } },
+    "acknowledgement_note": { "type": ["string", "null"] }
+  }
+}

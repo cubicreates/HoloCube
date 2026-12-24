@@ -1,7 +1,7 @@
 # Holocube
 
 **Official Product, Repository & CLI Identity:** `holocube`  
-**Current Milestone:** `M2` — SIRRP & Recovery Engine (`0.3.0-m2`)  
+**Current Milestone:** `M3` — Handover System, Guard System & Reusable Skills (`0.4.0-m3`)  
 **Architecture Baseline:** Phase 1 Closure & Canonical Architecture Blueprint (`v1.0`, Locked Decisions `D-00`–`D-25`)
 
 Holocube is a portable, AI-powered virtual software engineering organization designed to run across AI coding environments (Google Antigravity, Claude Code, OpenAI Codex) while offloading discussion-heavy departments (Planning, Resourcing, Marketing, Mediation) to external AI conversations via structured Mega Prompts and handovers.
@@ -27,7 +27,7 @@ Holocube is a portable, AI-powered virtual software engineering organization des
 | Hardened Zone 4 backups (5-layer secret guard, anchors, Level 3 `test-restore`, `restore`, `prune`) | M1 | **Implemented** |
 | Node.js Tier-0 M1 safety subset (`project`, `ledger`, `backup` Tier-0 ops + `exit 78` guards) | M1 | **Implemented** |
 | SIRRP transaction & crash-recovery engine (`sirrp`, `recover` + Node Tier-0 subset) | M2 | **Implemented** |
-| Handover validation CLI, Tier 0 Router & Core SDLC skills | M3 | **Not Implemented** (`exit 30`) |
+| Handover envelopes, Guard enforcement & Reusable Skills (`handover`, `guard`, `skill`) | M3 | **Implemented** |
 | Specialist divisions (Todd, SecOps, Maintenance, Marketing, Stitch, Multiverse branch CLI) | M4 | **Not Implemented** (`exit 30`) |
 | Platform adapters & transactional installer/updater/uninstaller | M5 | **Not Implemented** (`exit 30`) |
 | End-to-end pilot, live surface tests & CEO UAT | M6 | **Not Implemented** |

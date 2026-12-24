@@ -1,0 +1,50 @@
+{
+  "register_schema_version": "1.0",
+  "records": [
+    {
+      "record_id": "AGY-APP-GUARD-01",
+      "platform": "Google Antigravity",
+      "product_surface": "Antigravity Desktop App",
+      "tested_version_or_build": "2.0 (local docs inspected)",
+      "capability": "Subagent context & workspace isolation + file/shell permission enforcement",
+      "official_doc_url": "https://antigravity.google/docs",
+      "date_checked": "2026-12-24",
+      "evidence_basis": "locally_inspected",
+      "availability": "Native",
+      "enforcement_strength": "Preventive",
+      "known_limitations": "Direct user edits outside agent tool calls bypass agent hooks; detected via guard verify-tree-unchanged.",
+      "confidence": "High",
+      "last_verified_date": "2026-12-24"
+    },
+    {
+      "record_id": "CLD-CLI-GUARD-01",
+      "platform": "Claude Code",
+      "product_surface": "Claude Code CLI",
+      "tested_version_or_build": "docs-verified (not installed on host)",
+      "capability": "PreToolUse hooks, PreCompact/PostCompact hooks, tool-restricted subagent markdown",
+      "official_doc_url": "https://code.claude.com/docs",
+      "date_checked": "2026-12-24",
+      "evidence_basis": "documentation_verified",
+      "availability": "Adapter-Supported",
+      "enforcement_strength": "Preventive",
+      "known_limitations": "Not live-tested on this Windows host; user-disabled hooks degrade enforcement to Detective.",
+      "confidence": "Medium-High",
+      "last_verified_date": "2026-12-24"
+    },
+    {
+      "record_id": "CDX-CLI-GUARD-01",
+      "platform": "OpenAI Codex",
+      "product_surface": "Codex CLI (Local)",
+      "tested_version_or_build": "docs-verified (not installed on host)",
+      "capability": "sandbox_mode=read-only, fork_turns=none context isolation, trusted hooks.json",
+      "official_doc_url": "https://developers.openai.com/codex",
+      "date_checked": "2026-12-24",
+      "evidence_basis": "documentation_verified",
+      "availability": "Adapter-Supported",
+      "enforcement_strength": "Preventive",
+      "known_limitations": "Hooks require explicit user trust; Codex Cloud/Public directory disallows lifecycle hooks (Detective/Advisory only).",
+      "confidence": "Medium-High",
+      "last_verified_date": "2026-12-24"
+    }
+  ]
+}

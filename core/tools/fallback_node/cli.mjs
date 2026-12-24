@@ -9,6 +9,7 @@ import { fileURLToPath } from "node:url";
 
 import { NodeM1Error, runM1Tier0 } from "./m1_tier0.mjs";
 import { runM2SirrpTier0 } from "./m2_tier0.mjs";
+import { runM3Tier0 } from "./m3_tier0.mjs";
 import { buildError, buildSuccess, emit } from "./output.mjs";
 import { loadFileStrict, parseStrictJson, StrictJsonError } from "./strict_json.mjs";
 
@@ -47,6 +48,12 @@ function parseArgs(argv) {
     reason: "",
     waiveExternalBackup: false,
     waiverReason: null,
+    skillFile: null,
+    inputPath: null,
+    permission: null,
+    action: null,
+    target: null,
+    scope: "PROJECT",
   };
   const takeNext = (i) => {
     if (i + 1 >= argv.length) return "";
@@ -81,8 +88,14 @@ function parseArgs(argv) {
     else if (a === "--reason") { flags.reason = takeNext(i); i += 1; }
     else if (a === "--waive-external-backup") { flags.waiveExternalBackup = true; }
     else if (a === "--waiver-reason") { flags.waiverReason = takeNext(i); i += 1; }
-    else if (a === "--keep-routine" || a === "--snapshot-id" || a === "--verify-cmd" || a === "--anchor-file" || a === "--db-sqlite" || a === "--deployment-state" || a === "--irreversible-effect" || a === "--elapsed-sec" || a === "--max-sec") { i += 1; }
-    else if (a === "--confirm" || a === "--quarantine-diverged" || a === "--reconcile-accept" || a === "--no-git-bundle" || a === "--confirm-uncertain" || a === "--clear-quarantine" || a === "--simulate-fail") { /* boolean */ }
+    else if (a === "--skill-file") { flags.skillFile = takeNext(i); i += 1; }
+    else if (a === "--input") { flags.inputPath = takeNext(i); i += 1; }
+    else if (a === "--permission") { flags.permission = takeNext(i); i += 1; }
+    else if (a === "--action") { flags.action = takeNext(i); i += 1; }
+    else if (a === "--target") { flags.target = takeNext(i); i += 1; }
+    else if (a === "--scope") { flags.scope = takeNext(i); i += 1; }
+    else if (a === "--keep-routine" || a === "--snapshot-id" || a === "--verify-cmd" || a === "--anchor-file" || a === "--db-sqlite" || a === "--deployment-state" || a === "--irreversible-effect" || a === "--elapsed-sec" || a === "--max-sec" || a === "--handover-id" || a === "--skill-id" || a === "--mode" || a === "--note" || a === "--target-project-id" || a === "--handover-type") { i += 1; }
+    else if (a === "--confirm" || a === "--quarantine-diverged" || a === "--reconcile-accept" || a === "--no-git-bundle" || a === "--confirm-uncertain" || a === "--clear-quarantine" || a === "--simulate-fail" || a === "--ceo-authorized") { /* boolean */ }
     else positional.push(a);
   }
   return { asJson, command: positional[0] || "", rest: positional.slice(1), flags };
@@ -245,6 +258,19 @@ function main() {
         executionOutcome: "COMPLETED",
         verificationLevel: "INTEGRITY_VERIFIED",
         certificationStatus,
+        data,
+      });
+      emit(p, asJson);
+      process.exit(0);
+    }
+
+    if (command === "handover" || command === "guard" || command === "skill") {
+      const data = runM3Tier0({ command, subcommand, flags, repoRoot: REPO_ROOT });
+      const p = buildSuccess({
+        command: fullCmd,
+        executionOutcome: "COMPLETED",
+        verificationLevel: "INTEGRITY_VERIFIED",
+        certificationStatus: "NOT_APPLICABLE",
         data,
       });
       emit(p, asJson);

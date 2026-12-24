@@ -16,4 +16,5 @@ The root sentinel file `.holocube-engine-repo` indicates that this directory is 
 py -3 tests/run_conformance.py
 py -3 tests/run_m1_conformance.py
 py -3 tests/run_m2_conformance.py
+py -3 tests/run_m3_conformance.py
 ```

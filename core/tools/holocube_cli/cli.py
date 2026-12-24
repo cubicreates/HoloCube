@@ -26,6 +26,23 @@ from .errors import (
     EXIT_VALIDATION_FAILED,
     HolocubeError,
 )
+from .guard import (
+    guard_approve,
+    guard_check,
+    guard_set_mode,
+    guard_snapshot_tree,
+    guard_status,
+    guard_verify_tree_unchanged,
+)
+from .handover import (
+    handover_accept,
+    handover_acknowledge,
+    handover_create,
+    handover_mega_prompt,
+    handover_revise,
+    handover_status,
+    handover_validate,
+)
 from .ledger import (
     append_event,
     import_snapshot,
@@ -50,6 +67,15 @@ from .sirrp import (
     sirrp_safe_stop,
     sirrp_status,
     sirrp_step,
+)
+from .skills_engine import (
+    skill_deactivate,
+    skill_discover,
+    skill_load,
+    skill_promote,
+    skill_register,
+    skill_update,
+    skill_validate,
 )
 from .storage import (
     attach_project,
@@ -304,6 +330,112 @@ def main(argv: list[str] | None = None) -> int:
     p_rres.add_argument("--verify-cmd", default=None)
     p_rres.add_argument("--clear-quarantine", action="store_true")
 
+    # M3: handover
+    p_ho = sub.add_parser("handover", help="Departmental handover envelopes, validation, history, and Mega Prompts")
+    ho_sub = p_ho.add_subparsers(dest="subcommand", required=True)
+
+    p_hcr = ho_sub.add_parser("create", help="Create structured handover record from JSON")
+    p_hcr.add_argument("--project-dir", default=".")
+    p_hcr.add_argument("--input", required=True)
+
+    p_hval = ho_sub.add_parser("validate", help="Strictly validate handover record or JSON file")
+    p_hval.add_argument("--project-dir", default=".")
+    p_hval.add_argument("--handover-id", default=None)
+    p_hval.add_argument("--input", default=None)
+
+    p_hrev = ho_sub.add_parser("revise", help="Create new handover revision preserving prior revisions")
+    p_hrev.add_argument("--project-dir", default=".")
+    p_hrev.add_argument("--handover-id", required=True)
+    p_hrev.add_argument("--input", required=True)
+
+    p_hacc = ho_sub.add_parser("accept", help="Accept a validated handover")
+    p_hacc.add_argument("--project-dir", default=".")
+    p_hacc.add_argument("--handover-id", required=True)
+
+    p_hack = ho_sub.add_parser("acknowledge", help="Acknowledge an accepted handover")
+    p_hack.add_argument("--project-dir", default=".")
+    p_hack.add_argument("--handover-id", required=True)
+    p_hack.add_argument("--note", required=True)
+
+    p_hmp = ho_sub.add_parser("mega-prompt", help="Generate self-contained external AI Mega Prompt")
+    p_hmp.add_argument("--project-dir", default=".")
+    p_hmp.add_argument("--handover-id", required=True)
+    p_hmp.add_argument("--handover-type", default="hq_to_planning")
+    p_hmp.add_argument("--assumption", action="append", default=[])
+    p_hmp.add_argument("--recommendation", action="append", default=[])
+
+    p_hst = ho_sub.add_parser("status", help="Inspect handover records and revision history")
+    p_hst.add_argument("--project-dir", default=".")
+
+    # M3: guard
+    p_gd = sub.add_parser("guard", help="Operational guard: permissions, scope, approval modes, and tree integrity")
+    gd_sub = p_gd.add_subparsers(dest="subcommand", required=True)
+
+    p_gchk = gd_sub.add_parser("check", help="Check and audit department permission/scope request")
+    p_gchk.add_argument("--project-dir", default=".")
+    p_gchk.add_argument("--dept", required=True)
+    p_gchk.add_argument("--action", required=True)
+    p_gchk.add_argument("--target", required=True)
+    p_gchk.add_argument("--permission", required=True)
+    p_gchk.add_argument("--scope", default="PROJECT")
+    p_gchk.add_argument("--target-project-id", default=None)
+
+    p_gmode = gd_sub.add_parser("set-mode", help="Set project approval mode (Standard|MegaApproval|AutonomousHandoff)")
+    p_gmode.add_argument("--project-dir", default=".")
+    p_gmode.add_argument("--mode", required=True)
+    p_gmode.add_argument("--reason", required=True)
+    p_gmode.add_argument("--ceo-authorized", action="store_true")
+
+    p_gapp = gd_sub.add_parser("approve", help="Record explicit CEO approval for gated actions")
+    p_gapp.add_argument("--project-dir", default=".")
+    p_gapp.add_argument("--scope", default="PROJECT")
+    p_gapp.add_argument("--action", required=True)
+    p_gapp.add_argument("--reason", required=True)
+    p_gapp.add_argument("--ceo-authorized", action="store_true")
+
+    p_gsnap = gd_sub.add_parser("snapshot-tree", help="Snapshot protected workspace SHA-256 baseline")
+    p_gsnap.add_argument("--project-dir", default=".")
+
+    p_gver = gd_sub.add_parser("verify-tree-unchanged", help="Verify protected workspace files unchanged")
+    p_gver.add_argument("--project-dir", default=".")
+
+    p_gst = gd_sub.add_parser("status", help="Inspect guard approval state and audit log")
+    p_gst.add_argument("--project-dir", default=".")
+
+    # M3: skill
+    p_sk = sub.add_parser("skill", help="Reusable skills discovery, validation, loading, update, and promotion")
+    sk_sub = p_sk.add_subparsers(dest="subcommand", required=True)
+
+    p_sdis = sk_sub.add_parser("discover", help="Discover skills across GLOBAL, PROJECT, and PLATFORM scopes")
+    p_sdis.add_argument("--project-dir", default=None)
+
+    p_sval = sk_sub.add_parser("validate", help="Validate skill manifest schema, injection safety, and deps")
+    p_sval.add_argument("--skill-file", required=True)
+    p_sval.add_argument("--project-dir", default=None)
+
+    p_sld = sk_sub.add_parser("load", help="Load and check skill eligibility for department")
+    p_sld.add_argument("--project-dir", default=".")
+    p_sld.add_argument("--skill-id", required=True)
+    p_sld.add_argument("--dept", required=True)
+
+    p_sreg = sk_sub.add_parser("register", help="Register a PROJECT skill manifest")
+    p_sreg.add_argument("--project-dir", default=".")
+    p_sreg.add_argument("--skill-file", required=True)
+
+    p_sdea = sk_sub.add_parser("deactivate", help="Deactivate a project skill")
+    p_sdea.add_argument("--project-dir", default=".")
+    p_sdea.add_argument("--skill-id", required=True)
+
+    p_supd = sk_sub.add_parser("update", help="Update a project skill under SIRRP checkpoint")
+    p_supd.add_argument("--project-dir", default=".")
+    p_supd.add_argument("--skill-id", required=True)
+    p_supd.add_argument("--skill-file", required=True)
+
+    p_spro = sk_sub.add_parser("promote", help="Promote a PROJECT skill to GLOBAL scope (requires CEO auth)")
+    p_spro.add_argument("--project-dir", default=".")
+    p_spro.add_argument("--skill-id", required=True)
+    p_spro.add_argument("--ceo-authorized", action="store_true")
+
     # Declare future M2-M5 commands so they fail honestly with exit 30
     cli_contract = load_file_strict(_schemas_dir() / "cli-contract.json")
     for cmd_name, cmd_meta in cli_contract["commands"].items():
@@ -515,6 +647,140 @@ def main(argv: list[str] | None = None) -> int:
                 certification_status="NOT_APPLICABLE",
                 data=res,
             )
+        elif cmd == "handover":
+            hc_home = resolve_holocube_home(args.holocube_home)
+            sc = args.subcommand
+            if sc == "create":
+                res = handover_create(project_dir=args.project_dir, holocube_home=hc_home, input_json_path=args.input)
+            elif sc == "validate":
+                res = handover_validate(
+                    project_dir=args.project_dir,
+                    holocube_home=hc_home,
+                    handover_id=args.handover_id,
+                    input_path=args.input,
+                )
+            elif sc == "revise":
+                res = handover_revise(
+                    project_dir=args.project_dir,
+                    holocube_home=hc_home,
+                    handover_id=args.handover_id,
+                    input_json_path=args.input,
+                )
+            elif sc == "accept":
+                res = handover_accept(project_dir=args.project_dir, holocube_home=hc_home, handover_id=args.handover_id)
+            elif sc == "acknowledge":
+                res = handover_acknowledge(
+                    project_dir=args.project_dir,
+                    holocube_home=hc_home,
+                    handover_id=args.handover_id,
+                    note=args.note,
+                )
+            elif sc == "mega-prompt":
+                res = handover_mega_prompt(
+                    project_dir=args.project_dir,
+                    handover_id=args.handover_id,
+                    handover_type=args.handover_type,
+                    assumptions=args.assumption,
+                    recommendations=args.recommendation,
+                )
+            elif sc == "status":
+                res = handover_status(project_dir=args.project_dir)
+            else:
+                raise ValueError(f"Unhandled handover subcommand {sc}")
+            payload = build_success_payload(
+                command=full_cmd,
+                execution_outcome="COMPLETED",
+                verification_level="INTEGRITY_VERIFIED",
+                certification_status="NOT_APPLICABLE",
+                data=res,
+            )
+        elif cmd == "guard":
+            hc_home = resolve_holocube_home(args.holocube_home)
+            sc = args.subcommand
+            if sc == "check":
+                res = guard_check(
+                    project_dir=args.project_dir,
+                    holocube_home=hc_home,
+                    dept=args.dept,
+                    action=args.action,
+                    target_resource=args.target,
+                    permission=args.permission,
+                    scope=args.scope,
+                    target_project_id=args.target_project_id,
+                )
+            elif sc == "set-mode":
+                res = guard_set_mode(
+                    project_dir=args.project_dir,
+                    holocube_home=hc_home,
+                    mode=args.mode,
+                    ceo_authorized=bool(args.ceo_authorized),
+                    reason=args.reason,
+                )
+            elif sc == "approve":
+                res = guard_approve(
+                    project_dir=args.project_dir,
+                    holocube_home=hc_home,
+                    scope=args.scope,
+                    action=args.action,
+                    reason=args.reason,
+                    ceo_authorized=bool(args.ceo_authorized),
+                )
+            elif sc == "snapshot-tree":
+                res = guard_snapshot_tree(project_dir=args.project_dir)
+            elif sc == "verify-tree-unchanged":
+                res = guard_verify_tree_unchanged(project_dir=args.project_dir)
+            elif sc == "status":
+                res = guard_status(project_dir=args.project_dir)
+            else:
+                raise ValueError(f"Unhandled guard subcommand {sc}")
+            payload = build_success_payload(
+                command=full_cmd,
+                execution_outcome="COMPLETED",
+                verification_level="INTEGRITY_VERIFIED",
+                certification_status="NOT_APPLICABLE",
+                data=res,
+            )
+        elif cmd == "skill":
+            hc_home = resolve_holocube_home(args.holocube_home)
+            sc = args.subcommand
+            if sc == "discover":
+                res = skill_discover(project_dir=args.project_dir, holocube_home=hc_home)
+            elif sc == "validate":
+                res = skill_validate(skill_path=args.skill_file, project_dir=args.project_dir, holocube_home=hc_home)
+            elif sc == "load":
+                res = skill_load(
+                    project_dir=args.project_dir,
+                    holocube_home=hc_home,
+                    skill_id=args.skill_id,
+                    requesting_dept=args.dept,
+                )
+            elif sc == "register":
+                res = skill_register(project_dir=args.project_dir, holocube_home=hc_home, skill_json_path=args.skill_file)
+            elif sc == "deactivate":
+                res = skill_deactivate(project_dir=args.project_dir, holocube_home=hc_home, skill_id=args.skill_id)
+            elif sc == "update":
+                res = skill_update(
+                    project_dir=args.project_dir,
+                    holocube_home=hc_home,
+                    skill_id=args.skill_id,
+                    skill_json_path=args.skill_file,
+                )
+            elif sc == "promote":
+                res = skill_promote(
+                    project_dir=args.project_dir,
+                    holocube_home=hc_home,
+                    skill_id=args.skill_id,
+                    ceo_authorized=bool(args.ceo_authorized),
+                )
+            else:
+                raise ValueError(f"Unhandled skill subcommand {sc}")
+            payload = build_success_payload(
+                command=full_cmd,
+                execution_outcome="COMPLETED",
+                verification_level="INTEGRITY_VERIFIED",
+                certification_status="NOT_APPLICABLE",
+                data=res,
+            )
         elif cmd == "backup":
             hc_home = resolve_holocube_home(args.holocube_home)
             sc = args.subcommand
@@ -688,6 +954,140 @@ def main(argv: list[str] | None = None) -> int:
                 )
             else:
                 raise ValueError(f"Unhandled recover subcommand {sc}")
+            payload = build_success_payload(
+                command=full_cmd,
+                execution_outcome="COMPLETED",
+                verification_level="INTEGRITY_VERIFIED",
+                certification_status="NOT_APPLICABLE",
+                data=res,
+            )
+        elif cmd == "handover":
+            hc_home = resolve_holocube_home(args.holocube_home)
+            sc = args.subcommand
+            if sc == "create":
+                res = handover_create(project_dir=args.project_dir, holocube_home=hc_home, input_json_path=args.input)
+            elif sc == "validate":
+                res = handover_validate(
+                    project_dir=args.project_dir,
+                    holocube_home=hc_home,
+                    handover_id=args.handover_id,
+                    input_path=args.input,
+                )
+            elif sc == "revise":
+                res = handover_revise(
+                    project_dir=args.project_dir,
+                    holocube_home=hc_home,
+                    handover_id=args.handover_id,
+                    input_json_path=args.input,
+                )
+            elif sc == "accept":
+                res = handover_accept(project_dir=args.project_dir, holocube_home=hc_home, handover_id=args.handover_id)
+            elif sc == "acknowledge":
+                res = handover_acknowledge(
+                    project_dir=args.project_dir,
+                    holocube_home=hc_home,
+                    handover_id=args.handover_id,
+                    note=args.note,
+                )
+            elif sc == "mega-prompt":
+                res = handover_mega_prompt(
+                    project_dir=args.project_dir,
+                    handover_id=args.handover_id,
+                    handover_type=args.handover_type,
+                    assumptions=args.assumption,
+                    recommendations=args.recommendation,
+                )
+            elif sc == "status":
+                res = handover_status(project_dir=args.project_dir)
+            else:
+                raise ValueError(f"Unhandled handover subcommand {sc}")
+            payload = build_success_payload(
+                command=full_cmd,
+                execution_outcome="COMPLETED",
+                verification_level="INTEGRITY_VERIFIED",
+                certification_status="NOT_APPLICABLE",
+                data=res,
+            )
+        elif cmd == "guard":
+            hc_home = resolve_holocube_home(args.holocube_home)
+            sc = args.subcommand
+            if sc == "check":
+                res = guard_check(
+                    project_dir=args.project_dir,
+                    holocube_home=hc_home,
+                    dept=args.dept,
+                    action=args.action,
+                    target_resource=args.target,
+                    permission=args.permission,
+                    scope=args.scope,
+                    target_project_id=args.target_project_id,
+                )
+            elif sc == "set-mode":
+                res = guard_set_mode(
+                    project_dir=args.project_dir,
+                    holocube_home=hc_home,
+                    mode=args.mode,
+                    ceo_authorized=bool(args.ceo_authorized),
+                    reason=args.reason,
+                )
+            elif sc == "approve":
+                res = guard_approve(
+                    project_dir=args.project_dir,
+                    holocube_home=hc_home,
+                    scope=args.scope,
+                    action=args.action,
+                    reason=args.reason,
+                    ceo_authorized=bool(args.ceo_authorized),
+                )
+            elif sc == "snapshot-tree":
+                res = guard_snapshot_tree(project_dir=args.project_dir)
+            elif sc == "verify-tree-unchanged":
+                res = guard_verify_tree_unchanged(project_dir=args.project_dir)
+            elif sc == "status":
+                res = guard_status(project_dir=args.project_dir)
+            else:
+                raise ValueError(f"Unhandled guard subcommand {sc}")
+            payload = build_success_payload(
+                command=full_cmd,
+                execution_outcome="COMPLETED",
+                verification_level="INTEGRITY_VERIFIED",
+                certification_status="NOT_APPLICABLE",
+                data=res,
+            )
+        elif cmd == "skill":
+            hc_home = resolve_holocube_home(args.holocube_home)
+            sc = args.subcommand
+            if sc == "discover":
+                res = skill_discover(project_dir=args.project_dir, holocube_home=hc_home)
+            elif sc == "validate":
+                res = skill_validate(skill_path=args.skill_file, project_dir=args.project_dir, holocube_home=hc_home)
+            elif sc == "load":
+                res = skill_load(
+                    project_dir=args.project_dir,
+                    holocube_home=hc_home,
+                    skill_id=args.skill_id,
+                    requesting_dept=args.dept,
+                )
+            elif sc == "register":
+                res = skill_register(project_dir=args.project_dir, holocube_home=hc_home, skill_json_path=args.skill_file)
+            elif sc == "deactivate":
+                res = skill_deactivate(project_dir=args.project_dir, holocube_home=hc_home, skill_id=args.skill_id)
+            elif sc == "update":
+                res = skill_update(
+                    project_dir=args.project_dir,
+                    holocube_home=hc_home,
+                    skill_id=args.skill_id,
+                    skill_json_path=args.skill_file,
+                )
+            elif sc == "promote":
+                res = skill_promote(
+                    project_dir=args.project_dir,
+                    holocube_home=hc_home,
+                    skill_id=args.skill_id,
+                    ceo_authorized=bool(args.ceo_authorized),
+                )
+            else:
+                raise ValueError(f"Unhandled skill subcommand {sc}")
             payload = build_success_payload(
                 command=full_cmd,
                 execution_outcome="COMPLETED",

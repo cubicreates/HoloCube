@@ -131,13 +131,71 @@
     },
     "handover": {
       "implemented_in_milestone": "M3",
-      "currently_implemented": false,
+      "currently_implemented": true,
       "tier0_node_supported": true,
       "mutates_state": true,
       "idempotent": true,
       "retry_class": "Retry-Safe",
       "requires_sirrp": false,
-      "description": "Render, validate, stage, assemble, and repair external AI Mega Prompts and handovers (Scheduled for M3)."
+      "description": "Create, validate, revise, accept, acknowledge, and render Mega Prompts for departmental handovers.",
+      "subcommands": {
+        "create": {
+          "tier0_node_supported": false,
+          "mutates_state": true,
+          "idempotent": false,
+          "retry_class": "Retry-With-Key",
+          "requires_sirrp": false,
+          "description": "Create a structured departmental handover record and log to Zone 3 ledger."
+        },
+        "validate": {
+          "tier0_node_supported": true,
+          "mutates_state": false,
+          "idempotent": true,
+          "retry_class": "Retry-Safe",
+          "requires_sirrp": false,
+          "description": "Strictly validate handover JSON, schema, references, attachments, workflow, and permissions."
+        },
+        "revise": {
+          "tier0_node_supported": false,
+          "mutates_state": true,
+          "idempotent": false,
+          "retry_class": "Retry-After-Inspection",
+          "requires_sirrp": false,
+          "description": "Create a new handover revision preserving prior handovers and return-for-revision history."
+        },
+        "accept": {
+          "tier0_node_supported": false,
+          "mutates_state": true,
+          "idempotent": true,
+          "retry_class": "Retry-Safe",
+          "requires_sirrp": false,
+          "description": "Mark a validated handover as ACCEPTED after verifying no unresolved blockers."
+        },
+        "acknowledge": {
+          "tier0_node_supported": false,
+          "mutates_state": true,
+          "idempotent": true,
+          "retry_class": "Retry-Safe",
+          "requires_sirrp": false,
+          "description": "Record recipient department acknowledgement of an accepted handover."
+        },
+        "mega-prompt": {
+          "tier0_node_supported": false,
+          "mutates_state": true,
+          "idempotent": true,
+          "retry_class": "Retry-Safe",
+          "requires_sirrp": false,
+          "description": "Generate self-contained external AI Mega Prompt with Fenced Strict JSON envelope."
+        },
+        "status": {
+          "tier0_node_supported": true,
+          "mutates_state": false,
+          "idempotent": true,
+          "retry_class": "Retry-Safe",
+          "requires_sirrp": false,
+          "description": "Inspect handover history and revision lineage."
+        }
+      }
     },
     "ledger": {
       "implemented_in_milestone": "M1",
@@ -405,13 +463,131 @@
     },
     "guard": {
       "implemented_in_milestone": "M3",
-      "currently_implemented": false,
+      "currently_implemented": true,
       "tier0_node_supported": true,
       "mutates_state": false,
       "idempotent": true,
       "retry_class": "Retry-Safe",
       "requires_sirrp": false,
-      "description": "Protected-tree integrity snapshots and departmental accountability gate checks (Scheduled for M3)."
+      "description": "Enforce departmental permissions, GLOBAL/PROJECT/PLATFORM scope boundaries, approval modes, and tree integrity.",
+      "subcommands": {
+        "check": {
+          "tier0_node_supported": true,
+          "mutates_state": true,
+          "idempotent": true,
+          "retry_class": "Retry-Safe",
+          "requires_sirrp": false,
+          "description": "Evaluate and audit a department permission/scope/approval request."
+        },
+        "set-mode": {
+          "tier0_node_supported": false,
+          "mutates_state": true,
+          "idempotent": true,
+          "retry_class": "Retry-After-Inspection",
+          "requires_sirrp": true,
+          "description": "Change project approval mode (Standard, MegaApproval, AutonomousHandoff) under CEO authorization."
+        },
+        "approve": {
+          "tier0_node_supported": false,
+          "mutates_state": true,
+          "idempotent": true,
+          "retry_class": "Retry-Safe",
+          "requires_sirrp": false,
+          "description": "Record explicit CEO approval for sensitive operations (e.g. production deploy, scope promotion)."
+        },
+        "snapshot-tree": {
+          "tier0_node_supported": true,
+          "mutates_state": true,
+          "idempotent": true,
+          "retry_class": "Retry-Safe",
+          "requires_sirrp": false,
+          "description": "Record protected-tree SHA-256 baseline before read-only QA verification."
+        },
+        "verify-tree-unchanged": {
+          "tier0_node_supported": true,
+          "mutates_state": false,
+          "idempotent": true,
+          "retry_class": "Retry-Safe",
+          "requires_sirrp": false,
+          "description": "Verify protected project files were not altered during read-only QA."
+        },
+        "status": {
+          "tier0_node_supported": true,
+          "mutates_state": false,
+          "idempotent": true,
+          "retry_class": "Retry-Safe",
+          "requires_sirrp": false,
+          "description": "Inspect approval mode, department contracts, and guard audit log."
+        }
+      }
+    },
+    "skill": {
+      "implemented_in_milestone": "M3",
+      "currently_implemented": true,
+      "tier0_node_supported": true,
+      "mutates_state": true,
+      "idempotent": false,
+      "retry_class": "Retry-After-Inspection",
+      "requires_sirrp": false,
+      "description": "Discover, validate, load, check eligibility, register, update, deactivate, and promote reusable skills.",
+      "subcommands": {
+        "discover": {
+          "tier0_node_supported": true,
+          "mutates_state": false,
+          "idempotent": true,
+          "retry_class": "Retry-Safe",
+          "requires_sirrp": false,
+          "description": "Discover skills across GLOBAL, PROJECT, and PLATFORM scopes."
+        },
+        "validate": {
+          "tier0_node_supported": true,
+          "mutates_state": false,
+          "idempotent": true,
+          "retry_class": "Retry-Safe",
+          "requires_sirrp": false,
+          "description": "Validate skill manifest schema, dependencies, compatibility, and injection safety."
+        },
+        "load": {
+          "tier0_node_supported": false,
+          "mutates_state": false,
+          "idempotent": true,
+          "retry_class": "Retry-Safe",
+          "requires_sirrp": false,
+          "description": "Load and check execution eligibility for a department and target project."
+        },
+        "register": {
+          "tier0_node_supported": false,
+          "mutates_state": true,
+          "idempotent": false,
+          "retry_class": "Retry-After-Inspection",
+          "requires_sirrp": false,
+          "description": "Register a validated PROJECT or PLATFORM skill."
+        },
+        "deactivate": {
+          "tier0_node_supported": false,
+          "mutates_state": true,
+          "idempotent": true,
+          "retry_class": "Retry-Safe",
+          "requires_sirrp": false,
+          "description": "Deactivate a skill safely without deleting its audit history."
+        },
+        "update": {
+          "tier0_node_supported": false,
+          "mutates_state": true,
+          "idempotent": false,
+          "retry_class": "Retry-After-Inspection",
+          "requires_sirrp": true,
+          "description": "Update an existing skill under SIRRP checkpoint protection."
+        },
+        "promote": {
+          "tier0_node_supported": false,
+          "mutates_state": true,
+          "idempotent": false,
+          "retry_class": "Retry-After-Inspection",
+          "requires_sirrp": true,
+          "description": "Promote a PROJECT skill to GLOBAL company scope (requires explicit CEO authorization)."
+        }
+      }
     },
     "install": {
       "implemented_in_milestone": "M5",

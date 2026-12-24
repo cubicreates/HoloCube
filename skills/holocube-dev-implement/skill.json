@@ -1,0 +1,29 @@
+{
+  "skill_schema_version": "1.0",
+  "skill_id": "holocube-dev-implement",
+  "name": "Development Implementation & SIRRP Guarded Edit",
+  "description": "Implement approved Design specs under SIRRP checkpoints and hand over to QA.",
+  "owning_department": "Development",
+  "scope": "GLOBAL",
+  "version": "1.0.0",
+  "status": "active",
+  "required_inputs": ["Design specification", "Approved SRS"],
+  "expected_outputs": ["Source implementation", "Developer tests", "QA handover"],
+  "required_permissions": ["Read", "Analyse", "Modify", "Execute"],
+  "dependencies": [
+    { "skill_id": "holocube-planning-handover", "min_version": "1.0.0" }
+  ],
+  "execution_instructions": [
+    "Create SIRRP checkpoint before risky multi-file refactors.",
+    "Run developer tests and hand over to QA for independent verification."
+  ],
+  "validation_requirements": ["All developer tests pass before QA handover"],
+  "failure_and_escalation": {
+    "on_failure": "Invoke recover rollback if workspace becomes inconsistent.",
+    "escalate_to": "Design"
+  },
+  "compatibility": {
+    "min_engine_version": "0.4.0-m3",
+    "supported_platforms": ["Google Antigravity", "Claude Code", "OpenAI Codex", "Generic"]
+  }
+}
