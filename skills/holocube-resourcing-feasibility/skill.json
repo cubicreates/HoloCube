@@ -1,0 +1,29 @@
+{
+  "skill_schema_version": "1.0",
+  "skill_id": "holocube-resourcing-feasibility",
+  "name": "Resourcing Feasibility, Cost & Complexity Classification",
+  "description": "Assess feasibility, infrastructure/time/cost estimates (separating AI spend from human labor), risks, and Mini/Medium/Mega classification via external-first Resourcing Mega Prompts.",
+  "owning_department": "Resourcing",
+  "scope": "GLOBAL",
+  "version": "1.0.0",
+  "status": "active",
+  "required_inputs": ["Validated Planning handover", "PRD / URS / acceptance criteria"],
+  "expected_outputs": ["Feasibility report", "Cost & infra estimates", "Risk register", "Mini/Medium/Mega classification", "Resourcing Handover Mega Prompt"],
+  "required_permissions": ["Read", "Analyse"],
+  "dependencies": [
+    { "skill_id": "holocube-planning-handover", "min_version": "1.0.0" }
+  ],
+  "execution_instructions": [
+    "Explicitly include infrastructure costs and separate AI expenditure from human-equivalent labor costs.",
+    "Challenge unrealistic budgets and schedules; assign Mini, Medium, or Mega classification without dropping accountability."
+  ],
+  "validation_requirements": ["Resourcing output passes `dept submit-output` and handover envelope validation"],
+  "failure_and_escalation": {
+    "on_failure": "Return contradictory estimates for revision and escalate infeasible requirements to Planning or Mediator.",
+    "escalate_to": "Mediator"
+  },
+  "compatibility": {
+    "min_engine_version": "0.7.0-m7",
+    "supported_platforms": ["Google Antigravity", "Claude Code", "OpenAI Codex", "Generic"]
+  }
+}

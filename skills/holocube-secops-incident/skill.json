@@ -1,0 +1,28 @@
+{
+  "skill_schema_version": "1.0",
+  "skill_id": "holocube-secops-incident",
+  "name": "SecOps Incident Containment & DEFCON Protocol",
+  "description": "Execute least-privilege security incident investigation, forensics preservation, DEFCON1/DEFCON3 management, and 5-member Emergency Security Committee coordination (excluding Design Head).",
+  "owning_department": "SecOps",
+  "scope": "GLOBAL",
+  "version": "1.0.0",
+  "status": "active",
+  "required_inputs": ["Security incident report or vulnerability evidence", "DEFCON level (DEFCON1 or DEFCON3)"],
+  "expected_outputs": ["Security assessment", "Forensics preservation receipt", "DEFCON status record", "Security Logbook entry"],
+  "required_permissions": ["Read", "Analyse", "Execute"],
+  "dependencies": [],
+  "execution_instructions": [
+    "Preserve forensic evidence before containment and create a SIRRP checkpoint before destructive actions.",
+    "Convene only the 5-member Emergency Security Committee (CEO, SecOps-Head, Development-Head, QA-Head, Todd — never Design Head).",
+    "Never claim 24/7 monitoring unless real telemetry and alerting are deployed."
+  ],
+  "validation_requirements": ["DEFCON level valid, committee excludes Design Head, telemetry verified before monitoring claims"],
+  "failure_and_escalation": {
+    "on_failure": "Preserve forensic snapshot and escalate immediately to CEO.",
+    "escalate_to": "CEO"
+  },
+  "compatibility": {
+    "min_engine_version": "0.7.0-m7",
+    "supported_platforms": ["Google Antigravity", "Claude Code", "OpenAI Codex", "Generic"]
+  }
+}

@@ -95,7 +95,12 @@
             "SPECIALIST_TASK_HANDED_OVER",
             "SPECIALIST_TASK_INTEGRATED",
             "SPECIALIST_TASK_INTEGRATION_FAILED",
-            "SPECIALIST_CONFLICT_DETECTED"
+            "SPECIALIST_CONFLICT_DETECTED",
+            "DEPARTMENT_ACTIVATED",
+            "DEPARTMENT_OUTPUT_RECORDED",
+            "DEPARTMENT_BLOCKED",
+            "MAINTENANCE_REOPENED_BY_CEO",
+            "SECOPS_DEFCON_CHANGED"
           ]
         },
         "summary": { "type": "string", "minLength": 1 },

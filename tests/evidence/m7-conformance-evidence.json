@@ -1,0 +1,94 @@
+{
+  "suite": "M7-CONFORMANCE",
+  "total": 14,
+  "passed": 14,
+  "failed": 0,
+  "blocked": 0,
+  "not_tested": 0,
+  "results": [
+    {
+      "test_id": "M7-SCHEMA-01",
+      "title": "11 canonical 15-point department contracts & ceiling parity",
+      "status": "PASS",
+      "detail": "All 11 15-point department contracts schema-valid and permission-ceiling-aligned."
+    },
+    {
+      "test_id": "M7-DEPT-01",
+      "title": "Planning operationalization & adversarial unsupported-fact guard",
+      "status": "PASS",
+      "detail": "Planning external-first activated; unsupported facts blocked (exit 10); valid output -> Resourcing passed."
+    },
+    {
+      "test_id": "M7-DEPT-02",
+      "title": "Resourcing operationalization & missing infra-cost guard",
+      "status": "PASS",
+      "detail": "Resourcing missing infra costs blocked (exit 10); Medium classification -> Design passed."
+    },
+    {
+      "test_id": "M7-DEPT-03",
+      "title": "Design operationalization & unauthorized scope-expansion guard",
+      "status": "PASS",
+      "detail": "Design unapproved scope expansion blocked (exit 40); MVP-protected spec -> Development passed."
+    },
+    {
+      "test_id": "M7-DEPT-04",
+      "title": "Development operationalization & QA handover",
+      "status": "PASS",
+      "detail": "Development activated and handed over cleanly to QA."
+    },
+    {
+      "test_id": "M7-DEPT-05",
+      "title": "QA operationalization & unexecuted-as-PASS guard",
+      "status": "PASS",
+      "detail": "QA claiming PASS with unexecuted/blocked tests blocked (exit 10); verified output -> Deployment passed."
+    },
+    {
+      "test_id": "M7-DEPT-06",
+      "title": "Deployment operationalization, self-QA block & prod-auth gate",
+      "status": "PASS",
+      "detail": "Deployment self-QA blocked (exit 40) and unapproved production release blocked (exit 30)."
+    },
+    {
+      "test_id": "M7-DEPT-07",
+      "title": "Maintenance dormancy, CEO reopen & authority guard",
+      "status": "PASS",
+      "detail": "Maintenance dormant by default (exit 30); CEO reopen succeeded; unauthorized implementation blocked (exit 40)."
+    },
+    {
+      "test_id": "M7-DEPT-08",
+      "title": "Marketing external-first & unverified-claim guard",
+      "status": "PASS",
+      "detail": "Marketing external-first activated; presenting assumptions as facts blocked (exit 10)."
+    },
+    {
+      "test_id": "M7-DEPT-09",
+      "title": "Mediator external-first & CEO-override block",
+      "status": "PASS",
+      "detail": "Mediator external-first activated; overriding CEO decision blocked (exit 40)."
+    },
+    {
+      "test_id": "M7-DEPT-10",
+      "title": "Todd explicit-CEO activation & full-QA-claim block",
+      "status": "PASS",
+      "detail": "Todd blocked on urgent wording without CEO invocation (exit 30); claiming full QA blocked (exit 40)."
+    },
+    {
+      "test_id": "M7-DEPT-11",
+      "title": "SecOps DEFCON1/3, 5-member committee & telemetry guard",
+      "status": "PASS",
+      "detail": "SecOps blocked Design Head on committee (exit 40), blocked 24/7 monitoring without telemetry (exit 30), DEFCON1 activated."
+    },
+    {
+      "test_id": "M7-SKILL-01",
+      "title": "3 new M7 skills validate, load & enforce ownership",
+      "status": "PASS",
+      "detail": "All 3 new M7 skills validated, loaded for owner, and blocked for wrong department."
+    },
+    {
+      "test_id": "M7-SEC-KEY-01",
+      "title": "CEO key revocation & zero raw secret exposure",
+      "status": "PASS",
+      "detail": "Revoked CEO key rejected (exit 40, CEO_AUTH_KEY_REVOKED) with zero raw secret leakage."
+    }
+  ]
+}

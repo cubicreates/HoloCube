@@ -18,6 +18,13 @@ from .backup import (
     test_restore_backup,
     verify_backup,
 )
+from .departments_engine import (
+    dept_activate,
+    dept_inspect,
+    dept_list,
+    dept_status,
+    dept_submit_output,
+)
 from .errors import (
     CeoBrief,
     EXIT_INTERNAL_IO_ERROR,
@@ -553,6 +560,40 @@ def main(argv: list[str] | None = None) -> int:
 
     p_diag = sub.add_parser("diag", help="Strictly read-only diagnostics verifying hashes, schemas, runtimes, and adapters")
     p_diag.add_argument("--project-dir", default=None)
+
+    # M7: dept
+    p_dept = sub.add_parser("dept", help="Operationalize all 11 canonical departments under 15-point contracts")
+    dept_sub = p_dept.add_subparsers(dest="subcommand", required=True)
+
+    dept_sub.add_parser("list", help="List all 11 canonical departments")
+
+    p_dinsp = dept_sub.add_parser("inspect", help="Inspect full 15-point operating contract for a department")
+    p_dinsp.add_argument("--dept", required=True)
+
+    p_dact = dept_sub.add_parser("activate", help="Activate a department after enforcing preconditions and activation gates")
+    p_dact.add_argument("--project-dir", default=".")
+    p_dact.add_argument("--dept", required=True)
+    p_dact.add_argument("--task-id", required=True)
+    p_dact.add_argument("--input-ref", action="append", default=[])
+    p_dact.add_argument("--trigger-reason", default="authorized_work")
+    p_dact.add_argument("--ceo-reopen-maintenance", action="store_true")
+    p_dact.add_argument("--ceo-explicit-invoke", action="store_true")
+    p_dact.add_argument("--defcon-level", default=None)
+    p_dact.add_argument("--committee-member", action="append", default=[])
+    p_dact.add_argument("--claim-24-7-monitoring", action="store_true")
+    p_dact.add_argument("--telemetry-deployed", action="store_true")
+
+    p_dsub = dept_sub.add_parser("submit-output", help="Validate and record structured departmental outputs")
+    p_dsub.add_argument("--project-dir", default=".")
+    p_dsub.add_argument("--activity-id", required=True)
+    p_dsub.add_argument("--deliverables-json", required=True)
+    p_dsub.add_argument("--output-ref", action="append", default=[])
+    p_dsub.add_argument("--decision", action="append", default=[])
+    p_dsub.add_argument("--unresolved-question", action="append", default=[])
+    p_dsub.add_argument("--next-dept", default=None)
+
+    p_dst = dept_sub.add_parser("status", help="Inspect departmental activity records for a project")
+    p_dst.add_argument("--project-dir", default=".")
 
     # M3: skill
     p_sk = sub.add_parser("skill", help="Reusable skills discovery, validation, loading, update, and promotion")
@@ -1095,6 +1136,50 @@ def main(argv: list[str] | None = None) -> int:
                 certification_status="NOT_APPLICABLE",
                 data=res,
             )
+        elif cmd == "dept":
+            hc_home = resolve_holocube_home(args.holocube_home)
+            sc = args.subcommand
+            if sc == "list":
+                res = dept_list()
+            elif sc == "inspect":
+                res = dept_inspect(dept=args.dept)
+            elif sc == "activate":
+                res = dept_activate(
+                    project_dir=args.project_dir,
+                    holocube_home=hc_home,
+                    dept=args.dept,
+                    task_id=args.task_id,
+                    input_refs=args.input_ref,
+                    trigger_reason=args.trigger_reason,
+                    ceo_reopen_maintenance=bool(args.ceo_reopen_maintenance),
+                    ceo_explicit_invoke=bool(args.ceo_explicit_invoke),
+                    defcon_level=args.defcon_level,
+                    committee_members=args.committee_member,
+                    claim_24_7_monitoring=bool(args.claim_24_7_monitoring),
+                    telemetry_deployed=bool(args.telemetry_deployed),
+                )
+            elif sc == "submit-output":
+                res = dept_submit_output(
+                    project_dir=args.project_dir,
+                    holocube_home=hc_home,
+                    activity_id=args.activity_id,
+                    deliverables_json=args.deliverables_json,
+                    output_refs=args.output_ref,
+                    decisions=args.decision,
+                    unresolved_questions=args.unresolved_question,
+                    next_dept=args.next_dept,
+                )
+            elif sc == "status":
+                res = dept_status(project_dir=args.project_dir)
+            else:
+                raise ValueError(f"Unhandled dept subcommand {sc}")
+            payload = build_success_payload(
+                command=full_cmd,
+                execution_outcome="COMPLETED",
+                verification_level="INTEGRITY_VERIFIED",
+                certification_status="NOT_APPLICABLE",
+                data=res,
+            )
         elif cmd == "skill":
             hc_home = resolve_holocube_home(args.holocube_home)
             sc = args.subcommand
@@ -1605,6 +1690,50 @@ def main(argv: list[str] | None = None) -> int:
                 holocube_home=args.holocube_home,
                 project_dir=args.project_dir,
             )
+            payload = build_success_payload(
+                command=full_cmd,
+                execution_outcome="COMPLETED",
+                verification_level="INTEGRITY_VERIFIED",
+                certification_status="NOT_APPLICABLE",
+                data=res,
+            )
+        elif cmd == "dept":
+            hc_home = resolve_holocube_home(args.holocube_home)
+            sc = args.subcommand
+            if sc == "list":
+                res = dept_list()
+            elif sc == "inspect":
+                res = dept_inspect(dept=args.dept)
+            elif sc == "activate":
+                res = dept_activate(
+                    project_dir=args.project_dir,
+                    holocube_home=hc_home,
+                    dept=args.dept,
+                    task_id=args.task_id,
+                    input_refs=args.input_ref,
+                    trigger_reason=args.trigger_reason,
+                    ceo_reopen_maintenance=bool(args.ceo_reopen_maintenance),
+                    ceo_explicit_invoke=bool(args.ceo_explicit_invoke),
+                    defcon_level=args.defcon_level,
+                    committee_members=args.committee_member,
+                    claim_24_7_monitoring=bool(args.claim_24_7_monitoring),
+                    telemetry_deployed=bool(args.telemetry_deployed),
+                )
+            elif sc == "submit-output":
+                res = dept_submit_output(
+                    project_dir=args.project_dir,
+                    holocube_home=hc_home,
+                    activity_id=args.activity_id,
+                    deliverables_json=args.deliverables_json,
+                    output_refs=args.output_ref,
+                    decisions=args.decision,
+                    unresolved_questions=args.unresolved_question,
+                    next_dept=args.next_dept,
+                )
+            elif sc == "status":
+                res = dept_status(project_dir=args.project_dir)
+            else:
+                raise ValueError(f"Unhandled dept subcommand {sc}")
             payload = build_success_payload(
                 command=full_cmd,
                 execution_outcome="COMPLETED",

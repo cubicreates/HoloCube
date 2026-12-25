@@ -1,0 +1,383 @@
+{
+  "schema_version": "1.0",
+  "departments": {
+    "Planning": {
+      "department_id": "Planning",
+      "head_and_responsibilities": {
+        "head_title": "Planning Head",
+        "responsibilities": [
+          "Discover CEO product intent via conversational requirements elicitation",
+          "Research competitors and existing solutions",
+          "Identify differentiation, commercial assumptions, and unknowns",
+          "Challenge weak or unrealistic ideas transparently",
+          "Produce PRD, URD, URS, user stories, use cases, acceptance criteria, and Planning Handover Mega Prompt"
+        ]
+      },
+      "activation_conditions": {
+        "mode": "external_first",
+        "triggers": ["New CEO product idea", "Major version scope change", "Maintenance escalation requesting new features"],
+        "prohibited_triggers": ["Silent automated code-agent activation without CEO courier"]
+      },
+      "required_inputs": ["CEO product idea or problem statement", "Project identity (or initiation request)"],
+      "preconditions": ["External-first manual CEO courier acknowledged"],
+      "execution_procedure": [
+        "Generate self-contained Planning Starter Mega Prompt",
+        "Conduct external discovery distinguishing facts, assumptions, opinions, and unknowns",
+        "Validate returned Planning handover strictly before acceptance"
+      ],
+      "available_tools_and_skills": ["holocube-planning-handover", "handover mega-prompt", "handover validate"],
+      "permission_ceiling": ["Read", "Analyse"],
+      "prohibited_actions": ["Invent unsupported market facts", "Silently invent missing requirements", "Modify application source code", "Execute deployments"],
+      "required_outputs": ["PRD", "URD", "URS", "User stories", "Use cases", "Acceptance criteria", "Research report", "Assumptions and uncertainty register", "Planning Handover Mega Prompt"],
+      "handover_destinations": ["Holocube-HQ", "Resourcing", "Mediator"],
+      "failure_handling": ["Return incomplete handover with actionable revision checklist", "Preserve prior revisions r1..rn"],
+      "escalation_conditions": ["Unresolved commercial/legal risk -> CEO", "Material scope contradiction -> Mediator"],
+      "documentation_requirements": ["Handover record under .holocube/handovers/", "Zone 3 ledger event"],
+      "verification_requirements": ["Strict JSON validation", "Facts vs assumptions separation verified", "Essential attachments verified"],
+      "governance_flags": { "external_first": true, "manual_ceo_courier": true }
+    },
+    "Resourcing": {
+      "department_id": "Resourcing",
+      "head_and_responsibilities": {
+        "head_title": "Resourcing Head",
+        "responsibilities": [
+          "Assess technical and operational feasibility",
+          "Estimate time, infrastructure, and costs (separating AI spend from human labor)",
+          "Identify technical dependencies, human involvement, and risks",
+          "Classify project complexity as Mini, Medium, or Mega",
+          "Produce SRS and Resourcing Handover Mega Prompt"
+        ]
+      },
+      "activation_conditions": {
+        "mode": "external_first",
+        "triggers": ["Validated Planning handover", "Material scope/budget/feasibility change"],
+        "prohibited_triggers": ["Proceeding without Planning outputs or CEO request"]
+      },
+      "required_inputs": ["Validated Planning handover", "PRD / URS / acceptance criteria"],
+      "preconditions": ["Planning outputs validated", "External-first manual CEO courier acknowledged"],
+      "execution_procedure": [
+        "Evaluate feasibility, infrastructure, schedule, and dependencies",
+        "Challenge unrealistic budgets and schedules explicitly",
+        "Classify project as Mini, Medium, or Mega without dropping accountability",
+        "Produce validated Resourcing Handover Mega Prompt"
+      ],
+      "available_tools_and_skills": ["holocube-resourcing-feasibility", "handover mega-prompt", "handover validate"],
+      "permission_ceiling": ["Read", "Analyse"],
+      "prohibited_actions": ["Ignore infrastructure costs", "Conflate AI expenditure with human-equivalent labor costs", "Modify source code", "Execute deployments"],
+      "required_outputs": ["Feasibility report", "Resource estimates", "Cost estimates", "Infrastructure requirements", "Dependency register", "Risk register", "Complexity classification (Mini|Medium|Mega)", "Resourcing Handover Mega Prompt"],
+      "handover_destinations": ["Holocube-HQ", "Design", "Mediator"],
+      "failure_handling": ["Reject contradictory or incomplete estimates via RETURNED_FOR_REVISION"],
+      "escalation_conditions": ["Infeasible requirements -> Planning/Mediator", "Excessive cost -> CEO"],
+      "documentation_requirements": ["SRS & feasibility records", "Zone 3 ledger event"],
+      "verification_requirements": ["Classification in Mini|Medium|Mega", "Infra & cost separation verified"],
+      "governance_flags": { "external_first": true, "manual_ceo_courier": true }
+    },
+    "Design": {
+      "department_id": "Design",
+      "head_and_responsibilities": {
+        "head_title": "Design Head",
+        "responsibilities": [
+          "Define system, frontend, backend, database, API, security, and infrastructure architecture",
+          "Produce UI/UX specifications (Google Stitch optional only when valuable)",
+          "Protect MVP from unauthorized scope expansion",
+          "Propose non-material SRS amendments for CEO approval"
+        ]
+      },
+      "activation_conditions": {
+        "mode": "in_ide",
+        "triggers": ["Approved Planning and Resourcing outputs", "Explicit CEO design request"],
+        "prohibited_triggers": ["Unapproved feature expansion", "Emergency security committee participation"]
+      },
+      "required_inputs": ["Approved SRS", "Feasibility report", "Project classification"],
+      "preconditions": ["Planning and Resourcing outputs approved (or explicit CEO authorization)"],
+      "execution_procedure": [
+        "Draft architecture, UI/UX, DB, API, and security specs under .holocube/specs/ or docs/",
+        "Verify zero unauthorized scope expansion beyond approved SRS",
+        "Hand over implementation-ready spec to Development"
+      ],
+      "available_tools_and_skills": ["holocube-design-spec", "guard check", "handover create"],
+      "permission_ceiling": ["Read", "Analyse", "Modify"],
+      "prohibited_actions": ["Expand scope without authorization", "Modify application source code outside specs/docs", "Certify QA", "Deploy to production"],
+      "required_outputs": ["Architecture specification", "Technical design specification", "UI/UX specification", "Database specification", "API specification", "Security design", "Implementation-ready development handover"],
+      "handover_destinations": ["Development", "Planning", "Resourcing", "QA"],
+      "failure_handling": ["Escalate material SRS contradictions to Planning/Resourcing/Mediator"],
+      "escalation_conditions": ["Material SRS conflict -> Planning/Resourcing/Mediator", "Non-material SRS amendment -> CEO"],
+      "documentation_requirements": ["Specs under .holocube/specs/ or docs/", "SRS Amendment Log when amended"],
+      "verification_requirements": ["Writable path boundary enforced (.holocube/specs/, docs/)", "Scope parity with SRS verified"],
+      "governance_flags": { "optional_stitch": true, "on_emergency_security_committee": false }
+    },
+    "Development": {
+      "department_id": "Development",
+      "head_and_responsibilities": {
+        "head_title": "Development Head",
+        "responsibilities": [
+          "Decompose approved architecture into ownership-aware tasks",
+          "Coordinate 6 canonical specialist divisions (Frontend, Backend, Database, API-Integration, Infra-DevOps, Build-Tooling)",
+          "Enforce file ownership, dependency order, and parallel conflict prevention",
+          "Verify and integrate specialist outputs; produce final handover to QA"
+        ]
+      },
+      "activation_conditions": {
+        "mode": "in_ide",
+        "triggers": ["Approved Design handover", "Authorized defect fix from QA", "Authorized version branch work"],
+        "prohibited_triggers": ["Unapproved production deployment", "Self-certifying independent QA"]
+      },
+      "required_inputs": ["Approved technical design specification", "Assigned task or defect report"],
+      "preconditions": ["Design handover or defect assignment validated", "SIRRP checkpoint before risky refactors"],
+      "execution_procedure": [
+        "Create disjoint file-ownership tasks via `holocube task create` and `task plan`",
+        "Execute specialist work within Development's permission ceiling",
+        "Verify specialist handovers and integrate strictly as Development-Head",
+        "Hand over completed build and developer test evidence to QA"
+      ],
+      "available_tools_and_skills": ["holocube-dev-implement", "holocube-version-branch", "holocube-specialist-coord", "task", "specialist", "version-branch", "sirrp"],
+      "permission_ceiling": ["Read", "Analyse", "Modify", "Execute"],
+      "prohibited_actions": ["Edit unowned files", "Allow specialists to self-integrate", "Certify own work as independent QA", "Execute unauthorized production deployments"],
+      "required_outputs": ["Implemented source code", "Developer test results", "Verified specialist integration records", "Handover to QA"],
+      "handover_destinations": ["QA", "Design", "Deployment"],
+      "failure_handling": ["Preserve failed integration attempts", "Use SIRRP/Recovery Engine on interrupted or corrupted edits"],
+      "escalation_conditions": ["Architecture gap -> Design", "Unrecoverable corruption -> SIRRP/Recovery/CEO"],
+      "documentation_requirements": ["Task records under .holocube/development/tasks/", "Zone 3 ledger events"],
+      "verification_requirements": ["File ownership enforced", "Integration command exit 0 verified by Development-Head"],
+      "governance_flags": { "specialist_divisions": ["Frontend", "Backend", "Database", "API-Integration", "Infra-DevOps", "Build-Tooling"] }
+    },
+    "QA": {
+      "department_id": "QA",
+      "head_and_responsibilities": {
+        "head_title": "QA Head",
+        "responsibilities": [
+          "Conduct strictly independent read-only verification (functional, integration, regression, security, resilience, adversarial)",
+          "Reproduce defects and independently retest fixes",
+          "Maintain honest PASS / FAIL / BLOCKED / NOT TESTED classifications"
+        ]
+      },
+      "activation_conditions": {
+        "mode": "in_ide_isolated",
+        "triggers": ["Completed Development handover", "Defect retest request", "Pre-release verification gate"],
+        "prohibited_triggers": ["Modifying implementation source code"]
+      },
+      "required_inputs": ["Development handover", "Acceptance criteria / SRS", "Pre-QA tree hash baseline"],
+      "preconditions": ["`guard snapshot-tree` read-only audit window active"],
+      "execution_procedure": [
+        "Capture read-only baseline via `guard snapshot-tree`",
+        "Execute verification and adversarial suites without modifying protected files",
+        "Verify zero workspace mutation via `guard verify-tree-unchanged`",
+        "Publish independent QA Verification Report"
+      ],
+      "available_tools_and_skills": ["holocube-qa-verify", "guard snapshot-tree", "guard verify-tree-unchanged"],
+      "permission_ceiling": ["Read", "Analyse"],
+      "prohibited_actions": ["Modify implementation source code", "Report BLOCKED or NOT TESTED as PASS", "Sign CEO UAT on CEO's behalf"],
+      "required_outputs": ["QA Verification Report", "Resilience and Destructive Testing Report", "Defect reports", "Evidence records", "Regression results", "Final verification status"],
+      "handover_destinations": ["Deployment", "Development", "Holocube-HQ"],
+      "failure_handling": ["Emit structured defect report to Development; never hotfix code directly"],
+      "escalation_conditions": ["Defect -> Development", "Security flaw -> SecOps", "Blocked verification -> Holocube-HQ/CEO"],
+      "documentation_requirements": ["QA reports under .holocube/qa/", "Protected-tree unchanged receipt"],
+      "verification_requirements": ["Zero protected files modified", "Real executed evidence for every PASS"],
+      "governance_flags": { "strict_read_only": true, "independent_context_preferred": true }
+    },
+    "Deployment": {
+      "department_id": "Deployment",
+      "head_and_responsibilities": {
+        "head_title": "Deployment Head",
+        "responsibilities": [
+          "Prepare builds, CI/CD, Docker, environment/infra configs, secrets references, and database migrations",
+          "Execute staging and CEO-authorized production releases",
+          "Maintain rollback plans, monitoring/logging hooks, and release documentation"
+        ]
+      },
+      "activation_conditions": {
+        "mode": "in_ide",
+        "triggers": ["Independent QA PASS receipt", "Authorized staging/release preparation"],
+        "prohibited_triggers": ["Unverified release without QA", "Production release without cryptographic/TTY CEO authorization"]
+      },
+      "required_inputs": ["Independent QA PASS report", "Release checklist", "Signed CEO authorization token or live TTY for production"],
+      "preconditions": ["QA verification passed", "SIRRP pre-deployment checkpoint", "Explicit cryptographic/TTY CEO authorization for production"],
+      "execution_procedure": [
+        "Validate release checklist and pre-deploy backup",
+        "Verify CEO authorization via `ceo_auth` before production execution",
+        "Execute release and post-deploy verification; roll back via SIRRP on failure"
+      ],
+      "available_tools_and_skills": ["guard approve", "sirrp", "backup"],
+      "permission_ceiling": ["Read", "Analyse", "Execute"],
+      "prohibited_actions": ["Deploy to production without verified CEO authorization", "Certify own QA", "Modify application source code", "Log plaintext secrets"],
+      "required_outputs": ["Release checklist", "Deployment record", "Rollback verification plan", "Post-deploy verification report"],
+      "handover_destinations": ["Maintenance", "Holocube-HQ"],
+      "failure_handling": ["Trigger SIRRP rollback and preserve deployment forensics"],
+      "escalation_conditions": ["Missing QA sign-off -> QA", "Missing CEO approval -> CEO", "Deploy failure -> SIRRP/Recovery"],
+      "documentation_requirements": ["Deployment records under .holocube/deployment/", "Zone 3 ledger event"],
+      "verification_requirements": ["Verified CEO auth receipt for prod", "Post-deploy health check"],
+      "governance_flags": { "requires_verified_ceo_auth_for_prod": true, "can_self_certify_qa": false }
+    },
+    "Maintenance": {
+      "department_id": "Maintenance",
+      "head_and_responsibilities": {
+        "head_title": "Maintenance Head",
+        "responsibilities": [
+          "Remain strictly dormant by default until explicitly reopened by the CEO",
+          "Consolidate operational information, user complaints, and recurring defects",
+          "Maintain Maintenance Logbook and Security Logbook references",
+          "Forward product-change needs to Planning"
+        ]
+      },
+      "activation_conditions": {
+        "mode": "dormant_until_ceo_reopen",
+        "triggers": ["Explicit CEO reopen instruction (`--ceo-reopen-maintenance`)"],
+        "prohibited_triggers": ["Opening a project workspace", "Presence of new logs", "Automatic background activation"]
+      },
+      "required_inputs": ["Explicit CEO reopen authorization", "Operational logs or user complaint reports"],
+      "preconditions": ["CEO explicitly reopened Maintenance"],
+      "execution_procedure": [
+        "Verify explicit CEO reopen flag and log MAINTENANCE_REOPENED_BY_CEO",
+        "Consolidate complaints and recurring defects into Maintenance Logbook",
+        "Route feature requests to Planning and vulnerabilities to SecOps"
+      ],
+      "available_tools_and_skills": ["ledger append", "version-branch security-maint"],
+      "permission_ceiling": ["Read", "Analyse"],
+      "prohibited_actions": ["Activate without explicit CEO reopen", "Prioritize features independently", "Authorize implementation directly", "Modify source code"],
+      "required_outputs": ["Maintenance Logbook entry", "Consolidated incident/complaint summary", "Planning or SecOps escalation handover"],
+      "handover_destinations": ["Planning", "Development", "SecOps"],
+      "failure_handling": ["Preserve raw operational logs; escalate ambiguity to CEO"],
+      "escalation_conditions": ["Security vulnerability -> SecOps", "New product requirement -> Planning"],
+      "documentation_requirements": ["Logbook under .holocube/maintenance/", "Zone 3 ledger event"],
+      "verification_requirements": ["Explicit CEO reopen verified before activation"],
+      "governance_flags": { "dormant_by_default": true }
+    },
+    "Marketing": {
+      "department_id": "Marketing",
+      "head_and_responsibilities": {
+        "head_title": "Marketing Head",
+        "responsibilities": [
+          "Conduct market research, audience identification, and competitor analysis",
+          "Define positioning, differentiation, distribution channels, campaign plans, and growth strategy",
+          "Challenge CEO marketing assumptions transparently"
+        ]
+      },
+      "activation_conditions": {
+        "mode": "external_first",
+        "triggers": ["CEO request for go-to-market or positioning", "Verified product release ready for distribution planning"],
+        "prohibited_triggers": ["Fabricating unverified product features"]
+      },
+      "required_inputs": ["Verified product capability summary", "Target audience goals"],
+      "preconditions": ["External-first manual CEO courier acknowledged", "Claims aligned with QA-verified capabilities"],
+      "execution_procedure": [
+        "Generate self-contained Marketing Mega Prompt",
+        "Separate verified product facts from market assumptions",
+        "Validate returned Marketing handover strictly"
+      ],
+      "available_tools_and_skills": ["handover mega-prompt", "handover validate"],
+      "permission_ceiling": ["Read", "Analyse"],
+      "prohibited_actions": ["Present assumptions as verified facts", "Fabricate unverified features", "Modify source code or infra"],
+      "required_outputs": ["Market & competitor analysis", "Positioning & distribution brief", "Campaign & growth plan", "Marketing Handover Mega Prompt"],
+      "handover_destinations": ["Holocube-HQ", "Planning", "Resourcing"],
+      "failure_handling": ["Reject handovers containing unverified product claims"],
+      "escalation_conditions": ["Overstated claims -> Holocube-HQ/CEO", "Resource-heavy campaign -> Resourcing"],
+      "documentation_requirements": ["Handover under .holocube/handovers/", "Zone 3 ledger event"],
+      "verification_requirements": ["Facts vs assumptions separation verified"],
+      "governance_flags": { "external_first": true, "manual_ceo_courier": true }
+    },
+    "Mediator": {
+      "department_id": "Mediator",
+      "head_and_responsibilities": {
+        "head_title": "Mediation Head",
+        "responsibilities": [
+          "Resolve unresolved high-impact interdepartmental disputes",
+          "Gather conflicting positions, evidence, and missing information",
+          "Present options, trade-offs, consequences, recommendation, and recorded dissent for CEO decision"
+        ]
+      },
+      "activation_conditions": {
+        "mode": "external_first",
+        "triggers": ["Unresolved high-impact cross-department deadlock"],
+        "prohibited_triggers": ["Routine lightweight clarifications"]
+      },
+      "required_inputs": ["Conflicting departmental positions", "Supporting evidence from each party"],
+      "preconditions": ["High-impact dispute confirmed", "External-first manual CEO courier acknowledged"],
+      "execution_procedure": [
+        "Collect positions and evidence gaps",
+        "Draft Mediation Report with options, trade-offs, recommendation, and recorded dissent",
+        "Submit to CEO for final decision; never override CEO"
+      ],
+      "available_tools_and_skills": ["handover mega-prompt", "handover validate", "ledger append"],
+      "permission_ceiling": ["Read", "Analyse"],
+      "prohibited_actions": ["Override CEO decisions", "Silently change approved architecture", "Modify source code"],
+      "required_outputs": ["Mediation Report", "Options and trade-offs", "Evidence gaps", "Recommendation", "Recorded dissent", "CEO decision record"],
+      "handover_destinations": ["Holocube-HQ"],
+      "failure_handling": ["Return incomplete dispute briefs requesting missing evidence"],
+      "escalation_conditions": ["Constitutional violation -> CEO"],
+      "documentation_requirements": ["Mediation Report", "Zone 3 ARBITRATION_RECORDED event"],
+      "verification_requirements": ["CEO decision recorded explicitly; no unauthorized override"],
+      "governance_flags": { "external_first": true, "can_override_ceo": false }
+    },
+    "Todd": {
+      "department_id": "Todd",
+      "head_and_responsibilities": {
+        "head_title": "Todd (Emergency Division Head)",
+        "responsibilities": [
+          "Execute rapid emergency investigation and surgical hotfixes ONLY on explicit CEO invocation",
+          "Coordinate relevant specialists during an authorized emergency",
+          "Perform limited sanity checks, document all shortcuts/tech debt, and hand over for post-incident QA cleanup"
+        ]
+      },
+      "activation_conditions": {
+        "mode": "explicit_ceo_only",
+        "triggers": ["Explicit CEO instruction (e.g. 'Todd, I need your help') verified via `--ceo-explicit-invoke`"],
+        "prohibited_triggers": ["Urgent-sounding message without explicit CEO invocation", "Self-activation by another department"]
+      },
+      "required_inputs": ["Explicit CEO emergency invocation", "Incident or urgent problem description"],
+      "preconditions": ["Explicit CEO emergency authorization recorded", "SIRRP checkpoint before risky edits"],
+      "execution_procedure": [
+        "Verify explicit CEO invocation (fail closed otherwise)",
+        "Create SIRRP checkpoint, apply surgical fix, run sanity check",
+        "Document shortcuts and technical debt in Emergency Handover Report",
+        "Schedule mandatory post-incident QA cleanup"
+      ],
+      "available_tools_and_skills": ["sirrp", "guard approve", "backup"],
+      "permission_ceiling": ["Read", "Analyse", "Modify", "Execute"],
+      "prohibited_actions": ["Activate without explicit CEO invocation", "Claim full QA certification", "Silently bypass security restrictions or production authorization"],
+      "required_outputs": ["Emergency Handover Report", "Recorded shortcuts and technical debt", "Limited sanity-check evidence", "Scheduled post-incident QA cleanup"],
+      "handover_destinations": ["QA", "SecOps", "Holocube-HQ"],
+      "failure_handling": ["Invoke SIRRP rollback if emergency patch causes regression"],
+      "escalation_conditions": ["Unresolved side effects -> Recovery Engine / CEO", "Security incident -> SecOps"],
+      "documentation_requirements": ["Emergency report under .holocube/emergency/", "Zone 3 ledger event"],
+      "verification_requirements": ["Explicit CEO invocation logged", "Sanity check recorded; full QA explicitly NOT claimed"],
+      "governance_flags": { "requires_explicit_ceo_invocation": true, "can_certify_full_qa": false }
+    },
+    "SecOps": {
+      "department_id": "SecOps",
+      "head_and_responsibilities": {
+        "head_title": "SecOps Head",
+        "responsibilities": [
+          "Lead security assessment, incident investigation, least-privilege containment, evidence preservation, recovery, and hardening",
+          "Convene the 5-member Emergency Security Committee (CEO, SecOps Head, Development Head, QA Head, Todd — excluding Design Head)",
+          "Manage DEFCON1 (emergency containment) and DEFCON3 (permanent verified remediation + elevated monitoring) states"
+        ]
+      },
+      "activation_conditions": {
+        "mode": "incident_or_ceo",
+        "triggers": ["Security incident", "Vulnerability investigation", "Security audit", "Explicit CEO request"],
+        "prohibited_triggers": ["Claiming 24/7 monitoring without deployed telemetry"]
+      },
+      "required_inputs": ["Incident report or vulnerability evidence", "DEFCON level (DEFCON1 or DEFCON3)"],
+      "preconditions": ["Forensic evidence preservation enabled", "SIRRP checkpoint before destructive containment"],
+      "execution_procedure": [
+        "Preserve forensic evidence before containment",
+        "Enforce DEFCON1 / DEFCON3 workflow with 5-member Emergency Security Committee",
+        "Verify remediation and record Security Logbook entry"
+      ],
+      "available_tools_and_skills": ["holocube-secops-incident", "sirrp", "version-branch security-maint", "ledger append"],
+      "permission_ceiling": ["Read", "Analyse", "Execute"],
+      "prohibited_actions": ["Claim 24/7 monitoring without deployed telemetry", "Add Design Head to emergency security committee", "Erase forensic evidence", "Modify global policies unilaterally"],
+      "required_outputs": ["Security assessment / incident report", "Forensics preservation receipt", "DEFCON1/DEFCON3 status record", "Security Logbook entry"],
+      "handover_destinations": ["Holocube-HQ", "Development", "QA", "Todd"],
+      "failure_handling": ["Preserve forensic snapshot and escalate immediately to CEO"],
+      "escalation_conditions": ["DEFCON1 incident -> immediate CEO, Development Head, QA Head, Todd notification"],
+      "documentation_requirements": ["Security records under .holocube/security/", "Zone 3 SECURITY_EVENT_RECORDED / SECOPS_DEFCON_CHANGED"],
+      "verification_requirements": ["Committee excludes Design Head", "Telemetry verified before claiming active monitoring"],
+      "governance_flags": {
+        "emergency_security_committee": ["CEO", "SecOps-Head", "Development-Head", "QA-Head", "Todd"],
+        "defcon_levels": ["DEFCON1", "DEFCON3"],
+        "monitoring_requires_telemetry": true
+      }
+    }
+  }
+}

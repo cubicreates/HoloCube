@@ -121,6 +121,26 @@ def _load_ceo_key(key_file: str | Path | None, *, forbidden_roots: list[Path]) -
                 action_required="Use a cryptographically random key of at least 32 bytes.",
             ),
         )
+    # Key revocation check (M7 carry-forward: key rotation & revocation by SHA-256 fingerprint)
+    key_fp = hashlib.sha256(key_bytes).hexdigest()
+    revoked_path_raw = os.environ.get("HOLOCUBE_CEO_REVOKED_KEYS_FILE", "").strip()
+    if revoked_path_raw:
+        rev_p = Path(revoked_path_raw).resolve()
+        if rev_p.is_file():
+            revoked_fps = {ln.strip().lower() for ln in rev_p.read_text(encoding="utf-8").splitlines() if ln.strip()}
+            if key_fp.lower() in revoked_fps:
+                raise HolocubeError(
+                    error_code="CEO_AUTH_KEY_REVOKED",
+                    message=f"CEO verification key fingerprint {key_fp[:12]}... has been revoked.",
+                    exit_code=EXIT_SANDBOX_OR_PERMISSION_BLOCKED,
+                    execution_outcome="BLOCKED",
+                    ceo_brief=CeoBrief(
+                        what_happened="Attempted authorization with a revoked CEO key.",
+                        why_holocube_stopped="Revoked keys are rejected immediately after rotation.",
+                        risk_if_ignored="Compromised old key could still authorize destructive actions.",
+                        action_required="Sign a new token with the rotated active CEO key.",
+                    ),
+                )
     return key_bytes
 
 

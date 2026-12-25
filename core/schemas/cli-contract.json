@@ -12,9 +12,25 @@
     "INTERNAL_IO_ERROR": 90
   },
   "outcome_axes": {
-    "execution_outcome": ["NOT_STARTED", "BLOCKED", "PARTIALLY_COMPLETED", "COMPLETED", "FAILED"],
-    "verification_level": ["NOT_TESTED", "STRUCTURALLY_VERIFIED", "INTEGRITY_VERIFIED", "INDEPENDENTLY_VERIFIED"],
-    "certification_status": ["NOT_APPLICABLE", "UNCERTIFIED", "CERTIFIED", "WAIVED_BY_CEO_DISCLOSED"]
+    "execution_outcome": [
+      "NOT_STARTED",
+      "BLOCKED",
+      "PARTIALLY_COMPLETED",
+      "COMPLETED",
+      "FAILED"
+    ],
+    "verification_level": [
+      "NOT_TESTED",
+      "STRUCTURALLY_VERIFIED",
+      "INTEGRITY_VERIFIED",
+      "INDEPENDENTLY_VERIFIED"
+    ],
+    "certification_status": [
+      "NOT_APPLICABLE",
+      "UNCERTIFIED",
+      "CERTIFIED",
+      "WAIVED_BY_CEO_DISCLOSED"
+    ]
   },
   "commands": {
     "version": {
@@ -774,6 +790,58 @@
       "retry_class": "Retry-Safe",
       "requires_sirrp": false,
       "description": "Strictly read-only diagnostics verifying hashes, schemas, storage, runtimes, adapters, and project health."
+    },
+    "dept": {
+      "implemented_in_milestone": "M7",
+      "currently_implemented": true,
+      "tier0_node_supported": false,
+      "mutates_state": true,
+      "idempotent": false,
+      "retry_class": "Retry-After-Inspection",
+      "requires_sirrp": false,
+      "description": "Operationalize all 11 canonical departments under 15-point operating contracts, activation gates, and output validation.",
+      "subcommands": {
+        "list": {
+          "tier0_node_supported": false,
+          "mutates_state": false,
+          "idempotent": true,
+          "retry_class": "Retry-Safe",
+          "requires_sirrp": false,
+          "description": "List all 11 canonical departments and their activation modes."
+        },
+        "inspect": {
+          "tier0_node_supported": false,
+          "mutates_state": false,
+          "idempotent": true,
+          "retry_class": "Retry-Safe",
+          "requires_sirrp": false,
+          "description": "Inspect the full 15-point operating contract of a department."
+        },
+        "activate": {
+          "tier0_node_supported": false,
+          "mutates_state": true,
+          "idempotent": false,
+          "retry_class": "Retry-After-Inspection",
+          "requires_sirrp": false,
+          "description": "Activate a department after enforcing preconditions, permissions, and activation gates."
+        },
+        "submit-output": {
+          "tier0_node_supported": false,
+          "mutates_state": true,
+          "idempotent": false,
+          "retry_class": "Retry-After-Inspection",
+          "requires_sirrp": false,
+          "description": "Validate and record structured departmental outputs against authority and handover rules."
+        },
+        "status": {
+          "tier0_node_supported": false,
+          "mutates_state": false,
+          "idempotent": true,
+          "retry_class": "Retry-Safe",
+          "requires_sirrp": false,
+          "description": "Inspect departmental operational activity records for a project."
+        }
+      }
     }
   }
 }
