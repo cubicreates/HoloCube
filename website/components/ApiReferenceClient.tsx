@@ -262,8 +262,8 @@ export function ApiReferenceClient() {
 
             <p className="font-body text-body-md text-on-surface-variant">{item.description}</p>
 
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-gutter-sm px-3.5 py-2.5 rounded-sm bg-surface border border-outline">
-              <code className="font-mono text-mono-md text-on-surface overflow-x-auto whitespace-nowrap">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-gutter-sm px-3.5 py-2.5 rounded-sm bg-surface border border-outline min-w-0">
+              <code className="font-mono text-mono-sm sm:text-mono-md text-on-surface overflow-x-auto whitespace-nowrap min-w-0">
                 {item.example}
               </code>
               <CopyButton text={item.example} compact />
@@ -322,8 +322,8 @@ export function ApiReferenceClient() {
                 >
                   {ec.code}
                 </span>
-                <div className="flex flex-col gap-0.5">
-                  <code className="font-mono text-mono-sm text-on-surface">{ec.name}</code>
+                <div className="flex flex-col gap-0.5 min-w-0">
+                  <code className="font-mono text-mono-sm text-on-surface break-all">{ec.name}</code>
                   <span className="font-body text-body-sm text-on-surface-variant">{ec.meaning}</span>
                 </div>
               </div>

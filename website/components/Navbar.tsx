@@ -1,15 +1,21 @@
+"use client";
+
 import Link from "next/link";
+import { useState } from "react";
 
 export function Navbar() {
+  const [menuOpen, setMenuOpen] = useState(false);
+
   return (
     <header className="sticky top-0 z-40 w-full bg-surface/90 backdrop-blur-md border-b border-outline">
       <div
-        className="mx-auto px-gutter-md md:px-page-margin h-16 flex items-center justify-between gap-gutter-md"
+        className="mx-auto px-gutter-md md:px-page-margin h-16 flex items-center justify-between gap-gutter-sm"
         style={{ maxWidth: "1440px" }}
       >
         <Link
           href="/"
-          className="flex items-center gap-gutter-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent rounded-sm"
+          onClick={() => setMenuOpen(false)}
+          className="flex items-center gap-gutter-sm min-w-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent rounded-sm"
         >
           <svg className="w-6 h-6 text-accent shrink-0" viewBox="0 0 24 24" fill="none" aria-hidden="true">
             <path
@@ -61,7 +67,7 @@ export function Navbar() {
           </Link>
         </nav>
 
-        <div className="flex items-center gap-gutter-md">
+        <div className="flex items-center gap-gutter-sm md:gap-gutter-md">
           <span className="hidden lg:inline-flex font-mono text-mono-sm text-on-surface-variant">
             MIT Open Source
           </span>
@@ -69,7 +75,7 @@ export function Navbar() {
             href="https://github.com/cubicreates/HoloCube"
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center justify-center gap-gutter-xs px-3.5 py-2 rounded bg-surface-container text-on-surface font-label text-label-lg border border-outline hover:border-outline-variant hover:bg-surface-container-high focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent transition-colors duration-state-change ease-state-change"
+            className="inline-flex items-center justify-center gap-gutter-xs px-3 py-2 rounded bg-surface-container text-on-surface font-label text-label-md sm:text-label-lg border border-outline hover:border-outline-variant hover:bg-surface-container-high focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent transition-colors duration-state-change ease-state-change"
           >
             <svg className="w-4 h-4 text-on-surface shrink-0" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
               <path
@@ -80,8 +86,66 @@ export function Navbar() {
             </svg>
             <span>GitHub</span>
           </a>
+
+          {/* Mobile Hamburger Button */}
+          <button
+            type="button"
+            aria-label={menuOpen ? "Close navigation menu" : "Open navigation menu"}
+            aria-expanded={menuOpen}
+            onClick={() => setMenuOpen((prev) => !prev)}
+            className="md:hidden inline-flex items-center justify-center w-10 h-10 rounded bg-surface-container border border-outline text-on-surface hover:border-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent transition-colors"
+          >
+            <svg className="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+              {menuOpen ? (
+                <path d="M18 6L6 18M6 6l12 12" strokeLinecap="round" strokeLinejoin="round" />
+              ) : (
+                <path d="M4 6h16M4 12h16M4 18h16" strokeLinecap="round" strokeLinejoin="round" />
+              )}
+            </svg>
+          </button>
         </div>
       </div>
+
+      {/* Mobile Navigation Drawer */}
+      {menuOpen && (
+        <nav
+          aria-label="Mobile navigation"
+          className="md:hidden border-t border-outline bg-surface-container-low px-gutter-md py-gutter-md flex flex-col gap-gutter-sm"
+        >
+          <Link
+            href="/#install"
+            onClick={() => setMenuOpen(false)}
+            className="px-3 py-2.5 rounded-sm font-label text-label-lg text-on-surface hover:bg-surface-container transition-colors"
+          >
+            Install
+          </Link>
+          <Link
+            href="/#start"
+            onClick={() => setMenuOpen(false)}
+            className="px-3 py-2.5 rounded-sm font-label text-label-lg text-on-surface hover:bg-surface-container transition-colors"
+          >
+            How to Start
+          </Link>
+          <Link
+            href="/#features"
+            onClick={() => setMenuOpen(false)}
+            className="px-3 py-2.5 rounded-sm font-label text-label-lg text-on-surface hover:bg-surface-container transition-colors"
+          >
+            Features
+          </Link>
+          <Link
+            href="/api-reference"
+            onClick={() => setMenuOpen(false)}
+            className="px-3 py-2.5 rounded-sm font-label text-label-lg text-accent hover:bg-surface-container transition-colors"
+          >
+            API Reference
+          </Link>
+          <div className="pt-2 mt-1 border-t border-outline flex items-center justify-between px-3">
+            <span className="font-mono text-mono-sm text-on-surface-variant">v1.0.25.12.26</span>
+            <span className="font-mono text-mono-sm text-on-surface-variant">MIT Open Source</span>
+          </div>
+        </nav>
+      )}
     </header>
   );
 }

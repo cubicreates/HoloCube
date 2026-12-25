@@ -59,16 +59,16 @@ export default function HomePage() {
             Free web chatbots do the talking (0 IDE tokens burned). Your IDE sidebar designs anti-slop UI, codes with TDD, reviews with fresh eyes, and red-teams your app before launch.
           </p>
 
-          <div className="flex flex-wrap items-center justify-center gap-gutter-md mb-16">
+          <div className="flex flex-col sm:flex-row flex-wrap items-center justify-center gap-gutter-md w-full sm:w-auto mb-12 md:mb-16">
             <a
               href="#install"
-              className="inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-3 rounded bg-primary text-on-primary font-label text-label-lg border border-primary hover:bg-primary-container focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent transition-colors duration-state-change ease-state-change"
+              className="w-full sm:w-auto inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-3 rounded bg-primary text-on-primary font-label text-label-lg border border-primary hover:bg-primary-container focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent transition-colors duration-state-change ease-state-change"
             >
               Install Holocube ↓
             </a>
             <Link
               href="/api-reference"
-              className="inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-3 rounded bg-surface-container text-on-surface font-label text-label-lg border border-outline hover:border-outline-variant hover:bg-surface-container-high focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent transition-colors duration-state-change ease-state-change"
+              className="w-full sm:w-auto inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-3 rounded bg-surface-container text-on-surface font-label text-label-lg border border-outline hover:border-outline-variant hover:bg-surface-container-high focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent transition-colors duration-state-change ease-state-change"
             >
               Developer API Reference
             </Link>
@@ -86,7 +86,7 @@ export default function HomePage() {
             <div className="p-gutter-lg md:p-gutter-xl grid grid-cols-1 lg:grid-cols-12 gap-gutter-lg items-stretch">
               <div className="lg:col-span-5 flex flex-col justify-between gap-gutter-md p-gutter-lg rounded bg-surface border border-outline">
                 <div className="flex flex-col gap-gutter-sm">
-                  <div className="flex items-center justify-between gap-gutter-sm">
+                  <div className="flex flex-wrap items-center justify-between gap-gutter-sm">
                     <span className="font-mono text-mono-sm text-accent">WINDOW 1</span>
                     <span
                       role="status"
@@ -191,8 +191,8 @@ export default function HomePage() {
                   <span className={`font-mono text-mono-sm ${p.accent}`}>{p.num}</span>
                   <h3 className="font-title text-title-lg text-on-surface">{p.title}</h3>
                 </div>
-                <div className="flex-1 bg-surface border border-outline rounded-sm px-3.5 py-2.5">
-                  <p className="font-mono text-mono-md text-on-surface-variant">&quot;{p.text}&quot;</p>
+                <div className="flex-1 min-w-0 bg-surface border border-outline rounded-sm px-3.5 py-2.5">
+                  <p className="font-mono text-mono-sm sm:text-mono-md text-on-surface-variant break-words">&quot;{p.text}&quot;</p>
                 </div>
                 <CopyButton text={p.text} />
               </article>

@@ -18,11 +18,11 @@ export function InstallTabs() {
 
   return (
     <div className="flex flex-col gap-gutter-lg">
-      <div className="flex justify-center">
+      <div className="flex justify-center w-full">
         <div
           role="tablist"
           aria-label="Installation methods"
-          className="inline-flex flex-wrap items-center justify-center gap-gutter-xs p-1.5 rounded bg-surface-container border border-outline"
+          className="inline-flex flex-wrap items-center justify-center gap-gutter-xs p-1.5 rounded bg-surface-container border border-outline w-full sm:w-auto"
         >
           {TABS.map((tab) => {
             const isSelected = active === tab.id;
@@ -33,7 +33,7 @@ export function InstallTabs() {
                 type="button"
                 aria-selected={isSelected}
                 onClick={() => setActive(tab.id)}
-                className={`px-gutter-md py-2 rounded-sm font-label text-label-lg border transition-colors duration-state-change ease-state-change ${
+                className={`px-3 sm:px-gutter-md py-2 rounded-sm font-label text-label-md sm:text-label-lg border transition-colors duration-state-change ease-state-change ${
                   isSelected
                     ? "bg-surface-container-high text-on-surface border-outline-variant"
                     : "bg-transparent text-on-surface-variant border-transparent hover:text-on-surface"
@@ -68,8 +68,8 @@ export function InstallTabs() {
                   Paste the GitHub URL into the plugin installer:
                 </p>
               </div>
-              <div className="flex items-center justify-between gap-gutter-sm p-2 rounded-sm bg-surface-container border border-outline">
-                <code className="font-mono text-mono-sm text-on-surface truncate">
+              <div className="flex items-center justify-between gap-gutter-sm p-2 rounded-sm bg-surface-container border border-outline min-w-0">
+                <code className="font-mono text-mono-sm text-on-surface truncate min-w-0">
                   https://github.com/cubicreates/HoloCube
                 </code>
                 <CopyButton text="https://github.com/cubicreates/HoloCube" compact />
@@ -108,8 +108,8 @@ export function InstallTabs() {
                 <h3 className="font-title text-title-lg text-on-surface">Add Marketplace</h3>
                 <p className="font-body text-body-sm text-on-surface-variant">Run inside Claude Code chat or CLI:</p>
               </div>
-              <div className="flex items-center justify-between gap-gutter-sm p-2 rounded-sm bg-surface-container border border-outline">
-                <code className="font-mono text-mono-sm text-on-surface truncate">
+              <div className="flex items-center justify-between gap-gutter-sm p-2 rounded-sm bg-surface-container border border-outline min-w-0">
+                <code className="font-mono text-mono-sm text-on-surface truncate min-w-0">
                   /plugin marketplace add cubicreates/HoloCube
                 </code>
                 <CopyButton text="/plugin marketplace add cubicreates/HoloCube" compact />
@@ -121,8 +121,8 @@ export function InstallTabs() {
                 <h3 className="font-title text-title-lg text-on-surface">Install Plugin</h3>
                 <p className="font-body text-body-sm text-on-surface-variant">Install Holocube from the marketplace:</p>
               </div>
-              <div className="flex items-center justify-between gap-gutter-sm p-2 rounded-sm bg-surface-container border border-outline">
-                <code className="font-mono text-mono-sm text-on-surface truncate">
+              <div className="flex items-center justify-between gap-gutter-sm p-2 rounded-sm bg-surface-container border border-outline min-w-0">
+                <code className="font-mono text-mono-sm text-on-surface truncate min-w-0">
                   /plugin install holocube@holocube-marketplace
                 </code>
                 <CopyButton text="/plugin install holocube@holocube-marketplace" compact />
@@ -156,8 +156,8 @@ export function InstallTabs() {
                 <h3 className="font-title text-title-lg text-on-surface">Add Holocube Repo</h3>
                 <p className="font-body text-body-sm text-on-surface-variant">Reads .codex-plugin/plugin.json automatically:</p>
               </div>
-              <div className="flex items-center justify-between gap-gutter-sm p-2 rounded-sm bg-surface-container border border-outline">
-                <code className="font-mono text-mono-sm text-on-surface truncate">
+              <div className="flex items-center justify-between gap-gutter-sm p-2 rounded-sm bg-surface-container border border-outline min-w-0">
+                <code className="font-mono text-mono-sm text-on-surface truncate min-w-0">
                   https://github.com/cubicreates/HoloCube
                 </code>
                 <CopyButton text="https://github.com/cubicreates/HoloCube" compact />
@@ -222,8 +222,8 @@ export function InstallTabs() {
                 <h3 className="font-title text-title-lg text-on-surface">Install via CLI</h3>
                 <p className="font-body text-body-sm text-on-surface-variant">Antigravity CLI one-liner:</p>
               </div>
-              <div className="flex items-center justify-between gap-gutter-sm p-2 rounded-sm bg-surface-container border border-outline">
-                <code className="font-mono text-mono-sm text-on-surface truncate">
+              <div className="flex items-center justify-between gap-gutter-sm p-2 rounded-sm bg-surface-container border border-outline min-w-0">
+                <code className="font-mono text-mono-sm text-on-surface truncate min-w-0">
                   agy plugin install https://github.com/cubicreates/HoloCube
                 </code>
                 <CopyButton text="agy plugin install https://github.com/cubicreates/HoloCube" compact />
@@ -235,8 +235,8 @@ export function InstallTabs() {
                 <h3 className="font-title text-title-lg text-on-surface">Prime Your Session</h3>
                 <p className="font-body text-body-sm text-on-surface-variant">Python 3.11+ stdlib only:</p>
               </div>
-              <div className="flex items-center justify-between gap-gutter-sm p-2 rounded-sm bg-surface-container border border-outline">
-                <code className="font-mono text-mono-sm text-on-surface truncate">
+              <div className="flex items-center justify-between gap-gutter-sm p-2 rounded-sm bg-surface-container border border-outline min-w-0">
+                <code className="font-mono text-mono-sm text-on-surface truncate min-w-0">
                   py -3 -m core.tools.holocube_cli prime --project-dir .
                 </code>
                 <CopyButton text="py -3 -m core.tools.holocube_cli prime --project-dir ." compact />
@@ -248,8 +248,8 @@ export function InstallTabs() {
                 <h3 className="font-title text-title-lg text-on-surface">Open CEO Cockpit</h3>
                 <p className="font-body text-body-sm text-on-surface-variant">Loopback-only HTML dashboard:</p>
               </div>
-              <div className="flex items-center justify-between gap-gutter-sm p-2 rounded-sm bg-surface-container border border-outline">
-                <code className="font-mono text-mono-sm text-on-surface truncate">
+              <div className="flex items-center justify-between gap-gutter-sm p-2 rounded-sm bg-surface-container border border-outline min-w-0">
+                <code className="font-mono text-mono-sm text-on-surface truncate min-w-0">
                   py -3 -m core.tools.holocube_cli dashboard serve --port 8765
                 </code>
                 <CopyButton text="py -3 -m core.tools.holocube_cli dashboard serve --port 8765" compact />
