@@ -7,6 +7,8 @@ __pycache__/
 
 # Node / JS
 node_modules/
+.next/
+website/out/
 
 # Holocube transient & test outputs
 .tmp/
