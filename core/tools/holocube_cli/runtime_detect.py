@@ -147,4 +147,10 @@ def detect_runtimes(manifest_path: Path) -> dict[str, Any]:
                 "status": _eval_compatibility(git_ver, spec["git"]["minimum_supported_version"]),
             },
         },
+        "optional_plugins": {
+            "agent_reach": {"installed": bool(shutil.which("agent-reach")), "executable": shutil.which("agent-reach")},
+            "agent_browser": {"installed": bool(shutil.which("agent-browser")), "executable": shutil.which("agent-browser")},
+            "docker": {"installed": bool(shutil.which("docker")), "executable": shutil.which("docker")},
+            "uv": {"installed": bool(shutil.which("uv")), "executable": shutil.which("uv")},
+        },
     }

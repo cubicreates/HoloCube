@@ -2,6 +2,13 @@
 
 All notable engineering milestones for **Holocube (`holocube`)** are documented in this file.
 
+## [1.0.25.12.26] — M12: Rich External Mega Prompts, Stack Strix Playbooks, Optional Tool Probes & Local CEO Cockpit
+- Upgraded `handover mega-prompt` with department-specific External Chatbot questioning rubrics (`core/templates/mega-prompts/{planning,resourcing,marketing,mediator}.md`) and mandatory return-envelope instructions.
+- Added `holocube handover parse-inbound --reply-file <md>` to extract and strictly validate fenced `holocube_envelope_v1` JSON blocks from pasted external chatbot replies (rejecting cross-project envelopes and malformed JSON fail-closed).
+- Added 4 stack-specific Sidebar-Powered Strix security playbooks (`resources/security-playbooks/stacks/{nextjs_react,fastapi_django,supabase_firebase,llm_agentic}.md`) and read-only optional tool probes (`agent-reach`, `agent-browser`, `docker`, `uv`) in `runtime_detect.py`.
+- Built zero-dependency, XSS-safe, loopback-only local CEO & QA HTML Cockpit (`holocube dashboard export` and `holocube dashboard serve`) with 1-click External Mega Prompt copy buttons.
+- Stamped version `1.0.25.12.26` across `core/version.json` and all multi-harness plugin manifests (`.antigravity-plugin/`, `.claude-plugin/`, `.codex-plugin/`) and added M12 conformance suite (`tests/run_m12_conformance.py`).
+
 ## [1.0.0-rc.2 / M11] — Native Multi-Harness Plugin, Elephant-Goldfish Brains, Anti-Slop UI/UX Engine & Token-Safe Coding Memory
 - Added native multi-harness plugin packaging (`.antigravity-plugin/plugin.json`, `.claude-plugin/plugin.json`, `.claude-plugin/marketplace.json`, `.codex-plugin/plugin.json`) and zero-fork cross-platform `SessionStart` hooks (`hooks/hooks.json`, `hooks/run-hook.cmd`, `hooks/session-start`) honoring `.holocube-engine-repo`.
 - Authored Tier-0 auto-router (`skills/using-holocube/SKILL.md`) enforcing `D-07` sidebar token protection (External Chatbots own Planning/Resourcing/Marketing/Mediation; IDE sidebar owns repo-touching execution) and department `SKILL.md` playbooks (`holocube-design-spec`, `holocube-dev-implement`, `holocube-qa-verify`, `holocube-openspec`, `holocube-planning-handover`).

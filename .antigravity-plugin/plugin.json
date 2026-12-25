@@ -1,7 +1,7 @@
 {
   "name": "holocube",
   "displayName": "Holocube",
-  "version": "1.0.0-rc.1",
+  "version": "1.0.25.12.26",
   "description": "Portable AI virtual software engineering organization: Elephant-Goldfish Design & Coding, anti-slop UI/UX engine, TDD/worktrees, Sidebar-Powered Strix Security QA, and crash-safe SIRRP governance.",
   "category": "Developer Tools",
   "keywords": [

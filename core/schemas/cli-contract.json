@@ -341,6 +341,14 @@
           "requires_sirrp": false,
           "description": "Generate self-contained external AI Mega Prompt with Fenced Strict JSON envelope."
         },
+        "parse-inbound": {
+          "tier0_node_supported": false,
+          "mutates_state": true,
+          "idempotent": true,
+          "retry_class": "Retry-Safe",
+          "requires_sirrp": false,
+          "description": "Extract and strictly validate a fenced holocube_envelope_v1 block from a pasted external chatbot reply."
+        },
         "status": {
           "tier0_node_supported": true,
           "mutates_state": false,
@@ -1246,6 +1254,34 @@
       "retry_class": "Retry-Safe",
       "requires_sirrp": false,
       "description": "Recall one or all stored project technical memories."
+    },
+    "dashboard": {
+      "implemented_in_milestone": "M12",
+      "currently_implemented": true,
+      "tier0_node_supported": false,
+      "mutates_state": false,
+      "idempotent": true,
+      "retry_class": "Retry-Safe",
+      "requires_sirrp": false,
+      "description": "Zero-dependency local CEO and QA HTML cockpit (export or loopback serve).",
+      "subcommands": {
+        "export": {
+          "tier0_node_supported": false,
+          "mutates_state": true,
+          "idempotent": true,
+          "retry_class": "Retry-Safe",
+          "requires_sirrp": false,
+          "description": "Export a standalone offline HTML CEO cockpit snapshot."
+        },
+        "serve": {
+          "tier0_node_supported": false,
+          "mutates_state": false,
+          "idempotent": true,
+          "retry_class": "Retry-Safe",
+          "requires_sirrp": false,
+          "description": "Serve the live CEO cockpit strictly on loopback (127.0.0.1)."
+        }
+      }
     }
   }
 }

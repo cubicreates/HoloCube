@@ -17,7 +17,7 @@ from .errors import (
 )
 from .guard import guard_check, load_departments_registry
 from .ledger import append_event
-from .op_journal import schemas_dir, sha256_bytes, sha256_file
+from .op_journal import repo_root, schemas_dir, sha256_bytes, sha256_file
 from .output import utc_now_iso
 from .paths import safe_write_bytes, validate_path
 from .schema_validator import validate_against_schema
@@ -570,6 +570,39 @@ def handover_mega_prompt(
             ),
         )
 
+    dept_slug = doc["recipient_department"].strip().lower()
+    tpl_path = repo_root() / "core" / "templates" / "mega-prompts" / f"{dept_slug}.md"
+    rubric_block = ""
+    if tpl_path.is_file():
+        rubric_block = tpl_path.read_text(encoding="utf-8").strip()
+
+    _inbound_type_map = {
+        "hq_to_planning": "planning_to_hq",
+        "hq_to_resourcing": "resourcing_to_hq",
+        "hq_to_marketing": "marketing_to_hq",
+        "hq_to_mediator": "mediator_to_hq",
+    }
+    return_envelope_template = {
+        "protocol": "holocube_envelope_v1",
+        "schema_version": "1.0",
+        "envelope_kind": "inbound_handover",
+        "handover_id": handover_id,
+        "handover_type": _inbound_type_map.get(handover_type, "planning_to_hq"),
+        "project_id": meta["project_id"],
+        "project_slug": meta["project_slug"],
+        "version_id": meta["version_id"],
+        "version_label": meta["version_label"],
+        "project_classification": meta.get("classification", "TBD"),
+        "sender_department": doc["recipient_department"],
+        "recipient_department": "Holocube-HQ",
+        "part": 1,
+        "total_parts": 1,
+        "completeness_status": "complete",
+        "attachment_attestations": [],
+        "decisions_count": 0,
+        "open_questions_blocking": False,
+    }
+
     md_lines = [
         f"# HOLOCUBE EXTERNAL AI MEGA PROMPT — {doc['recipient_department']}",
         "",
@@ -577,43 +610,153 @@ def handover_mega_prompt(
         json.dumps(envelope, indent=2, ensure_ascii=False),
         "```",
         "",
-        "## 1. Courier Notice (External-First Workflow)",
-        "The CEO acts as manual courier between Holocube IDE and this external conversation.",
+        "## 1. Courier Notice (External-First Workflow — D-07)",
+        "The CEO acts as manual courier between Holocube IDE and this external conversation so IDE sidebar tokens stay reserved for coding, design, QA, and deployment.",
         "",
-        "## 2. Verified Facts & Completed Work",
-        *[f"- {w}" for w in doc["completed_work"]],
-        "",
-        "## 3. CEO Decisions Already Made",
-        *([f"- {d}" for d in doc["decisions_made"]] or ["- None recorded yet."]),
-        "",
-        "## 4. Department Recommendations",
-        *([f"- {r}" for r in (recommendations or [])] or ["- None."]),
-        "",
-        "## 5. Explicit Assumptions",
-        *([f"- {a}" for a in (assumptions or [])] or ["- None declared."]),
-        "",
-        "## 6. Unresolved Questions",
-        *([f"- {q}" for q in doc["open_questions"]] or ["- None."]),
-        "",
-        "## 7. Attachments Guide for CEO",
-        f"- **Required (Essential):** {required_atts or ['None']}",
-        f"- **Optional (Recommended):** {optional_atts or ['None']}",
-        f"- **Missing on Disk:** {missing_atts or ['None']}",
-        "",
-        "## 8. Required Deliverables",
-        *[f"- {o}" for o in doc["required_outputs"]],
-        "",
-        f"<!-- HOLOCUBE_HANDOVER_END id={handover_id} rev={doc['revision']} -->",
     ]
+    if rubric_block:
+        md_lines.extend([rubric_block, ""])
+    md_lines.extend(
+        [
+            "## 2. Verified Facts & Completed Work",
+            *[f"- {w}" for w in doc["completed_work"]],
+            "",
+            "## 3. CEO Decisions Already Made",
+            *([f"- {d}" for d in doc["decisions_made"]] or ["- None recorded yet."]),
+            "",
+            "## 4. Department Recommendations",
+            *([f"- {r}" for r in (recommendations or [])] or ["- None."]),
+            "",
+            "## 5. Explicit Assumptions",
+            *([f"- {a}" for a in (assumptions or [])] or ["- None declared."]),
+            "",
+            "## 6. Unresolved Questions",
+            *([f"- {q}" for q in doc["open_questions"]] or ["- None."]),
+            "",
+            "## 7. Attachments Guide for CEO",
+            f"- **Required (Essential):** {required_atts or ['None']}",
+            f"- **Optional (Recommended):** {optional_atts or ['None']}",
+            f"- **Missing on Disk:** {missing_atts or ['None']}",
+            "",
+            "## 8. Required Deliverables",
+            *[f"- {o}" for o in doc["required_outputs"]],
+            "",
+            "## 9. Mandatory Return Envelope Instructions",
+            "When your final deliverable is ready for Holocube IDE, include this exact fenced JSON block at the end of your reply (updating `project_classification` if determined):",
+            "",
+            "```holocube-envelope",
+            json.dumps(return_envelope_template, indent=2, ensure_ascii=False),
+            "```",
+            "",
+            f"<!-- HOLOCUBE_HANDOVER_END id={handover_id} rev={doc['revision']} -->",
+        ]
+    )
     out_path = hd / "outbound" / f"{handover_id}.r{doc['revision']}.mega-prompt.md"
     safe_write_bytes(out_path, ("\n".join(md_lines) + "\n").encode("utf-8"), [hd])
     return {
         "handover_id": handover_id,
         "revision": doc["revision"],
         "mega_prompt_path": str(out_path),
+        "rubric_included": bool(rubric_block),
         "required_attachments": required_atts,
         "optional_attachments": optional_atts,
         "missing_attachments": missing_atts,
+    }
+
+
+_FENCED_ENVELOPE_RE = re.compile(
+    r"```(?:holocube-envelope|json)\s*\r?\n(.*?)\r?\n```",
+    re.DOTALL | re.IGNORECASE,
+)
+
+
+def handover_parse_inbound(
+    *,
+    project_dir: str | Path,
+    markdown_path: str | Path,
+) -> dict[str, Any]:
+    """Extract and strictly validate a fenced `holocube_envelope_v1` block from a pasted external chatbot reply."""
+    pdir, meta = load_project_identity(project_dir)
+    md_file = Path(markdown_path)
+    if not md_file.is_file():
+        raise HolocubeError(
+            error_code="INBOUND_FILE_NOT_FOUND",
+            message=f"Inbound reply file not found: '{md_file}'.",
+            exit_code=EXIT_PRECONDITION_BLOCKED,
+            ceo_brief=CeoBrief(
+                what_happened=f"Could not find inbound reply file '{md_file}'.",
+                why_holocube_stopped="Cannot parse missing external chatbot reply.",
+                risk_if_ignored="None.",
+                action_required="Save the external AI reply as a Markdown file and pass --reply-file.",
+            ),
+        )
+    text = md_file.read_text(encoding="utf-8")
+    matches = _FENCED_ENVELOPE_RE.findall(text)
+    if not matches:
+        raise HolocubeError(
+            error_code="INBOUND_ENVELOPE_MISSING",
+            message="No fenced ```holocube-envelope or ```json block found in the external reply.",
+            exit_code=EXIT_VALIDATION_FAILED,
+            ceo_brief=CeoBrief(
+                what_happened="The pasted external chatbot reply did not contain a fenced holocube-envelope JSON block.",
+                why_holocube_stopped="Structured handovers require a valid holocube_envelope_v1 header.",
+                risk_if_ignored="Unverified or misrouted handover.",
+                action_required="Ask the external chatbot to append the fenced ```holocube-envelope JSON block from Section 9 of the Mega Prompt.",
+            ),
+        )
+
+    env_schema = load_file_strict(schemas_dir() / "handover-envelope.schema.json")
+    parsed_env: dict[str, Any] | None = None
+    last_err = ""
+    for candidate in reversed(matches):
+        try:
+            obj = loads_strict(candidate.strip())
+            if isinstance(obj, dict) and obj.get("protocol") == "holocube_envelope_v1":
+                errs = validate_against_schema(obj, env_schema)
+                if not errs:
+                    parsed_env = obj
+                    break
+                last_err = "; ".join(errs)
+        except Exception as exc:
+            last_err = str(exc)
+
+    if parsed_env is None:
+        raise HolocubeError(
+            error_code="INBOUND_ENVELOPE_INVALID",
+            message=f"No valid holocube_envelope_v1 block found ({last_err}).",
+            exit_code=EXIT_VALIDATION_FAILED,
+            ceo_brief=CeoBrief(
+                what_happened="The fenced JSON block in the external reply failed strict holocube_envelope_v1 validation.",
+                why_holocube_stopped="Malformed or duplicate-key JSON envelopes are rejected fail-closed.",
+                risk_if_ignored="Corrupted handover state.",
+                action_required="Inspect the JSON block and fix schema errors before re-importing.",
+            ),
+        )
+
+    if parsed_env["project_id"] != meta["project_id"]:
+        raise HolocubeError(
+            error_code="CROSS_PROJECT_INBOUND_DENIED",
+            message=f"Inbound envelope project_id '{parsed_env['project_id']}' does not match active project '{meta['project_id']}'.",
+            exit_code=EXIT_CONFLICT_OR_DIVERGENCE,
+            ceo_brief=CeoBrief(
+                what_happened="Attempted to import an external handover belonging to a different project.",
+                why_holocube_stopped="Cross-project handover injection is blocked.",
+                risk_if_ignored="Project state contamination.",
+                action_required="Import this reply into the matching project workspace.",
+            ),
+        )
+
+    hid = _validate_handover_id(str(parsed_env["handover_id"]))
+    hd = _handover_dir(pdir)
+    saved_path = hd / "inbound" / f"{hid}.inbound-envelope.json"
+    safe_write_bytes(saved_path, (json.dumps(parsed_env, indent=2, ensure_ascii=False) + "\n").encode("utf-8"), [hd])
+    return {
+        "handover_id": hid,
+        "sender_department": parsed_env["sender_department"],
+        "recipient_department": parsed_env["recipient_department"],
+        "project_classification": parsed_env["project_classification"],
+        "saved_envelope_path": str(saved_path),
+        "envelope": parsed_env,
     }
 
 

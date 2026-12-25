@@ -18,6 +18,7 @@ from .backup import (
     test_restore_backup,
     verify_backup,
 )
+from .dashboard_ops import dashboard_export, dashboard_serve
 from .departments_engine import (
     dept_activate,
     dept_inspect,
@@ -66,6 +67,7 @@ from .handover import (
     handover_acknowledge,
     handover_create,
     handover_mega_prompt,
+    handover_parse_inbound,
     handover_revise,
     handover_status,
     handover_validate,
@@ -438,6 +440,10 @@ def main(argv: list[str] | None = None) -> int:
     p_hmp.add_argument("--handover-type", default="hq_to_planning")
     p_hmp.add_argument("--assumption", action="append", default=[])
     p_hmp.add_argument("--recommendation", action="append", default=[])
+
+    p_hpi = ho_sub.add_parser("parse-inbound", help="Extract and validate fenced holocube_envelope_v1 from external chatbot reply")
+    p_hpi.add_argument("--project-dir", default=".")
+    p_hpi.add_argument("--reply-file", required=True)
 
     p_hst = ho_sub.add_parser("status", help="Inspect handover records and revision history")
     p_hst.add_argument("--project-dir", default=".")
@@ -891,6 +897,19 @@ def main(argv: list[str] | None = None) -> int:
     p_rec.add_argument("--project-dir", default=".")
     p_rec.add_argument("--key", default=None)
 
+    # M12: dashboard (local zero-dep CEO & QA cockpit)
+    p_dash = sub.add_parser("dashboard", help="Zero-dependency local CEO & QA HTML cockpit")
+    dash_sub = p_dash.add_subparsers(dest="subcommand", required=True)
+
+    p_dexp = dash_sub.add_parser("export", help="Export standalone offline HTML CEO cockpit")
+    p_dexp.add_argument("--project-dir", default=".")
+    p_dexp.add_argument("--output", required=True)
+
+    p_dsrv = dash_sub.add_parser("serve", help="Serve live CEO cockpit on loopback (127.0.0.1)")
+    p_dsrv.add_argument("--project-dir", default=".")
+    p_dsrv.add_argument("--host", default="127.0.0.1")
+    p_dsrv.add_argument("--port", type=int, default=8765)
+
     # M3: skill
     p_sk = sub.add_parser("skill", help="Reusable skills discovery, validation, loading, update, and promotion")
     sk_sub = p_sk.add_subparsers(dest="subcommand", required=True)
@@ -1171,6 +1190,11 @@ def main(argv: list[str] | None = None) -> int:
                     handover_type=args.handover_type,
                     assumptions=args.assumption,
                     recommendations=args.recommendation,
+                )
+            elif sc == "parse-inbound":
+                res = handover_parse_inbound(
+                    project_dir=args.project_dir,
+                    markdown_path=args.reply_file,
                 )
             elif sc == "status":
                 res = handover_status(project_dir=args.project_dir)
@@ -2016,6 +2040,21 @@ def main(argv: list[str] | None = None) -> int:
                 command=full_cmd,
                 execution_outcome="COMPLETED",
                 verification_level="STRUCTURALLY_VERIFIED",
+                certification_status="NOT_APPLICABLE",
+                data=res,
+            )
+        elif cmd == "dashboard":
+            sc = args.subcommand
+            if sc == "export":
+                res = dashboard_export(project_dir=args.project_dir, output_path=args.output)
+            elif sc == "serve":
+                res = dashboard_serve(project_dir=args.project_dir, host=args.host, port=args.port)
+            else:
+                raise ValueError(f"Unhandled dashboard subcommand {sc}")
+            payload = build_success_payload(
+                command=full_cmd,
+                execution_outcome="COMPLETED",
+                verification_level="INTEGRITY_VERIFIED",
                 certification_status="NOT_APPLICABLE",
                 data=res,
             )
