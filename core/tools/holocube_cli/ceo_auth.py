@@ -20,7 +20,10 @@ import hmac
 import json
 import os
 import secrets
+import shutil
+import subprocess
 import sys
+import tempfile
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
@@ -60,6 +63,57 @@ def canonical_token_payload(token: dict[str, Any]) -> bytes:
 def sign_ceo_token_bytes(key_bytes: bytes, token_fields: dict[str, Any]) -> str:
     """Helper to compute HMAC-SHA256 hex digest for a CEO token payload."""
     return hmac.new(key_bytes, canonical_token_payload(token_fields), hashlib.sha256).hexdigest()
+
+
+def _verify_ed25519_ssh_signature(pubkey_bytes: bytes, payload_bytes: bytes, signature_ssh: str) -> bool:
+    """Verify an asymmetric OpenSSH Ed25519 signature using native ssh-keygen -Y verify.
+
+    Holocube ONLY needs the CEO's public key; the private signing key never touches Holocube.
+    """
+    ssh_keygen = shutil.which("ssh-keygen")
+    if not ssh_keygen:
+        raise HolocubeError(
+            error_code="CEO_AUTH_ED25519_TOOL_MISSING",
+            message="ssh-keygen is not available on this host to verify Ed25519 SSH signatures.",
+            exit_code=EXIT_PRECONDITION_BLOCKED,
+            execution_outcome="BLOCKED",
+            ceo_brief=CeoBrief(
+                what_happened="Attempted Ed25519 CEO token verification without ssh-keygen installed.",
+                why_holocube_stopped="Failing closed prevents unverified signature acceptance.",
+                risk_if_ignored="Bypassed cryptographic check.",
+                action_required="Install OpenSSH (ssh-keygen) or use interactive TTY confirmation.",
+            ),
+        )
+    pub_line = pubkey_bytes.decode("utf-8", errors="strict").strip()
+    if not pub_line.startswith("ssh-ed25519 "):
+        return False
+    tmp_dir = Path(tempfile.mkdtemp(prefix="hc_ed25519_"))
+    try:
+        allowed_signers = tmp_dir / "allowed_signers"
+        sig_file = tmp_dir / "token.sig"
+        allowed_signers.write_text(f"ceo@holocube {pub_line}\n", encoding="utf-8")
+        sig_file.write_text(signature_ssh.strip() + "\n", encoding="utf-8")
+        proc = subprocess.run(
+            [
+                ssh_keygen,
+                "-Y",
+                "verify",
+                "-f",
+                str(allowed_signers),
+                "-I",
+                "ceo@holocube",
+                "-n",
+                "holocube-ceo-auth",
+                "-s",
+                str(sig_file),
+            ],
+            input=payload_bytes,
+            capture_output=True,
+            check=False,
+        )
+        return proc.returncode == 0
+    finally:
+        shutil.rmtree(tmp_dir, ignore_errors=True)
 
 
 def _load_ceo_key(key_file: str | Path | None, *, forbidden_roots: list[Path]) -> bytes:
@@ -209,20 +263,27 @@ def verify_ceo_authorization(
                 ),
             )
 
-        # Verify key & cryptographic signature BEFORE trusting any claim
+        # Verify key & cryptographic signature BEFORE trusting any claim (Ed25519 asymmetric OR HMAC-SHA256)
         key_bytes = _load_ceo_key(key_file, forbidden_roots=forbidden)
-        expected_sig = sign_ceo_token_bytes(key_bytes, token)
-        if not hmac.compare_digest(expected_sig, token["signature_hmac_sha256"]):
+        algo = token.get("signature_algorithm") or ("ed25519_ssh" if "signature_ssh" in token else "hmac_sha256")
+        if algo == "ed25519_ssh":
+            sig_ssh = token.get("signature_ssh", "")
+            sig_ok = bool(sig_ssh) and _verify_ed25519_ssh_signature(key_bytes, canonical_token_payload(token), sig_ssh)
+        else:
+            sig_hmac = token.get("signature_hmac_sha256", "")
+            expected_sig = sign_ceo_token_bytes(key_bytes, token)
+            sig_ok = bool(sig_hmac) and hmac.compare_digest(expected_sig, sig_hmac)
+        if not sig_ok:
             raise HolocubeError(
                 error_code="CEO_AUTH_SIGNATURE_INVALID",
-                message="CEO authorization token HMAC-SHA256 signature verification failed.",
+                message=f"CEO authorization token ({algo}) cryptographic signature verification failed.",
                 exit_code=EXIT_SANDBOX_OR_PERMISSION_BLOCKED,
                 execution_outcome="BLOCKED",
                 ceo_brief=CeoBrief(
                     what_happened="The supplied CEO authorization token has an invalid cryptographic signature.",
                     why_holocube_stopped="Forged or tampered tokens are always rejected.",
                     risk_if_ignored="Unauthorized destructive or production action.",
-                    action_required="Sign the token with the authentic out-of-band CEO key.",
+                    action_required="Sign the token with the authentic out-of-band CEO private key.",
                 ),
             )
 
@@ -313,7 +374,8 @@ def verify_ceo_authorization(
             },
         )
         return {
-            "auth_method": "signed_single_use_token",
+            "auth_method": "ed25519_asymmetric_token" if algo == "ed25519_ssh" else "signed_single_use_token",
+            "algorithm": algo,
             "nonce": token["nonce"],
             "operation": operation,
             "target": target,

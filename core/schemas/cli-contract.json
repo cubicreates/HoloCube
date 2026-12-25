@@ -842,6 +842,114 @@
           "description": "Inspect departmental operational activity records for a project."
         }
       }
+    },
+    "workflow": {
+      "implemented_in_milestone": "M8",
+      "currently_implemented": true,
+      "tier0_node_supported": false,
+      "mutates_state": true,
+      "idempotent": false,
+      "retry_class": "Retry-After-Inspection",
+      "requires_sirrp": false,
+      "description": "End-to-end SDLC orchestration state machine across all 11 canonical departments.",
+      "subcommands": {
+        "create": {
+          "tier0_node_supported": false,
+          "mutates_state": true,
+          "idempotent": false,
+          "retry_class": "Retry-After-Inspection",
+          "requires_sirrp": false,
+          "description": "Workflow create operation."
+        },
+        "route": {
+          "tier0_node_supported": false,
+          "mutates_state": true,
+          "idempotent": false,
+          "retry_class": "Retry-After-Inspection",
+          "requires_sirrp": false,
+          "description": "Workflow route operation."
+        },
+        "submit-handover": {
+          "tier0_node_supported": false,
+          "mutates_state": true,
+          "idempotent": false,
+          "retry_class": "Retry-After-Inspection",
+          "requires_sirrp": false,
+          "description": "Workflow submit-handover operation."
+        },
+        "qa-result": {
+          "tier0_node_supported": false,
+          "mutates_state": true,
+          "idempotent": false,
+          "retry_class": "Retry-After-Inspection",
+          "requires_sirrp": false,
+          "description": "Workflow qa-result operation."
+        },
+        "ceo-decision": {
+          "tier0_node_supported": false,
+          "mutates_state": true,
+          "idempotent": false,
+          "retry_class": "Retry-After-Inspection",
+          "requires_sirrp": false,
+          "description": "Workflow ceo-decision operation."
+        },
+        "escalate": {
+          "tier0_node_supported": false,
+          "mutates_state": true,
+          "idempotent": false,
+          "retry_class": "Retry-After-Inspection",
+          "requires_sirrp": false,
+          "description": "Workflow escalate operation."
+        },
+        "pause": {
+          "tier0_node_supported": false,
+          "mutates_state": true,
+          "idempotent": false,
+          "retry_class": "Retry-After-Inspection",
+          "requires_sirrp": false,
+          "description": "Workflow pause operation."
+        },
+        "resume": {
+          "tier0_node_supported": false,
+          "mutates_state": true,
+          "idempotent": false,
+          "retry_class": "Retry-After-Inspection",
+          "requires_sirrp": false,
+          "description": "Workflow resume operation."
+        },
+        "interrupt": {
+          "tier0_node_supported": false,
+          "mutates_state": true,
+          "idempotent": false,
+          "retry_class": "Retry-After-Inspection",
+          "requires_sirrp": false,
+          "description": "Workflow interrupt operation."
+        },
+        "recover": {
+          "tier0_node_supported": false,
+          "mutates_state": true,
+          "idempotent": false,
+          "retry_class": "Retry-After-Inspection",
+          "requires_sirrp": false,
+          "description": "Workflow recover operation."
+        },
+        "cancel": {
+          "tier0_node_supported": false,
+          "mutates_state": true,
+          "idempotent": false,
+          "retry_class": "Retry-After-Inspection",
+          "requires_sirrp": false,
+          "description": "Workflow cancel operation."
+        },
+        "overview": {
+          "tier0_node_supported": false,
+          "mutates_state": false,
+          "idempotent": true,
+          "retry_class": "Retry-Safe",
+          "requires_sirrp": false,
+          "description": "Workflow overview operation."
+        }
+      }
     }
   }
 }

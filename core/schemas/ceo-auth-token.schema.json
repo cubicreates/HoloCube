@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://holocube.local/schemas/ceo-auth-token.schema.json",
-  "title": "Holocube Single-Use Signed CEO Authorization Token Schema (v1.0)",
+  "title": "Holocube Single-Use Signed CEO Authorization Token Schema (v1.0 — Ed25519 or HMAC-SHA256)",
   "type": "object",
   "additionalProperties": false,
   "required": [
@@ -10,8 +10,7 @@
     "operation",
     "target",
     "issued_utc",
-    "expires_utc",
-    "signature_hmac_sha256"
+    "expires_utc"
   ],
   "properties": {
     "schema_version": { "const": "1.0" },
@@ -20,6 +19,8 @@
     "target": { "type": "string", "minLength": 1 },
     "issued_utc": { "type": "string", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$" },
     "expires_utc": { "type": "string", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$" },
-    "signature_hmac_sha256": { "type": "string", "pattern": "^[a-f0-9]{64}$" }
+    "signature_algorithm": { "enum": ["hmac_sha256", "ed25519_ssh"] },
+    "signature_hmac_sha256": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
+    "signature_ssh": { "type": "string", "minLength": 32 }
   }
 }

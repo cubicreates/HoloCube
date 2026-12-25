@@ -1,0 +1,102 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://holocube.local/schemas/workflow-state.schema.json",
+  "title": "Holocube M8 SDLC Workflow State Machine Schema (v1.0)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "workflow_id",
+    "project_id",
+    "version_id",
+    "idea_summary",
+    "methodology",
+    "state",
+    "current_stage",
+    "active_department",
+    "pending_department",
+    "completed_stages",
+    "pending_stages",
+    "accepted_handover_ids",
+    "approvals",
+    "blockers",
+    "escalations",
+    "defects",
+    "decisions",
+    "transition_history",
+    "iteration_count",
+    "maintenance_dormant",
+    "created_utc",
+    "updated_utc"
+  ],
+  "properties": {
+    "schema_version": { "const": "1.0" },
+    "workflow_id": { "type": "string", "pattern": "^hc_wf_[a-z0-9_]{6,48}$" },
+    "project_id": { "type": "string", "pattern": "^hc_proj_[a-z0-9]{12,32}$" },
+    "version_id": { "type": "string", "pattern": "^hc_ver_[a-z0-9_]{4,48}$" },
+    "idea_summary": { "type": "string", "minLength": 2 },
+    "methodology": { "enum": ["Agile", "Incremental", "Iterative", "Waterfall", "Hybrid"] },
+    "state": {
+      "enum": [
+        "CREATED",
+        "READY",
+        "ACTIVE",
+        "AWAITING_EXTERNAL_HANDOVER",
+        "AWAITING_CEO_DECISION",
+        "BLOCKED",
+        "QA_IN_PROGRESS",
+        "FAILED",
+        "PAUSED",
+        "RECOVERY_REQUIRED",
+        "COMPLETED",
+        "CANCELLED"
+      ]
+    },
+    "current_stage": {
+      "enum": [
+        "initiation",
+        "planning",
+        "resourcing",
+        "design",
+        "development",
+        "qa",
+        "ceo_review",
+        "deployment_prep",
+        "completed",
+        "emergency_todd",
+        "secops_incident",
+        "mediation"
+      ]
+    },
+    "active_department": { "type": ["string", "null"] },
+    "pending_department": { "type": ["string", "null"] },
+    "completed_stages": { "type": "array", "items": { "type": "string" } },
+    "pending_stages": { "type": "array", "items": { "type": "string" } },
+    "accepted_handover_ids": { "type": "array", "items": { "type": "string" } },
+    "approvals": { "type": "array", "items": { "type": "object" } },
+    "blockers": { "type": "array", "items": { "type": "string" } },
+    "escalations": { "type": "array", "items": { "type": "object" } },
+    "defects": { "type": "array", "items": { "type": "object" } },
+    "decisions": { "type": "array", "items": { "type": "object" } },
+    "transition_history": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["from_state", "to_state", "actor", "reason", "timestamp_utc"],
+        "properties": {
+          "from_state": { "type": ["string", "null"] },
+          "to_state": { "type": "string" },
+          "actor": { "type": "string" },
+          "reason": { "type": "string" },
+          "timestamp_utc": { "type": "string" }
+        }
+      }
+    },
+    "iteration_count": { "type": "integer", "minimum": 1 },
+    "maintenance_dormant": { "type": "boolean" },
+    "created_utc": { "type": "string", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$" },
+    "updated_utc": { "type": "string", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$" }
+  }
+}

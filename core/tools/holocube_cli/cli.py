@@ -66,6 +66,20 @@ from .lifecycle import (
     holocube_uninstall,
     holocube_update,
 )
+from .orchestrator import (
+    workflow_cancel,
+    workflow_ceo_decision,
+    workflow_create,
+    workflow_escalate,
+    workflow_interrupt,
+    workflow_overview,
+    workflow_pause,
+    workflow_qa_result,
+    workflow_recover,
+    workflow_resume,
+    workflow_route,
+    workflow_submit_handover,
+)
 from .output import build_error_payload, build_success_payload, emit_human, emit_json
 from .paths import validate_path
 from .recovery import recover_forward, recover_inspect, recover_restore, recover_rollback
@@ -594,6 +608,87 @@ def main(argv: list[str] | None = None) -> int:
 
     p_dst = dept_sub.add_parser("status", help="Inspect departmental activity records for a project")
     p_dst.add_argument("--project-dir", default=".")
+
+    # M8: workflow
+    p_wf = sub.add_parser("workflow", help="End-to-end SDLC orchestration state machine")
+    wf_sub = p_wf.add_subparsers(dest="subcommand", required=True)
+
+    p_wcr = wf_sub.add_parser("create", help="Create a coordinated SDLC workflow from a CEO idea")
+    p_wcr.add_argument("--project-dir", default=".")
+    p_wcr.add_argument("--idea", required=True)
+    p_wcr.add_argument("--methodology", default="Iterative")
+
+    p_wrt = wf_sub.add_parser("route", help="Route workflow to a department")
+    p_wrt.add_argument("--project-dir", default=".")
+    p_wrt.add_argument("--workflow-id", required=True)
+    p_wrt.add_argument("--dept", required=True)
+    p_wrt.add_argument("--trigger-reason", default="sdlc_routing")
+    p_wrt.add_argument("--ceo-reopen-maintenance", action="store_true")
+    p_wrt.add_argument("--ceo-explicit-invoke", action="store_true")
+    p_wrt.add_argument("--defcon-level", default=None)
+    p_wrt.add_argument("--committee-member", action="append", default=[])
+    p_wrt.add_argument("--claim-24-7-monitoring", action="store_true")
+    p_wrt.add_argument("--telemetry-deployed", action="store_true")
+
+    p_wsh = wf_sub.add_parser("submit-handover", help="Submit and validate departmental handover in workflow")
+    p_wsh.add_argument("--project-dir", default=".")
+    p_wsh.add_argument("--workflow-id", required=True)
+    p_wsh.add_argument("--activity-id", required=True)
+    p_wsh.add_argument("--handover-id", required=True)
+    p_wsh.add_argument("--deliverables-json", required=True)
+    p_wsh.add_argument("--next-dept", default=None)
+
+    p_wqa = wf_sub.add_parser("qa-result", help="Record independent QA verdict")
+    p_wqa.add_argument("--project-dir", default=".")
+    p_wqa.add_argument("--workflow-id", required=True)
+    p_wqa.add_argument("--verdict", required=True)
+    p_wqa.add_argument("--summary", required=True)
+    p_wqa.add_argument("--defect-title", default=None)
+
+    p_wceo = wf_sub.add_parser("ceo-decision", help="Record explicit CEO decision")
+    p_wceo.add_argument("--project-dir", default=".")
+    p_wceo.add_argument("--workflow-id", required=True)
+    p_wceo.add_argument("--decision", required=True)
+    p_wceo.add_argument("--reason", required=True)
+    p_wceo.add_argument("--privileged-auth", action="store_true")
+    p_wceo.add_argument("--ceo-auth-token", default=None)
+    p_wceo.add_argument("--ceo-key-file", default=None)
+    p_wceo.add_argument("--fixture-simulated", action="store_true")
+
+    p_wesc = wf_sub.add_parser("escalate", help="Escalate dispute or blocker")
+    p_wesc.add_argument("--project-dir", default=".")
+    p_wesc.add_argument("--workflow-id", required=True)
+    p_wesc.add_argument("--target", required=True)
+    p_wesc.add_argument("--reason", required=True)
+
+    p_wpa = wf_sub.add_parser("pause", help="Pause workflow")
+    p_wpa.add_argument("--project-dir", default=".")
+    p_wpa.add_argument("--workflow-id", required=True)
+    p_wpa.add_argument("--reason", required=True)
+
+    p_wre = wf_sub.add_parser("resume", help="Resume paused workflow")
+    p_wre.add_argument("--project-dir", default=".")
+    p_wre.add_argument("--workflow-id", required=True)
+    p_wre.add_argument("--reason", required=True)
+
+    p_win = wf_sub.add_parser("interrupt", help="Mark workflow RECOVERY_REQUIRED after interruption")
+    p_win.add_argument("--project-dir", default=".")
+    p_win.add_argument("--workflow-id", required=True)
+    p_win.add_argument("--reason", required=True)
+
+    p_wrc = wf_sub.add_parser("recover", help="Reconcile and recover interrupted workflow")
+    p_wrc.add_argument("--project-dir", default=".")
+    p_wrc.add_argument("--workflow-id", required=True)
+    p_wrc.add_argument("--reason", required=True)
+
+    p_wca = wf_sub.add_parser("cancel", help="Cancel workflow preserving history")
+    p_wca.add_argument("--project-dir", default=".")
+    p_wca.add_argument("--workflow-id", required=True)
+    p_wca.add_argument("--reason", required=True)
+
+    p_wov = wf_sub.add_parser("overview", help="Plain-English CEO workflow overview")
+    p_wov.add_argument("--project-dir", default=".")
+    p_wov.add_argument("--workflow-id", required=True)
 
     # M3: skill
     p_sk = sub.add_parser("skill", help="Reusable skills discovery, validation, loading, update, and promotion")
@@ -1180,6 +1275,90 @@ def main(argv: list[str] | None = None) -> int:
                 certification_status="NOT_APPLICABLE",
                 data=res,
             )
+        elif cmd == "workflow":
+            hc_home = resolve_holocube_home(args.holocube_home)
+            sc = args.subcommand
+            if sc == "create":
+                res = workflow_create(
+                    project_dir=args.project_dir,
+                    holocube_home=hc_home,
+                    idea_summary=args.idea,
+                    methodology=args.methodology,
+                )
+            elif sc == "route":
+                res = workflow_route(
+                    project_dir=args.project_dir,
+                    holocube_home=hc_home,
+                    workflow_id=args.workflow_id,
+                    dept=args.dept,
+                    trigger_reason=args.trigger_reason,
+                    ceo_reopen_maintenance=bool(args.ceo_reopen_maintenance),
+                    ceo_explicit_invoke=bool(args.ceo_explicit_invoke),
+                    defcon_level=args.defcon_level,
+                    committee_members=args.committee_member,
+                    claim_24_7_monitoring=bool(args.claim_24_7_monitoring),
+                    telemetry_deployed=bool(args.telemetry_deployed),
+                )
+            elif sc == "submit-handover":
+                res = workflow_submit_handover(
+                    project_dir=args.project_dir,
+                    holocube_home=hc_home,
+                    workflow_id=args.workflow_id,
+                    activity_id=args.activity_id,
+                    handover_id=args.handover_id,
+                    deliverables_json=args.deliverables_json,
+                    next_dept=args.next_dept,
+                )
+            elif sc == "qa-result":
+                res = workflow_qa_result(
+                    project_dir=args.project_dir,
+                    holocube_home=hc_home,
+                    workflow_id=args.workflow_id,
+                    verdict=args.verdict,
+                    summary=args.summary,
+                    defect_title=args.defect_title,
+                )
+            elif sc == "ceo-decision":
+                res = workflow_ceo_decision(
+                    project_dir=args.project_dir,
+                    holocube_home=hc_home,
+                    workflow_id=args.workflow_id,
+                    decision=args.decision,
+                    reason=args.reason,
+                    privileged_auth=bool(args.privileged_auth),
+                    ceo_auth_token=args.ceo_auth_token,
+                    ceo_key_file=args.ceo_key_file,
+                    fixture_simulated=bool(args.fixture_simulated),
+                )
+            elif sc == "escalate":
+                res = workflow_escalate(
+                    project_dir=args.project_dir,
+                    holocube_home=hc_home,
+                    workflow_id=args.workflow_id,
+                    target=args.target,
+                    reason=args.reason,
+                )
+            elif sc == "pause":
+                res = workflow_pause(project_dir=args.project_dir, workflow_id=args.workflow_id, reason=args.reason)
+            elif sc == "resume":
+                res = workflow_resume(project_dir=args.project_dir, workflow_id=args.workflow_id, reason=args.reason)
+            elif sc == "interrupt":
+                res = workflow_interrupt(project_dir=args.project_dir, workflow_id=args.workflow_id, reason=args.reason)
+            elif sc == "recover":
+                res = workflow_recover(project_dir=args.project_dir, holocube_home=hc_home, workflow_id=args.workflow_id, reason=args.reason)
+            elif sc == "cancel":
+                res = workflow_cancel(project_dir=args.project_dir, holocube_home=hc_home, workflow_id=args.workflow_id, reason=args.reason)
+            elif sc == "overview":
+                res = workflow_overview(project_dir=args.project_dir, workflow_id=args.workflow_id)
+            else:
+                raise ValueError(f"Unhandled workflow subcommand {sc}")
+            payload = build_success_payload(
+                command=full_cmd,
+                execution_outcome="COMPLETED",
+                verification_level="INTEGRITY_VERIFIED",
+                certification_status="NOT_APPLICABLE",
+                data=res,
+            )
         elif cmd == "skill":
             hc_home = resolve_holocube_home(args.holocube_home)
             sc = args.subcommand
@@ -1734,6 +1913,90 @@ def main(argv: list[str] | None = None) -> int:
                 res = dept_status(project_dir=args.project_dir)
             else:
                 raise ValueError(f"Unhandled dept subcommand {sc}")
+            payload = build_success_payload(
+                command=full_cmd,
+                execution_outcome="COMPLETED",
+                verification_level="INTEGRITY_VERIFIED",
+                certification_status="NOT_APPLICABLE",
+                data=res,
+            )
+        elif cmd == "workflow":
+            hc_home = resolve_holocube_home(args.holocube_home)
+            sc = args.subcommand
+            if sc == "create":
+                res = workflow_create(
+                    project_dir=args.project_dir,
+                    holocube_home=hc_home,
+                    idea_summary=args.idea,
+                    methodology=args.methodology,
+                )
+            elif sc == "route":
+                res = workflow_route(
+                    project_dir=args.project_dir,
+                    holocube_home=hc_home,
+                    workflow_id=args.workflow_id,
+                    dept=args.dept,
+                    trigger_reason=args.trigger_reason,
+                    ceo_reopen_maintenance=bool(args.ceo_reopen_maintenance),
+                    ceo_explicit_invoke=bool(args.ceo_explicit_invoke),
+                    defcon_level=args.defcon_level,
+                    committee_members=args.committee_member,
+                    claim_24_7_monitoring=bool(args.claim_24_7_monitoring),
+                    telemetry_deployed=bool(args.telemetry_deployed),
+                )
+            elif sc == "submit-handover":
+                res = workflow_submit_handover(
+                    project_dir=args.project_dir,
+                    holocube_home=hc_home,
+                    workflow_id=args.workflow_id,
+                    activity_id=args.activity_id,
+                    handover_id=args.handover_id,
+                    deliverables_json=args.deliverables_json,
+                    next_dept=args.next_dept,
+                )
+            elif sc == "qa-result":
+                res = workflow_qa_result(
+                    project_dir=args.project_dir,
+                    holocube_home=hc_home,
+                    workflow_id=args.workflow_id,
+                    verdict=args.verdict,
+                    summary=args.summary,
+                    defect_title=args.defect_title,
+                )
+            elif sc == "ceo-decision":
+                res = workflow_ceo_decision(
+                    project_dir=args.project_dir,
+                    holocube_home=hc_home,
+                    workflow_id=args.workflow_id,
+                    decision=args.decision,
+                    reason=args.reason,
+                    privileged_auth=bool(args.privileged_auth),
+                    ceo_auth_token=args.ceo_auth_token,
+                    ceo_key_file=args.ceo_key_file,
+                    fixture_simulated=bool(args.fixture_simulated),
+                )
+            elif sc == "escalate":
+                res = workflow_escalate(
+                    project_dir=args.project_dir,
+                    holocube_home=hc_home,
+                    workflow_id=args.workflow_id,
+                    target=args.target,
+                    reason=args.reason,
+                )
+            elif sc == "pause":
+                res = workflow_pause(project_dir=args.project_dir, workflow_id=args.workflow_id, reason=args.reason)
+            elif sc == "resume":
+                res = workflow_resume(project_dir=args.project_dir, workflow_id=args.workflow_id, reason=args.reason)
+            elif sc == "interrupt":
+                res = workflow_interrupt(project_dir=args.project_dir, workflow_id=args.workflow_id, reason=args.reason)
+            elif sc == "recover":
+                res = workflow_recover(project_dir=args.project_dir, holocube_home=hc_home, workflow_id=args.workflow_id, reason=args.reason)
+            elif sc == "cancel":
+                res = workflow_cancel(project_dir=args.project_dir, holocube_home=hc_home, workflow_id=args.workflow_id, reason=args.reason)
+            elif sc == "overview":
+                res = workflow_overview(project_dir=args.project_dir, workflow_id=args.workflow_id)
+            else:
+                raise ValueError(f"Unhandled workflow subcommand {sc}")
             payload = build_success_payload(
                 command=full_cmd,
                 execution_outcome="COMPLETED",

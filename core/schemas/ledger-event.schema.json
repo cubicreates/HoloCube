@@ -100,7 +100,14 @@
             "DEPARTMENT_OUTPUT_RECORDED",
             "DEPARTMENT_BLOCKED",
             "MAINTENANCE_REOPENED_BY_CEO",
-            "SECOPS_DEFCON_CHANGED"
+            "SECOPS_DEFCON_CHANGED",
+            "WORKFLOW_CREATED",
+            "WORKFLOW_STATE_CHANGED",
+            "WORKFLOW_ESCALATED",
+            "WORKFLOW_CEO_DECISION_RECORDED",
+            "WORKFLOW_RECOVERED",
+            "WORKFLOW_CANCELLED",
+            "WORKFLOW_COMPLETED"
           ]
         },
         "summary": { "type": "string", "minLength": 1 },
