@@ -14,14 +14,73 @@
 
 <br/>
 
-[Quick Install](#-quick-install) &ensp;·&ensp;
-[Why Holocube](#-why-holocube) &ensp;·&ensp;
-[Architecture](#-how-holocube-works) &ensp;·&ensp;
+[Install (No CLI / GUI)](#-install-no-cli--desktop-app) &ensp;·&ensp;
+[Install (CLI)](#-install-via-cli) &ensp;·&ensp;
+[60-Second Workflow](#-60-second-workflow) &ensp;·&ensp;
+[How It Works](#-how-holocube-works) &ensp;·&ensp;
 [Features](#-whats-inside) &ensp;·&ensp;
-[Documentation](#-documentation) &ensp;·&ensp;
-[Security](SECURITY.md)
+[Docs](#-documentation)
 
 </div>
+
+---
+
+## Install (No CLI / Desktop App)
+
+Don't use a terminal or CLI? Pick your app below — **no command-line experience required**:
+
+### 1. Google Antigravity Desktop App / IDE Extension
+- Type `/plugin` in chat (or open the **Plugins** panel) and add:
+  ```text
+  https://github.com/cubicreates/HoloCube
+  ```
+- **Or let your AI install it for you** — paste this single sentence into chat:
+  ```text
+  Install the Holocube plugin from https://github.com/cubicreates/HoloCube and follow docs/GETTING-STARTED.md to verify the setup.
+  ```
+
+### 2. Claude Code (In-Chat Slash Commands)
+Inside any Claude Code chat session (no separate terminal needed):
+```text
+/plugin marketplace add cubicreates/HoloCube
+/plugin install holocube@holocube-marketplace
+```
+
+### 3. OpenAI Codex App (GUI)
+- Open **Plugins** in the Codex App sidebar → select **Add Plugin** → point to `https://github.com/cubicreates/HoloCube` (uses `.codex-plugin/plugin.json` automatically).
+
+### 4. Direct GitHub ZIP Download (No Git Required)
+1. Click **Code → Download ZIP** (or download `holocube-1.0.25.12.26.zip` from **Releases**).
+2. Extract the folder anywhere on your computer.
+3. Point your AI IDE's **Plugins → Install from local folder** directly at the extracted `HoloCube` directory.
+
+---
+
+## Install via CLI
+
+### Google Antigravity CLI
+```bash
+agy plugin install https://github.com/cubicreates/HoloCube
+```
+
+### Claude Code CLI
+```bash
+claude plugin marketplace add cubicreates/HoloCube
+claude plugin install holocube@holocube-marketplace
+```
+
+### Standalone Engine Install (Zero External Dependencies — Python 3.11+ Only)
+```powershell
+# 1. Verify release archive integrity & secret cleanliness
+py -3 -m core.tools.holocube_cli release verify --archive dist/holocube-1.0.25.12.26.zip --manifest dist/release-manifest.json --sums dist/SHA256SUMS.txt
+
+# 2. Install into HOLOCUBE_HOME (defaults to %LOCALAPPDATA%\holocube or ~/.holocube)
+py -3 -m core.tools.holocube_cli install --source-dir dist/holocube-1.0.25.12.26.zip
+
+# 3. Verify installation health (strictly read-only)
+py -3 -m core.tools.holocube_cli diag
+```
+*(On macOS/Linux, substitute `python3` for `py -3`.)*
 
 ---
 
@@ -33,7 +92,7 @@ Most AI coding setups fail for the same four reasons:
 3. **Generic "AI slop" & fragile apps** — repetitive UI layouts, skipped tests, and vibe-coded apps full of IDOR/auth/injection holes.
 4. **Zero safety net** — no crash recovery, no audit trail, no secret-sanitized backups, and no cross-session memory.
 
-**Holocube solves all four in one portable, zero-dependency plugin** that runs natively in **Google Antigravity**, **Claude Code**, and **OpenAI Codex** (plus standalone CLI).
+**Holocube solves all four in one portable, zero-dependency plugin** across **Google Antigravity**, **Claude Code**, **OpenAI Codex**, and standalone CLI.
 
 ---
 
@@ -63,39 +122,6 @@ flowchart LR
 | **Sidebar-Powered Strix Security QA** | Attacks your local app like a real red-teamer using bundled **OWASP + stack-specific playbooks** (`Next.js`, `FastAPI/Django`, `Supabase/Firebase`, `LLM/Agentic`) + a **Counterevidence Judge** demanding working PoCs — **powered by your IDE's own sidebar AI (zero extra `LLM_API_KEY`)**. |
 | **Local Zero-Dep CEO & QA Cockpit** | Instant offline HTML or loopback-only (`127.0.0.1`) dashboard (`holocube dashboard export` / `serve`) showing backlog tasks, workflows, OpenSpec changes, memories, SecOps posture, and **1-Click Copy** Mega Prompts. |
 | **Crash-Safe Governance Kernel (`M0–M10`)** | Four-zone storage (`core/`, `company/`, `projects/`, `backups/`), hash-chained Umbrella Ledger, SIRRP crash-recovery journals, 5-layer secret-sanitized backups, Multiverse version branching, and Ed25519 CEO authorization. |
-
----
-
-## Quick Install
-
-### Google Antigravity
-```bash
-agy plugin install https://github.com/cubicreates/HoloCube
-```
-*(Or from a local clone: `agy plugin install ./HoloCube`)*
-
-### Claude Code
-```bash
-claude plugin marketplace add cubicreates/HoloCube
-claude plugin install holocube@holocube-marketplace
-```
-
-### OpenAI Codex
-Register `.codex-plugin/plugin.json` from this repository or install from your local clone; `skills/using-holocube/SKILL.md` activates automatically.
-
-### Standalone Verified Release ZIP (Zero External Dependencies)
-Requires **Python 3.11+** only (Node.js 20.11+ LTS optional for Tier-0 safety fallback):
-
-```powershell
-# 1. Verify release archive integrity & secret cleanliness
-py -3 -m core.tools.holocube_cli release verify --archive dist/holocube-1.0.25.12.26.zip --manifest dist/release-manifest.json --sums dist/SHA256SUMS.txt
-
-# 2. Install into HOLOCUBE_HOME (defaults to %LOCALAPPDATA%\holocube or ~/.holocube)
-py -3 -m core.tools.holocube_cli install --source-dir dist/holocube-1.0.25.12.26.zip
-
-# 3. Verify installation health (strictly read-only)
-py -3 -m core.tools.holocube_cli diag
-```
 
 ---
 
