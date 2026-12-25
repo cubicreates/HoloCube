@@ -1082,6 +1082,44 @@
           "description": "SecOps status operation."
         }
       }
+    },
+    "repair": {
+      "implemented_in_milestone": "M10",
+      "currently_implemented": true,
+      "tier0_node_supported": false,
+      "mutates_state": true,
+      "idempotent": true,
+      "retry_class": "Retry-After-Inspection",
+      "requires_sirrp": false,
+      "description": "Repair corrupted/missing Holocube-managed core files, quarantine edits, and clean interrupted staging."
+    },
+    "release": {
+      "implemented_in_milestone": "M10",
+      "currently_implemented": true,
+      "tier0_node_supported": false,
+      "mutates_state": true,
+      "idempotent": true,
+      "retry_class": "Retry-Safe",
+      "requires_sirrp": false,
+      "description": "Reproducible Holocube release candidate packaging and supply-chain verification.",
+      "subcommands": {
+        "build": {
+          "tier0_node_supported": false,
+          "mutates_state": true,
+          "idempotent": true,
+          "retry_class": "Retry-Safe",
+          "requires_sirrp": false,
+          "description": "Build deterministic release candidate ZIP, release-manifest.json, and SHA256SUMS.txt."
+        },
+        "verify": {
+          "tier0_node_supported": false,
+          "mutates_state": false,
+          "idempotent": true,
+          "retry_class": "Retry-Safe",
+          "requires_sirrp": false,
+          "description": "Verify release archive SHA-256, Zip Slip/symlink safety, member hashes, and secret cleanliness."
+        }
+      }
     }
   }
 }

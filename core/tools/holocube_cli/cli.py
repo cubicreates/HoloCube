@@ -1,4 +1,4 @@
-"""Holocube M1 primary CLI entrypoint."""
+"""Holocube v1.0 primary CLI entrypoint."""
 
 from __future__ import annotations
 
@@ -69,6 +69,7 @@ from .ledger import (
 from .lifecycle import (
     holocube_diag,
     holocube_install,
+    holocube_repair,
     holocube_uninstall,
     holocube_update,
 )
@@ -96,6 +97,7 @@ from .orchestrator import (
 from .output import build_error_payload, build_success_payload, emit_human, emit_json
 from .paths import validate_path
 from .recovery import recover_forward, recover_inspect, recover_restore, recover_rollback
+from .release_ops import release_build, release_verify
 from .runtime_detect import detect_runtimes
 from .schema_validator import validate_against_schema
 from .secops_ops import secops_create, secops_status, secops_transition
@@ -794,6 +796,23 @@ def main(argv: list[str] | None = None) -> int:
 
     p_sst = sec_sub.add_parser("status", help="Inspect SecOps incidents and DEFCON posture")
     p_sst.add_argument("--project-dir", default=".")
+
+    # M10: repair
+    p_rep = sub.add_parser("repair", help="Repair corrupted/missing Holocube core files without touching user data")
+    p_rep.add_argument("--source-dir", default=None, help="Canonical source directory or verified .zip release archive")
+
+    # M10: release
+    p_rel = sub.add_parser("release", help="Reproducible Holocube release candidate packaging and verification")
+    rel_sub = p_rel.add_subparsers(dest="subcommand", required=True)
+
+    p_rb = rel_sub.add_parser("build", help="Build deterministic release candidate ZIP, manifest, and SHA256SUMS")
+    p_rb.add_argument("--output-dir", required=True)
+    p_rb.add_argument("--source-dir", default=None)
+
+    p_rv = rel_sub.add_parser("verify", help="Verify release archive SHA-256, Zip Slip safety, and secret cleanliness")
+    p_rv.add_argument("--archive", required=True)
+    p_rv.add_argument("--manifest", default=None)
+    p_rv.add_argument("--sums", default=None)
 
     # M3: skill
     p_sk = sub.add_parser("skill", help="Reusable skills discovery, validation, loading, update, and promotion")
@@ -1813,592 +1832,24 @@ def main(argv: list[str] | None = None) -> int:
                 certification_status="NOT_APPLICABLE",
                 data=res,
             )
-        elif cmd == "handover":
+        elif cmd == "repair":
             hc_home = resolve_holocube_home(args.holocube_home)
+            res = holocube_repair(holocube_home=hc_home, source_dir=args.source_dir)
+            payload = build_success_payload(
+                command=full_cmd,
+                execution_outcome="COMPLETED",
+                verification_level="INTEGRITY_VERIFIED",
+                certification_status="NOT_APPLICABLE",
+                data=res,
+            )
+        elif cmd == "release":
             sc = args.subcommand
-            if sc == "create":
-                res = handover_create(project_dir=args.project_dir, holocube_home=hc_home, input_json_path=args.input)
-            elif sc == "validate":
-                res = handover_validate(
-                    project_dir=args.project_dir,
-                    holocube_home=hc_home,
-                    handover_id=args.handover_id,
-                    input_path=args.input,
-                )
-            elif sc == "revise":
-                res = handover_revise(
-                    project_dir=args.project_dir,
-                    holocube_home=hc_home,
-                    handover_id=args.handover_id,
-                    input_json_path=args.input,
-                )
-            elif sc == "accept":
-                res = handover_accept(project_dir=args.project_dir, holocube_home=hc_home, handover_id=args.handover_id)
-            elif sc == "acknowledge":
-                res = handover_acknowledge(
-                    project_dir=args.project_dir,
-                    holocube_home=hc_home,
-                    handover_id=args.handover_id,
-                    note=args.note,
-                )
-            elif sc == "mega-prompt":
-                res = handover_mega_prompt(
-                    project_dir=args.project_dir,
-                    handover_id=args.handover_id,
-                    handover_type=args.handover_type,
-                    assumptions=args.assumption,
-                    recommendations=args.recommendation,
-                )
-            elif sc == "status":
-                res = handover_status(project_dir=args.project_dir)
+            if sc == "build":
+                res = release_build(output_dir=args.output_dir, source_dir=args.source_dir)
+            elif sc == "verify":
+                res = release_verify(archive_path=args.archive, manifest_path=args.manifest, sums_path=args.sums)
             else:
-                raise ValueError(f"Unhandled handover subcommand {sc}")
-            payload = build_success_payload(
-                command=full_cmd,
-                execution_outcome="COMPLETED",
-                verification_level="INTEGRITY_VERIFIED",
-                certification_status="NOT_APPLICABLE",
-                data=res,
-            )
-        elif cmd == "guard":
-            hc_home = resolve_holocube_home(args.holocube_home)
-            sc = args.subcommand
-            if sc == "check":
-                res = guard_check(
-                    project_dir=args.project_dir,
-                    holocube_home=hc_home,
-                    dept=args.dept,
-                    action=args.action,
-                    target_resource=args.target,
-                    permission=args.permission,
-                    scope=args.scope,
-                    target_project_id=args.target_project_id,
-                )
-            elif sc == "set-mode":
-                res = guard_set_mode(
-                    project_dir=args.project_dir,
-                    holocube_home=hc_home,
-                    mode=args.mode,
-                    ceo_authorized=bool(args.ceo_authorized),
-                    reason=args.reason,
-                )
-            elif sc == "approve":
-                res = guard_approve(
-                    project_dir=args.project_dir,
-                    holocube_home=hc_home,
-                    scope=args.scope,
-                    action=args.action,
-                    reason=args.reason,
-                    ceo_authorized=bool(args.ceo_authorized),
-                    ceo_auth_token=args.ceo_auth_token,
-                    ceo_key_file=args.ceo_key_file,
-                )
-            elif sc == "snapshot-tree":
-                res = guard_snapshot_tree(project_dir=args.project_dir)
-            elif sc == "verify-tree-unchanged":
-                res = guard_verify_tree_unchanged(project_dir=args.project_dir, holocube_home=hc_home)
-            elif sc == "status":
-                res = guard_status(project_dir=args.project_dir)
-            elif sc == "exec-checked":
-                argv_raw = list(args.cmd_argv)
-                if argv_raw and argv_raw[0] == "--":
-                    argv_raw = argv_raw[1:]
-                res = guard_exec_checked(
-                    project_dir=args.project_dir,
-                    holocube_home=hc_home,
-                    dept=args.dept,
-                    action=args.action,
-                    target_resource=args.target,
-                    permission=args.permission,
-                    command_argv=argv_raw,
-                    scope=args.scope,
-                )
-            else:
-                raise ValueError(f"Unhandled guard subcommand {sc}")
-            payload = build_success_payload(
-                command=full_cmd,
-                execution_outcome="COMPLETED",
-                verification_level="INTEGRITY_VERIFIED",
-                certification_status="NOT_APPLICABLE",
-                data=res,
-            )
-        elif cmd == "version-branch":
-            hc_home = resolve_holocube_home(args.holocube_home)
-            sc = args.subcommand
-            if sc == "create":
-                res = version_branch_create(
-                    project_dir=args.project_dir,
-                    holocube_home=hc_home,
-                    version_label=args.version_label,
-                    parent_version_id=args.parent_version_id,
-                    branch_name=args.branch_name,
-                    inherit_decisions=args.inherit_decision,
-                    create_git_branch=not bool(args.no_git_branch),
-                    checkout_branch=bool(args.checkout),
-                    worktree_path=args.worktree_path,
-                )
-            elif sc == "list":
-                res = version_branch_list(project_dir=args.project_dir)
-            elif sc == "switch":
-                res = version_branch_switch(
-                    project_dir=args.project_dir,
-                    holocube_home=hc_home,
-                    version_id=args.version_id,
-                )
-            elif sc == "set-status":
-                res = version_branch_set_status(
-                    project_dir=args.project_dir,
-                    holocube_home=hc_home,
-                    version_id=args.version_id,
-                    status=args.status,
-                    reason=args.reason,
-                )
-            elif sc == "compare":
-                res = version_branch_compare(
-                    project_dir=args.project_dir,
-                    from_version_id=args.from_version,
-                    to_version_id=args.to_version,
-                )
-            elif sc == "security-maint":
-                res = version_branch_security_maint(
-                    project_dir=args.project_dir,
-                    holocube_home=hc_home,
-                    version_id=args.version_id,
-                    summary=args.summary,
-                    severity=args.severity,
-                    backport_of_version_id=args.backport_of,
-                )
-            else:
-                raise ValueError(f"Unhandled version-branch subcommand {sc}")
-            payload = build_success_payload(
-                command=full_cmd,
-                execution_outcome="COMPLETED",
-                verification_level="INTEGRITY_VERIFIED",
-                certification_status="NOT_APPLICABLE",
-                data=res,
-            )
-        elif cmd == "specialist":
-            hc_home = resolve_holocube_home(args.holocube_home)
-            sc = args.subcommand
-            if sc == "list":
-                res = specialist_list()
-            elif sc == "check":
-                res = specialist_check(
-                    project_dir=args.project_dir,
-                    holocube_home=hc_home,
-                    specialist=args.specialist,
-                    action=args.action,
-                    target_resource=args.target,
-                    permission=args.permission,
-                    task_id=args.task_id,
-                )
-            else:
-                raise ValueError(f"Unhandled specialist subcommand {sc}")
-            payload = build_success_payload(
-                command=full_cmd,
-                execution_outcome="COMPLETED",
-                verification_level="INTEGRITY_VERIFIED",
-                certification_status="NOT_APPLICABLE",
-                data=res,
-            )
-        elif cmd == "task":
-            hc_home = resolve_holocube_home(args.holocube_home)
-            sc = args.subcommand
-            if sc == "create":
-                res = task_create(
-                    project_dir=args.project_dir,
-                    holocube_home=hc_home,
-                    title=args.title,
-                    description=args.description,
-                    specialist=args.specialist,
-                    owned_files=args.owned_file,
-                    depends_on=args.depends_on,
-                    execution_mode=args.execution_mode,
-                    assigned_by=args.assigned_by,
-                )
-            elif sc == "plan":
-                res = task_plan(project_dir=args.project_dir)
-            elif sc == "start":
-                res = task_start(project_dir=args.project_dir, holocube_home=hc_home, task_id=args.task_id)
-            elif sc == "handover":
-                res = task_handover(
-                    project_dir=args.project_dir,
-                    holocube_home=hc_home,
-                    task_id=args.task_id,
-                    changes_summary=args.changes_summary,
-                    files_modified=args.file_modified,
-                    test_results=args.test_results,
-                    handover_id=args.handover_id,
-                    unresolved_issues=args.unresolved_issue,
-                )
-            elif sc == "integrate":
-                res = task_integrate(
-                    project_dir=args.project_dir,
-                    holocube_home=hc_home,
-                    task_id=args.task_id,
-                    actor=args.actor,
-                    verify_cmd=args.verify_cmd,
-                )
-            elif sc == "status":
-                res = task_status(project_dir=args.project_dir)
-            else:
-                raise ValueError(f"Unhandled task subcommand {sc}")
-            payload = build_success_payload(
-                command=full_cmd,
-                execution_outcome="COMPLETED",
-                verification_level="INTEGRITY_VERIFIED",
-                certification_status="NOT_APPLICABLE",
-                data=res,
-            )
-        elif cmd == "install":
-            res = holocube_install(
-                holocube_home=args.holocube_home,
-                source_dir=args.source_dir,
-                simulate_fail=bool(args.simulate_fail),
-            )
-            payload = build_success_payload(
-                command=full_cmd,
-                execution_outcome="COMPLETED",
-                verification_level="INTEGRITY_VERIFIED",
-                certification_status="NOT_APPLICABLE",
-                data=res,
-            )
-        elif cmd == "update":
-            res = holocube_update(
-                holocube_home=args.holocube_home,
-                source_dir=args.source_dir,
-                preserve_quarantine=bool(args.preserve_quarantine),
-                acknowledge_breaking=bool(args.acknowledge_breaking),
-                simulate_fail=bool(args.simulate_fail),
-            )
-            payload = build_success_payload(
-                command=full_cmd,
-                execution_outcome="COMPLETED",
-                verification_level="INTEGRITY_VERIFIED",
-                certification_status="NOT_APPLICABLE",
-                data=res,
-            )
-        elif cmd == "uninstall":
-            res = holocube_uninstall(
-                holocube_home=args.holocube_home,
-                plan_only=bool(args.plan),
-                cancel=bool(args.cancel),
-                quarantine_modified=bool(args.quarantine_modified),
-                purge_all=bool(args.purge_all),
-                ceo_authorized=bool(args.ceo_authorized),
-                confirm_purge_data=bool(args.confirm_purge_data),
-                ceo_auth_token=args.ceo_auth_token,
-                ceo_key_file=args.ceo_key_file,
-            )
-            payload = build_success_payload(
-                command=full_cmd,
-                execution_outcome="COMPLETED",
-                verification_level="INTEGRITY_VERIFIED",
-                certification_status="NOT_APPLICABLE",
-                data=res,
-            )
-        elif cmd == "diag":
-            res = holocube_diag(
-                holocube_home=args.holocube_home,
-                project_dir=args.project_dir,
-            )
-            payload = build_success_payload(
-                command=full_cmd,
-                execution_outcome="COMPLETED",
-                verification_level="INTEGRITY_VERIFIED",
-                certification_status="NOT_APPLICABLE",
-                data=res,
-            )
-        elif cmd == "dept":
-            hc_home = resolve_holocube_home(args.holocube_home)
-            sc = args.subcommand
-            if sc == "list":
-                res = dept_list()
-            elif sc == "inspect":
-                res = dept_inspect(dept=args.dept)
-            elif sc == "activate":
-                res = dept_activate(
-                    project_dir=args.project_dir,
-                    holocube_home=hc_home,
-                    dept=args.dept,
-                    task_id=args.task_id,
-                    input_refs=args.input_ref,
-                    trigger_reason=args.trigger_reason,
-                    ceo_reopen_maintenance=bool(args.ceo_reopen_maintenance),
-                    ceo_explicit_invoke=bool(args.ceo_explicit_invoke),
-                    defcon_level=args.defcon_level,
-                    committee_members=args.committee_member,
-                    claim_24_7_monitoring=bool(args.claim_24_7_monitoring),
-                    telemetry_deployed=bool(args.telemetry_deployed),
-                )
-            elif sc == "submit-output":
-                res = dept_submit_output(
-                    project_dir=args.project_dir,
-                    holocube_home=hc_home,
-                    activity_id=args.activity_id,
-                    deliverables_json=args.deliverables_json,
-                    output_refs=args.output_ref,
-                    decisions=args.decision,
-                    unresolved_questions=args.unresolved_question,
-                    next_dept=args.next_dept,
-                )
-            elif sc == "status":
-                res = dept_status(project_dir=args.project_dir)
-            else:
-                raise ValueError(f"Unhandled dept subcommand {sc}")
-            payload = build_success_payload(
-                command=full_cmd,
-                execution_outcome="COMPLETED",
-                verification_level="INTEGRITY_VERIFIED",
-                certification_status="NOT_APPLICABLE",
-                data=res,
-            )
-        elif cmd == "workflow":
-            hc_home = resolve_holocube_home(args.holocube_home)
-            sc = args.subcommand
-            if sc == "create":
-                res = workflow_create(
-                    project_dir=args.project_dir,
-                    holocube_home=hc_home,
-                    idea_summary=args.idea,
-                    methodology=args.methodology,
-                )
-            elif sc == "route":
-                res = workflow_route(
-                    project_dir=args.project_dir,
-                    holocube_home=hc_home,
-                    workflow_id=args.workflow_id,
-                    dept=args.dept,
-                    trigger_reason=args.trigger_reason,
-                    ceo_reopen_maintenance=bool(args.ceo_reopen_maintenance),
-                    ceo_explicit_invoke=bool(args.ceo_explicit_invoke),
-                    defcon_level=args.defcon_level,
-                    committee_members=args.committee_member,
-                    claim_24_7_monitoring=bool(args.claim_24_7_monitoring),
-                    telemetry_deployed=bool(args.telemetry_deployed),
-                )
-            elif sc == "submit-handover":
-                res = workflow_submit_handover(
-                    project_dir=args.project_dir,
-                    holocube_home=hc_home,
-                    workflow_id=args.workflow_id,
-                    activity_id=args.activity_id,
-                    handover_id=args.handover_id,
-                    deliverables_json=args.deliverables_json,
-                    next_dept=args.next_dept,
-                )
-            elif sc == "qa-result":
-                res = workflow_qa_result(
-                    project_dir=args.project_dir,
-                    holocube_home=hc_home,
-                    workflow_id=args.workflow_id,
-                    verdict=args.verdict,
-                    summary=args.summary,
-                    defect_title=args.defect_title,
-                )
-            elif sc == "ceo-decision":
-                res = workflow_ceo_decision(
-                    project_dir=args.project_dir,
-                    holocube_home=hc_home,
-                    workflow_id=args.workflow_id,
-                    decision=args.decision,
-                    reason=args.reason,
-                    privileged_auth=bool(args.privileged_auth),
-                    ceo_auth_token=args.ceo_auth_token,
-                    ceo_key_file=args.ceo_key_file,
-                    fixture_simulated=bool(args.fixture_simulated),
-                )
-            elif sc == "escalate":
-                res = workflow_escalate(
-                    project_dir=args.project_dir,
-                    holocube_home=hc_home,
-                    workflow_id=args.workflow_id,
-                    target=args.target,
-                    reason=args.reason,
-                )
-            elif sc == "pause":
-                res = workflow_pause(project_dir=args.project_dir, workflow_id=args.workflow_id, reason=args.reason)
-            elif sc == "resume":
-                res = workflow_resume(project_dir=args.project_dir, workflow_id=args.workflow_id, reason=args.reason)
-            elif sc == "interrupt":
-                res = workflow_interrupt(project_dir=args.project_dir, workflow_id=args.workflow_id, reason=args.reason)
-            elif sc == "recover":
-                res = workflow_recover(project_dir=args.project_dir, holocube_home=hc_home, workflow_id=args.workflow_id, reason=args.reason)
-            elif sc == "cancel":
-                res = workflow_cancel(project_dir=args.project_dir, holocube_home=hc_home, workflow_id=args.workflow_id, reason=args.reason)
-            elif sc == "overview":
-                res = workflow_overview(project_dir=args.project_dir, workflow_id=args.workflow_id)
-            else:
-                raise ValueError(f"Unhandled workflow subcommand {sc}")
-            payload = build_success_payload(
-                command=full_cmd,
-                execution_outcome="COMPLETED",
-                verification_level="INTEGRITY_VERIFIED",
-                certification_status="NOT_APPLICABLE",
-                data=res,
-            )
-        elif cmd == "deploy":
-            hc_home = resolve_holocube_home(args.holocube_home)
-            sc = args.subcommand
-            if sc == "env-register":
-                res = deploy_env_register(
-                    project_dir=args.project_dir,
-                    environment=args.env,
-                    target_descriptor=args.target,
-                    required_secret_refs=args.secret_ref,
-                    monitoring_mode=args.monitoring_mode,
-                )
-            elif sc == "readiness":
-                res = deploy_readiness(
-                    project_dir=args.project_dir,
-                    holocube_home=hc_home,
-                    environment=args.env,
-                    build_verified=bool(args.build_verified),
-                    provided_secret_refs=args.secret_ref,
-                    has_migration=bool(args.has_migration),
-                    migration_reversible=bool(args.migration_reversible),
-                    backup_snapshot_id=args.backup_snapshot_id,
-                    rollback_plan=args.rollback_plan,
-                )
-            elif sc == "execute":
-                res = deploy_execute(
-                    project_dir=args.project_dir,
-                    holocube_home=hc_home,
-                    release_id=args.release_id,
-                    simulate_fail=bool(args.simulate_fail),
-                    fixture_simulated_approval=bool(args.fixture_simulated_approval),
-                    ceo_auth_token=args.ceo_auth_token,
-                    ceo_key_file=args.ceo_key_file,
-                )
-            elif sc == "handover-maintenance":
-                res = deploy_handover_maintenance(
-                    project_dir=args.project_dir,
-                    holocube_home=hc_home,
-                    release_id=args.release_id,
-                )
-            else:
-                raise ValueError(f"Unhandled deploy subcommand {sc}")
-            payload = build_success_payload(
-                command=full_cmd,
-                execution_outcome="COMPLETED",
-                verification_level="INTEGRITY_VERIFIED",
-                certification_status="NOT_APPLICABLE",
-                data=res,
-            )
-        elif cmd == "maint":
-            hc_home = resolve_holocube_home(args.holocube_home)
-            sc = args.subcommand
-            if sc == "status":
-                res = maint_status(project_dir=args.project_dir)
-            elif sc == "open":
-                res = maint_open(
-                    project_dir=args.project_dir,
-                    holocube_home=hc_home,
-                    ceo_reopen_maintenance=bool(args.ceo_reopen_maintenance),
-                    reason=args.reason,
-                )
-            elif sc == "log":
-                res = maint_log(
-                    project_dir=args.project_dir,
-                    holocube_home=hc_home,
-                    event_id=args.event_id,
-                    source=args.source,
-                    summary=args.summary,
-                    affected_versions=args.affected_version,
-                    security_ref=args.security_ref,
-                )
-            elif sc == "handover-planning":
-                res = maint_handover_planning(
-                    project_dir=args.project_dir,
-                    holocube_home=hc_home,
-                    summary=args.summary,
-                    authorizes_implementation=bool(args.authorizes_implementation),
-                    prioritizes_features=bool(args.prioritizes_features),
-                )
-            elif sc == "close":
-                res = maint_close(project_dir=args.project_dir, holocube_home=hc_home, reason=args.reason)
-            else:
-                raise ValueError(f"Unhandled maint subcommand {sc}")
-            payload = build_success_payload(
-                command=full_cmd,
-                execution_outcome="COMPLETED",
-                verification_level="INTEGRITY_VERIFIED",
-                certification_status="NOT_APPLICABLE",
-                data=res,
-            )
-        elif cmd == "secops":
-            hc_home = resolve_holocube_home(args.holocube_home)
-            sc = args.subcommand
-            if sc == "create":
-                res = secops_create(
-                    project_dir=args.project_dir,
-                    holocube_home=hc_home,
-                    severity=args.severity,
-                    summary=args.summary,
-                    evidence_refs=args.evidence_ref,
-                    committee_members=args.committee_member,
-                    monitoring_mode=args.monitoring_mode,
-                    telemetry_deployed=bool(args.telemetry_deployed),
-                    shared_dependency_expansion=bool(args.shared_dependency_expansion),
-                )
-            elif sc == "transition":
-                res = secops_transition(
-                    project_dir=args.project_dir,
-                    holocube_home=hc_home,
-                    incident_id=args.incident_id,
-                    to_state=args.to_state,
-                    actor=args.actor,
-                    reason=args.reason,
-                    ceo_explicit_invoke_todd=bool(args.ceo_explicit_invoke_todd),
-                    verified_by_qa=bool(args.verified_by_qa),
-                    verified_by_secops=bool(args.verified_by_secops),
-                    implementer_dept=args.implementer_dept,
-                )
-            elif sc == "status":
-                res = secops_status(project_dir=args.project_dir)
-            else:
-                raise ValueError(f"Unhandled secops subcommand {sc}")
-            payload = build_success_payload(
-                command=full_cmd,
-                execution_outcome="COMPLETED",
-                verification_level="INTEGRITY_VERIFIED",
-                certification_status="NOT_APPLICABLE",
-                data=res,
-            )
-        elif cmd == "skill":
-            hc_home = resolve_holocube_home(args.holocube_home)
-            sc = args.subcommand
-            if sc == "discover":
-                res = skill_discover(project_dir=args.project_dir, holocube_home=hc_home)
-            elif sc == "validate":
-                res = skill_validate(skill_path=args.skill_file, project_dir=args.project_dir, holocube_home=hc_home)
-            elif sc == "load":
-                res = skill_load(
-                    project_dir=args.project_dir,
-                    holocube_home=hc_home,
-                    skill_id=args.skill_id,
-                    requesting_dept=args.dept,
-                )
-            elif sc == "register":
-                res = skill_register(project_dir=args.project_dir, holocube_home=hc_home, skill_json_path=args.skill_file)
-            elif sc == "deactivate":
-                res = skill_deactivate(project_dir=args.project_dir, holocube_home=hc_home, skill_id=args.skill_id)
-            elif sc == "update":
-                res = skill_update(
-                    project_dir=args.project_dir,
-                    holocube_home=hc_home,
-                    skill_id=args.skill_id,
-                    skill_json_path=args.skill_file,
-                )
-            elif sc == "promote":
-                res = skill_promote(
-                    project_dir=args.project_dir,
-                    holocube_home=hc_home,
-                    skill_id=args.skill_id,
-                    ceo_authorized=bool(args.ceo_authorized),
-                )
-            else:
-                raise ValueError(f"Unhandled skill subcommand {sc}")
+                raise ValueError(f"Unhandled release subcommand {sc}")
             payload = build_success_payload(
                 command=full_cmd,
                 execution_outcome="COMPLETED",

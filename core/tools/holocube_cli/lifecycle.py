@@ -13,11 +13,13 @@ from __future__ import annotations
 import json
 import os
 import shutil
+import tempfile
 import uuid
 from pathlib import Path
 from typing import Any
 
 from .ceo_auth import verify_ceo_authorization
+from .release_ops import safe_extract_release_archive
 from .errors import (
     CeoBrief,
     EXIT_CONFLICT_OR_DIVERGENCE,
@@ -276,6 +278,39 @@ def _detect_runtimes_safe() -> dict[str, Any]:
     return detect_runtimes(schemas_dir() / "runtime-compatibility.json")
 
 
+def _prepare_source_dir(source_dir: str | Path | None) -> tuple[Path, Path | None]:
+    """Resolve source directory or safely verify & extract a .zip release archive."""
+    if not source_dir:
+        return repo_root().resolve(), None
+    cand = Path(source_dir).resolve()
+    if cand.is_file() and cand.suffix.lower() == ".zip":
+        tmp = Path(tempfile.mkdtemp(prefix="hc_archive_"))
+        try:
+            safe_extract_release_archive(cand, tmp)
+        except Exception:
+            shutil.rmtree(tmp, ignore_errors=True)
+            raise
+        return tmp, tmp
+    return cand, None
+
+
+def _cleanup_stale_staging(core_dir: Path, engine_healthy: bool) -> list[str]:
+    """Remove abandoned .staging-* (and .rollback-* only if engine_dir is verified healthy)."""
+    cleaned: list[str] = []
+    if not core_dir.is_dir():
+        return cleaned
+    for entry in sorted(core_dir.iterdir()):
+        if not entry.is_dir():
+            continue
+        if entry.name.startswith(".staging-"):
+            rmtree_readonly(entry)
+            cleaned.append(entry.name)
+        elif engine_healthy and entry.name.startswith(".rollback-"):
+            rmtree_readonly(entry)
+            cleaned.append(entry.name)
+    return cleaned
+
+
 def holocube_install(
     *,
     holocube_home: str | Path | None = None,
@@ -283,7 +318,20 @@ def holocube_install(
     simulate_fail: bool = False,
 ) -> dict[str, Any]:
     """Staged, idempotent, rollback-safe installation of Holocube core and Four-Zone Storage."""
-    src_root = Path(source_dir).resolve() if source_dir else repo_root().resolve()
+    src_root, cleanup_dir = _prepare_source_dir(source_dir)
+    try:
+        return _holocube_install_impl(holocube_home=holocube_home, src_root=src_root, simulate_fail=simulate_fail)
+    finally:
+        if cleanup_dir and cleanup_dir.exists():
+            shutil.rmtree(cleanup_dir, ignore_errors=True)
+
+
+def _holocube_install_impl(
+    *,
+    holocube_home: str | Path | None,
+    src_root: Path,
+    simulate_fail: bool,
+) -> dict[str, Any]:
     home_dir = resolve_holocube_home(str(holocube_home) if holocube_home else None)
     _assert_safe_home_path(home_dir, src_root)
     ver_info = _validate_source_package(src_root)
@@ -427,7 +475,28 @@ def holocube_update(
     simulate_fail: bool = False,
 ) -> dict[str, Any]:
     """Staged update with package validation, 4-way customization quarantine, and verified rollback."""
-    src_root = Path(source_dir).resolve() if source_dir else repo_root().resolve()
+    src_root, cleanup_dir = _prepare_source_dir(source_dir)
+    try:
+        return _holocube_update_impl(
+            holocube_home=holocube_home,
+            src_root=src_root,
+            preserve_quarantine=preserve_quarantine,
+            acknowledge_breaking=acknowledge_breaking,
+            simulate_fail=simulate_fail,
+        )
+    finally:
+        if cleanup_dir and cleanup_dir.exists():
+            shutil.rmtree(cleanup_dir, ignore_errors=True)
+
+
+def _holocube_update_impl(
+    *,
+    holocube_home: str | Path | None,
+    src_root: Path,
+    preserve_quarantine: bool,
+    acknowledge_breaking: bool,
+    simulate_fail: bool,
+) -> dict[str, Any]:
     home_dir = resolve_holocube_home(str(holocube_home) if holocube_home else None)
     engine_dir = home_dir / "core" / "engine"
     manifest_path = engine_dir / "install-manifest.json"
@@ -873,3 +942,89 @@ def holocube_diag(
     if errs:
         raise RuntimeError(f"Diagnostics report failed schema validation: {errs}")
     return report
+
+
+def holocube_repair(
+    *,
+    holocube_home: str | Path | None = None,
+    source_dir: str | Path | None = None,
+) -> dict[str, Any]:
+    """Repair corrupted/missing Holocube-managed core files and clean stale staging artifacts.
+
+    Never overwrites or deletes user-owned company/, projects/, or backups/ data.
+    Quarantines any locally modified managed files into backups/update-quarantine/<tx_id>/.
+    """
+    src_root, cleanup_dir = _prepare_source_dir(source_dir)
+    try:
+        home_dir = resolve_holocube_home(str(holocube_home) if holocube_home else None)
+        _assert_safe_home_path(home_dir, src_root)
+        ver_info = _validate_source_package(src_root)
+        zones = ensure_global_zones(home_dir)
+        platforms = _detect_platforms()
+        engine_dir = home_dir / "core" / "engine"
+        manifest_path = engine_dir / "install-manifest.json"
+        tx_id = f"rep_{uuid.uuid4().hex[:10]}"
+
+        quarantined: list[str] = []
+        if manifest_path.is_file():
+            try:
+                old_manifest = load_file_strict(manifest_path)
+                _validate_manifest_obj(old_manifest)
+                mod, _ = _verify_manifest_integrity(engine_dir, old_manifest)
+                if mod:
+                    q_dir = zones["backups"] / "update-quarantine" / tx_id
+                    for rel in mod:
+                        sf = engine_dir / rel
+                        if sf.is_file():
+                            df = q_dir / rel
+                            df.parent.mkdir(parents=True, exist_ok=True)
+                            shutil.copy2(sf, df)
+                            quarantined.append(rel)
+            except Exception:
+                pass
+
+        staging_dir = zones["core"] / f".staging-{tx_id}"
+        rollback_dir = zones["core"] / f".rollback-{tx_id}"
+        new_manifest = _copy_to_staging(src_root, staging_dir, ver_info, home_dir, platforms)
+        try:
+            if engine_dir.exists():
+                engine_dir.rename(rollback_dir)
+            staging_dir.rename(engine_dir)
+            n_mod, n_miss = _verify_manifest_integrity(engine_dir, new_manifest)
+            if n_mod or n_miss:
+                raise RuntimeError(f"Post-repair verification failed: modified={n_mod}, missing={n_miss}")
+            if rollback_dir.exists():
+                rmtree_readonly(rollback_dir)
+        except Exception as exc:
+            if engine_dir.exists() and rollback_dir.exists():
+                rmtree_readonly(engine_dir)
+            if rollback_dir.exists():
+                rollback_dir.rename(engine_dir)
+            if staging_dir.exists():
+                rmtree_readonly(staging_dir)
+            raise HolocubeError(
+                error_code="REPAIR_FAILED_ROLLED_BACK",
+                message=f"Repair failed and rolled back cleanly: {exc}",
+                exit_code=EXIT_INTERNAL_IO_ERROR,
+                ceo_brief=CeoBrief(
+                    what_happened="Holocube repair failed and restored the previous engine directory.",
+                    why_holocube_stopped=str(exc),
+                    risk_if_ignored="Core files may remain damaged.",
+                    action_required="Inspect core/ and retry `holocube repair`.",
+                ),
+            ) from exc
+
+        cleaned = _cleanup_stale_staging(zones["core"], engine_healthy=True)
+        return {
+            "tx_id": tx_id,
+            "repaired": True,
+            "engine_version": new_manifest["engine_version"],
+            "file_count": new_manifest["file_count"],
+            "integrity_verified": True,
+            "quarantined_modified_files": quarantined,
+            "cleaned_stale_dirs": cleaned,
+            "user_data_preserved": True,
+        }
+    finally:
+        if cleanup_dir and cleanup_dir.exists():
+            shutil.rmtree(cleanup_dir, ignore_errors=True)
