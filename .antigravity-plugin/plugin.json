@@ -1,0 +1,24 @@
+{
+  "name": "holocube",
+  "displayName": "Holocube",
+  "version": "1.0.0-rc.1",
+  "description": "Portable AI virtual software engineering organization: Elephant-Goldfish Design & Coding, anti-slop UI/UX engine, TDD/worktrees, Sidebar-Powered Strix Security QA, and crash-safe SIRRP governance.",
+  "category": "Developer Tools",
+  "keywords": [
+    "holocube",
+    "sdlc",
+    "skills",
+    "tdd",
+    "code-review",
+    "design-review",
+    "security-qa",
+    "openspec",
+    "workflows"
+  ],
+  "suggestedPrompts": [
+    "Initialize Holocube in this project and show me what to do next",
+    "Review my design spec with fresh Goldfish reviewers",
+    "Run Sidebar-Powered Strix security QA on my local app"
+  ],
+  "license": "MIT"
+}

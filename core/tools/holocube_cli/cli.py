@@ -31,6 +31,19 @@ from .deploy_ops import (
     deploy_handover_maintenance,
     deploy_readiness,
 )
+from .design_ops import design_system_generate, list_supported_stacks
+from .task_memory import (
+    memory_recall,
+    memory_remember,
+    project_prime,
+    task_claim as backlog_claim,
+    task_close as backlog_close,
+    task_compact as backlog_compact,
+    task_create as backlog_create,
+    task_dep_add as backlog_dep_add,
+    task_list as backlog_list,
+    task_ready as backlog_ready,
+)
 from .errors import (
     CeoBrief,
     EXIT_INTERNAL_IO_ERROR,
@@ -813,6 +826,70 @@ def main(argv: list[str] | None = None) -> int:
     p_rv.add_argument("--archive", required=True)
     p_rv.add_argument("--manifest", default=None)
     p_rv.add_argument("--sums", default=None)
+
+    # M11: design (zero-dep BM25 UI/UX design system engine)
+    p_des = sub.add_parser("design", help="Zero-dependency BM25 anti-slop UI/UX design system generator")
+    des_sub = p_des.add_subparsers(dest="subcommand", required=True)
+
+    p_dsys = des_sub.add_parser("system", help="Generate tailored UI/UX design system and optional stack guidelines")
+    p_dsys.add_argument("query", help="Product domain and style keywords (e.g. 'fintech SaaS dashboard')")
+    p_dsys.add_argument("--project-name", default=None)
+    p_dsys.add_argument("--stack", default=None, help="Optional stack guide (e.g. nextjs, react, shadcn, flutter)")
+    p_dsys.add_argument("--format", dest="output_format", choices=["markdown", "ascii"], default="markdown")
+
+    des_sub.add_parser("stacks", help="List supported UI framework stacks")
+
+    # M11: prime (compact session-boot context)
+    p_prm = sub.add_parser("prime", help="Compact token-efficient session-boot briefing for AI coding agents")
+    p_prm.add_argument("--project-dir", default=".")
+
+    # M11: backlog (Beads-inspired native Python task DAG)
+    p_tsk = sub.add_parser("backlog", help="Dependency-aware project backlog DAG with collision-free hash IDs")
+    tsk_sub = p_tsk.add_subparsers(dest="subcommand", required=True)
+
+    p_tcr = tsk_sub.add_parser("create", help="Create a task or subtask")
+    p_tcr.add_argument("--project-dir", default=".")
+    p_tcr.add_argument("--title", required=True)
+    p_tcr.add_argument("--priority", type=int, default=1)
+    p_tcr.add_argument("--parent-id", default=None)
+    p_tcr.add_argument("--blocked-by", action="append", default=[])
+    p_tcr.add_argument("--notes", default="")
+
+    p_tdep = tsk_sub.add_parser("dep", help="Add a dependency edge (blocked waits on blocker)")
+    p_tdep.add_argument("--project-dir", default=".")
+    p_tdep.add_argument("--blocked", required=True)
+    p_tdep.add_argument("--blocker", required=True)
+
+    p_trdy = tsk_sub.add_parser("ready", help="List unblocked open tasks ready to claim")
+    p_trdy.add_argument("--project-dir", default=".")
+
+    p_tclm = tsk_sub.add_parser("claim", help="Atomically claim an unblocked open task")
+    p_tclm.add_argument("--project-dir", default=".")
+    p_tclm.add_argument("--task-id", required=True)
+    p_tclm.add_argument("--owner", default="Development")
+
+    p_tcls = tsk_sub.add_parser("close", help="Close a task and report newly unblocked tasks")
+    p_tcls.add_argument("--project-dir", default=".")
+    p_tcls.add_argument("--task-id", required=True)
+    p_tcls.add_argument("--note", default="")
+
+    p_tlst = tsk_sub.add_parser("list", help="List project tasks")
+    p_tlst.add_argument("--project-dir", default=".")
+    p_tlst.add_argument("--include-closed", action="store_true")
+
+    p_tcmp = tsk_sub.add_parser("compact", help="Compact closed unreferenced tasks")
+    p_tcmp.add_argument("--project-dir", default=".")
+
+    # M11: remember / recall (durable project memory)
+    p_rem = sub.add_parser("remember", help="Store a durable project technical insight")
+    p_rem.add_argument("--project-dir", default=".")
+    p_rem.add_argument("--key", required=True)
+    p_rem.add_argument("--note", required=True)
+    p_rem.add_argument("--category", default="architecture")
+
+    p_rec = sub.add_parser("recall", help="Recall one or all stored project memories")
+    p_rec.add_argument("--project-dir", default=".")
+    p_rec.add_argument("--key", default=None)
 
     # M3: skill
     p_sk = sub.add_parser("skill", help="Reusable skills discovery, validation, loading, update, and promotion")
@@ -1854,6 +1931,91 @@ def main(argv: list[str] | None = None) -> int:
                 command=full_cmd,
                 execution_outcome="COMPLETED",
                 verification_level="INTEGRITY_VERIFIED",
+                certification_status="NOT_APPLICABLE",
+                data=res,
+            )
+        elif cmd == "design":
+            sc = args.subcommand
+            if sc == "system":
+                res = design_system_generate(
+                    query=args.query,
+                    project_name=args.project_name,
+                    stack=args.stack,
+                    output_format=args.output_format,
+                )
+            elif sc == "stacks":
+                stacks = list_supported_stacks()
+                res = {"count": len(stacks), "stacks": stacks}
+            else:
+                raise ValueError(f"Unhandled design subcommand {sc}")
+            payload = build_success_payload(
+                command=full_cmd,
+                execution_outcome="COMPLETED",
+                verification_level="STRUCTURALLY_VERIFIED",
+                certification_status="NOT_APPLICABLE",
+                data=res,
+            )
+        elif cmd == "prime":
+            res = project_prime(project_dir=args.project_dir)
+            payload = build_success_payload(
+                command=full_cmd,
+                execution_outcome="COMPLETED",
+                verification_level="STRUCTURALLY_VERIFIED",
+                certification_status="NOT_APPLICABLE",
+                data=res,
+            )
+        elif cmd == "backlog":
+            sc = args.subcommand
+            if sc == "create":
+                res = backlog_create(
+                    project_dir=args.project_dir,
+                    title=args.title,
+                    priority=args.priority,
+                    parent_id=args.parent_id,
+                    blocked_by=args.blocked_by,
+                    notes=args.notes,
+                )
+            elif sc == "dep":
+                res = backlog_dep_add(project_dir=args.project_dir, blocked_id=args.blocked, blocker_id=args.blocker)
+            elif sc == "ready":
+                res = backlog_ready(project_dir=args.project_dir)
+            elif sc == "claim":
+                res = backlog_claim(project_dir=args.project_dir, task_id=args.task_id, owner=args.owner)
+            elif sc == "close":
+                res = backlog_close(project_dir=args.project_dir, task_id=args.task_id, note=args.note)
+            elif sc == "list":
+                res = backlog_list(project_dir=args.project_dir, include_closed=bool(args.include_closed))
+            elif sc == "compact":
+                res = backlog_compact(project_dir=args.project_dir)
+            else:
+                raise ValueError(f"Unhandled backlog subcommand {sc}")
+            payload = build_success_payload(
+                command=full_cmd,
+                execution_outcome="COMPLETED",
+                verification_level="INTEGRITY_VERIFIED",
+                certification_status="NOT_APPLICABLE",
+                data=res,
+            )
+        elif cmd == "remember":
+            res = memory_remember(
+                project_dir=args.project_dir,
+                key=args.key,
+                note=args.note,
+                category=args.category,
+            )
+            payload = build_success_payload(
+                command=full_cmd,
+                execution_outcome="COMPLETED",
+                verification_level="INTEGRITY_VERIFIED",
+                certification_status="NOT_APPLICABLE",
+                data=res,
+            )
+        elif cmd == "recall":
+            res = memory_recall(project_dir=args.project_dir, key=args.key)
+            payload = build_success_payload(
+                command=full_cmd,
+                execution_outcome="COMPLETED",
+                verification_level="STRUCTURALLY_VERIFIED",
                 certification_status="NOT_APPLICABLE",
                 data=res,
             )

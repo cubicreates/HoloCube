@@ -68,9 +68,18 @@ def _detect_platforms() -> list[dict[str, Any]]:
 
 
 def _collect_source_files(src_root: Path) -> list[tuple[Path, str]]:
-    """Collect canonical Holocube-managed files from core/ and skills/ (excluding caches)."""
+    """Collect canonical Holocube-managed files across core, skills, agents, resources, hooks, and plugin manifests."""
     items: list[tuple[Path, str]] = []
-    for top in ("core", "skills"):
+    for top in (
+        "core",
+        "skills",
+        "agents",
+        "resources",
+        "hooks",
+        ".antigravity-plugin",
+        ".claude-plugin",
+        ".codex-plugin",
+    ):
         base = src_root / top
         if not base.is_dir():
             continue

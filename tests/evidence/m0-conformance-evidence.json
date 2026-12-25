@@ -1,7 +1,7 @@
 {
   "bundle_schema_version": "1.0",
   "milestone": "M0",
-  "generated_utc": "2026-12-24T04:20:52Z",
+  "generated_utc": "2026-12-25T14:09:29Z",
   "summary": {
     "total": 40,
     "pass": 40,
@@ -493,13 +493,13 @@
     },
     {
       "test_id": "M0-CLI-01",
-      "component_and_version": "holocube_cli 0.1.0-m0",
+      "component_and_version": "holocube_cli",
       "environment_and_surface": "Windows 10.0 / Python 3.13.5 / Node",
-      "preconditions": "cli-contract.json marks backup currently_implemented=false",
-      "procedure": "Invoke unimplemented M1 command `backup list`",
-      "expected_result": "exit 30 MILESTONE_NOT_YET_IMPLEMENTED, execution_outcome=NOT_STARTED, verification_level=NOT_TESTED",
-      "actual_result": "exit=30, err=MILESTONE_NOT_YET_IMPLEMENTED",
-      "evidence_or_log_ref": "cli:backup list",
+      "preconditions": "cli-contract.json marks 0 future commands currently_implemented=false",
+      "procedure": "Invoke every unimplemented command in cli-contract.json (`<cmd> status`) including `sirrp status`",
+      "expected_result": "All unimplemented commands exit 30 MILESTONE_NOT_YET_IMPLEMENTED (or 0 remaining once all milestones M0-M5 implemented)",
+      "actual_result": "checked=0 (all cli-contract.json commands implemented through M5; no future stubs remain)",
+      "evidence_or_log_ref": "cli:unimplemented-commands",
       "outcome": "PASS",
       "known_limitations": "None observed in tested scope.",
       "related_defects": []
@@ -519,11 +519,11 @@
     },
     {
       "test_id": "M0-CLI-03",
-      "component_and_version": "wrappers (cmd/ps1/sh) 0.1.0-m0",
+      "component_and_version": "wrappers (cmd/ps1/sh)",
       "environment_and_surface": "Windows 10.0 / Python 3.13.5 / Node",
       "preconditions": "Wrappers exist under core/tools/wrappers/",
-      "procedure": "Invoke holocube.cmd, holocube.ps1, and POSIX holocube for `--json version` (0) and `--json backup list` (30)",
-      "expected_result": "All available wrappers exit 0 on version and propagate exit 30 on unimplemented backup list",
+      "procedure": "Invoke holocube.cmd, holocube.ps1, and POSIX holocube for `--json version` (0) and `--json sirrp status` (30)",
+      "expected_result": "All available wrappers exit 0 on version and propagate exit 30 on unimplemented sirrp status",
       "actual_result": "cmd=0/30, ps1=0/30, sh=0/30",
       "evidence_or_log_ref": "core/tools/wrappers/*",
       "outcome": "PASS",

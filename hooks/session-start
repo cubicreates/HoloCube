@@ -1,0 +1,101 @@
+#!/bin/sh
+# SessionStart hook for Holocube plugin.
+# Pure POSIX shell (zero forks on bash 4+). Respects .holocube-engine-repo guard.
+
+set -eu
+
+# Engine source repository guard (D-16): stand down customer-project routing here.
+if [ -f ".holocube-engine-repo" ]; then
+  exit 0
+fi
+
+case "$0" in
+  */*|*\\*) SCRIPT_DIR="${0%[/\\]*}" ;;
+  *) SCRIPT_DIR="." ;;
+esac
+PLUGIN_ROOT="${SCRIPT_DIR}/.."
+
+nl='
+'
+tab='	'
+if [ -n "${BASH_VERSION:-}" ]; then
+  printf -v cr '\r'
+else
+  cr=$(printf '\r' 2>/dev/null || true)
+fi
+
+skill_md="${PLUGIN_ROOT}/skills/using-holocube/SKILL.md"
+router_content="Holocube router skill not found."
+if [ -r "$skill_md" ]; then
+  if [ -n "${BASH_VERSION:-}" ]; then
+    IFS= read -r -d '' router_content < "$skill_md" || true
+  else
+    router_content=""
+    first_line=1
+    while IFS= read -r line || [ -n "$line" ]; do
+      if [ "$first_line" -eq 1 ]; then
+        router_content=$line
+        first_line=0
+      else
+        router_content="${router_content}${nl}${line}"
+      fi
+    done < "$skill_md"
+  fi
+  while :; do
+    case "$router_content" in
+      *"$nl") router_content=${router_content%"$nl"} ;;
+      *) break ;;
+    esac
+  done
+fi
+
+case "${BASH_VERSION:-}" in
+  [4-9].*|[1-9][0-9].*)
+    escape_for_json() {
+      s=$1
+      s="${s//\\/\\\\}"
+      s="${s//\"/\\\"}"
+      [ -z "$cr" ] || s="${s//"$cr"/\\r}"
+      s="${s//"$nl"/\\n}"
+      s="${s//"$tab"/\\t}"
+      escaped_out=$s
+    }
+    ;;
+  *)
+    replace_all() {
+      rest=$1
+      out=""
+      while :; do
+        case "$rest" in
+          *"$2"*)
+            out="${out}${rest%%"$2"*}$3"
+            rest=${rest#*"$2"}
+            ;;
+          *)
+            escaped_out="${out}${rest}"
+            break
+            ;;
+        esac
+      done
+    }
+    escape_for_json() {
+      escaped_out=$1
+      replace_all "$escaped_out" '\' '\\'
+      replace_all "$escaped_out" '"' '\"'
+      [ -z "$cr" ] || replace_all "$escaped_out" "$cr" '\r'
+      replace_all "$escaped_out" "$nl" '\n'
+      replace_all "$escaped_out" "$tab" '\t'
+    }
+    ;;
+esac
+
+escape_for_json "$router_content"
+session_context="<HOLOCUBE_ROUTER>\n${escaped_out}\n</HOLOCUBE_ROUTER>"
+
+if [ -n "${CLAUDE_PLUGIN_ROOT:-}" ]; then
+  printf '{"hookSpecificOutput":{"hookEventName":"SessionStart","additionalContext":"%s"}}\n' "$session_context"
+elif [ -n "${CURSOR_PLUGIN_ROOT:-}" ]; then
+  printf '{"additional_context":"%s"}\n' "$session_context"
+else
+  printf '{"additionalContext":"%s"}\n' "$session_context"
+fi

@@ -1,0 +1,12 @@
+{
+  "name": "holocube-marketplace",
+  "description": "Official Holocube plugin marketplace for Claude Code.",
+  "plugins": [
+    {
+      "name": "holocube",
+      "description": "Portable AI virtual software engineering organization with Elephant-Goldfish Design & Coding, anti-slop UI/UX, Sidebar-Powered Strix QA, and SIRRP governance.",
+      "version": "1.0.0-rc.1",
+      "source": "./"
+    }
+  ]
+}

@@ -1,0 +1,5 @@
+Holocube UI/UX Design System Engine Attribution
+
+The BM25 search engine and curated CSV datasets under `core/tools/holocube_cli/ui_design_engine/`
+are adapted from `ui-ux-pro-max-skill` (https://github.com/nextlevelbuilder/ui-ux-pro-max-skill),
+licensed under the MIT License. Pure Python 3 standard library only (zero external runtime dependencies).

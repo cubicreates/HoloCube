@@ -29,6 +29,7 @@ Holocube is a portable, AI-powered virtual software engineering organization des
 | End-to-end SDLC orchestration engine & asymmetric Ed25519 CEO signing (`workflow`) | M8 | **Implemented & Verified** |
 | Deployment, Maintenance (dormant-by-default), and 10-state SecOps operations (`deploy`, `maint`, `secops`) | M9 | **Implemented & Verified** |
 | Production hardening, archive install/repair, reproducible RC packaging & 24-step E2E validation (`repair`, `release`) | M10 | **Implemented & Verified** |
+| Native multi-harness plugin (`.antigravity-plugin/`, `.claude-plugin/`, `.codex-plugin/`, `hooks/`), Elephant-Goldfish personas (`agents/`), Sidebar-Powered Strix QA playbooks (`resources/`), zero-dep BM25 UI/UX engine (`design`), & Beads-style task/memory CLI (`prime`, `backlog`, `remember`, `recall`) | M11 | **Implemented & Verified** |
 
 ## Honest Platform & Security Disclosures
 

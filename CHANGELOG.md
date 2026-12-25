@@ -2,6 +2,15 @@
 
 All notable engineering milestones for **Holocube (`holocube`)** are documented in this file.
 
+## [1.0.0-rc.2 / M11] — Native Multi-Harness Plugin, Elephant-Goldfish Brains, Anti-Slop UI/UX Engine & Token-Safe Coding Memory
+- Added native multi-harness plugin packaging (`.antigravity-plugin/plugin.json`, `.claude-plugin/plugin.json`, `.claude-plugin/marketplace.json`, `.codex-plugin/plugin.json`) and zero-fork cross-platform `SessionStart` hooks (`hooks/hooks.json`, `hooks/run-hook.cmd`, `hooks/session-start`) honoring `.holocube-engine-repo`.
+- Authored Tier-0 auto-router (`skills/using-holocube/SKILL.md`) enforcing `D-07` sidebar token protection (External Chatbots own Planning/Resourcing/Marketing/Mediation; IDE sidebar owns repo-touching execution) and department `SKILL.md` playbooks (`holocube-design-spec`, `holocube-dev-implement`, `holocube-qa-verify`, `holocube-openspec`, `holocube-planning-handover`).
+- Created 9 Elephant-Goldfish fresh-subagent reviewer personas under `agents/` (including `code_goldfish_reviewer.md` and `qa_counterevidence_judge.md`), 3 review rubrics under `resources/standards/`, and 4 Sidebar-Powered Strix offensive security playbooks under `resources/security-playbooks/` (zero extra `LLM_API_KEY`).
+- Integrated pure Python stdlib BM25 UI/UX Design System Engine (`core/tools/holocube_cli/design_ops.py` + `ui_design_engine/`, `holocube design system` & `holocube design stacks`).
+- Implemented Beads-inspired zero-dependency task DAG & durable project memory engine (`core/tools/holocube_cli/task_memory.py`: `holocube prime`, `holocube backlog`, `holocube remember`, `holocube recall`).
+- Extended `lifecycle.py` and `release_ops.py` to package and SHA-256 verify the complete plugin bundle (`core/`, `skills/`, `agents/`, `resources/`, `hooks/`, `.antigravity-plugin/`, `.claude-plugin/`, `.codex-plugin/`).
+- Added M11 conformance suite (`tests/run_m11_conformance.py`).
+
 ## [1.0.0-rc.1] — M10: Production Hardening & Release Readiness
 - Added reproducible Release Candidate builder and supply-chain verifier (`holocube release build`, `holocube release verify`) with deterministic ZIP timestamps, Zip Slip / symlink rejection, SHA-256 manifest verification, and secret/personal-path leak scanning.
 - Added safe `.zip` release-archive installation/updating and `holocube repair` (quarantining modified managed files while preserving `company/`, `projects/`, and `backups/` and cleaning stale `.staging-*` directories).

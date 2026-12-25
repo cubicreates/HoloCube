@@ -1120,6 +1120,132 @@
           "description": "Verify release archive SHA-256, Zip Slip/symlink safety, member hashes, and secret cleanliness."
         }
       }
+    },
+    "design": {
+      "implemented_in_milestone": "M11",
+      "currently_implemented": true,
+      "tier0_node_supported": false,
+      "mutates_state": false,
+      "idempotent": true,
+      "retry_class": "Retry-Safe",
+      "requires_sirrp": false,
+      "description": "Zero-dependency BM25 anti-slop UI/UX design system generator.",
+      "subcommands": {
+        "system": {
+          "tier0_node_supported": false,
+          "mutates_state": false,
+          "idempotent": true,
+          "retry_class": "Retry-Safe",
+          "requires_sirrp": false,
+          "description": "Generate a tailored UI/UX design system and optional stack guidelines."
+        },
+        "stacks": {
+          "tier0_node_supported": false,
+          "mutates_state": false,
+          "idempotent": true,
+          "retry_class": "Retry-Safe",
+          "requires_sirrp": false,
+          "description": "List supported UI framework stacks."
+        }
+      }
+    },
+    "prime": {
+      "implemented_in_milestone": "M11",
+      "currently_implemented": true,
+      "tier0_node_supported": false,
+      "mutates_state": false,
+      "idempotent": true,
+      "retry_class": "Retry-Safe",
+      "requires_sirrp": false,
+      "description": "Compact token-efficient session-boot briefing for AI coding agents."
+    },
+    "backlog": {
+      "implemented_in_milestone": "M11",
+      "currently_implemented": true,
+      "tier0_node_supported": false,
+      "mutates_state": true,
+      "idempotent": false,
+      "retry_class": "Retry-After-Inspection",
+      "requires_sirrp": false,
+      "description": "Dependency-aware project backlog DAG with collision-free hash IDs and atomic claiming.",
+      "subcommands": {
+        "create": {
+          "tier0_node_supported": false,
+          "mutates_state": true,
+          "idempotent": false,
+          "retry_class": "Retry-After-Inspection",
+          "requires_sirrp": false,
+          "description": "Create a task or subtask with optional dependencies."
+        },
+        "dep": {
+          "tier0_node_supported": false,
+          "mutates_state": true,
+          "idempotent": true,
+          "retry_class": "Retry-Safe",
+          "requires_sirrp": false,
+          "description": "Add a dependency edge between two tasks (with cycle detection)."
+        },
+        "ready": {
+          "tier0_node_supported": false,
+          "mutates_state": false,
+          "idempotent": true,
+          "retry_class": "Retry-Safe",
+          "requires_sirrp": false,
+          "description": "List unblocked open tasks ready to claim."
+        },
+        "claim": {
+          "tier0_node_supported": false,
+          "mutates_state": true,
+          "idempotent": false,
+          "retry_class": "Retry-After-Inspection",
+          "requires_sirrp": false,
+          "description": "Atomically claim an unblocked open task."
+        },
+        "close": {
+          "tier0_node_supported": false,
+          "mutates_state": true,
+          "idempotent": true,
+          "retry_class": "Retry-Safe",
+          "requires_sirrp": false,
+          "description": "Close a task and report newly unblocked tasks."
+        },
+        "list": {
+          "tier0_node_supported": false,
+          "mutates_state": false,
+          "idempotent": true,
+          "retry_class": "Retry-Safe",
+          "requires_sirrp": false,
+          "description": "List active (or all) project tasks."
+        },
+        "compact": {
+          "tier0_node_supported": false,
+          "mutates_state": true,
+          "idempotent": true,
+          "retry_class": "Retry-Safe",
+          "requires_sirrp": false,
+          "description": "Compact closed unreferenced tasks to keep context thin."
+        }
+      }
+    },
+    "remember": {
+      "implemented_in_milestone": "M11",
+      "currently_implemented": true,
+      "tier0_node_supported": false,
+      "mutates_state": true,
+      "idempotent": true,
+      "retry_class": "Retry-Safe",
+      "requires_sirrp": false,
+      "description": "Store a durable project technical insight for future session priming."
+    },
+    "recall": {
+      "implemented_in_milestone": "M11",
+      "currently_implemented": true,
+      "tier0_node_supported": false,
+      "mutates_state": false,
+      "idempotent": true,
+      "retry_class": "Retry-Safe",
+      "requires_sirrp": false,
+      "description": "Recall one or all stored project technical memories."
     }
   }
 }

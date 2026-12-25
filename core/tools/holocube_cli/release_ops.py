@@ -121,7 +121,16 @@ def _assert_not_zip_symlink(info: zipfile.ZipInfo) -> None:
 def _collect_release_files(src_root: Path) -> list[tuple[Path, str]]:
     items: list[tuple[Path, str]] = []
     seen: set[str] = set()
-    for top in ("core", "skills"):
+    for top in (
+        "core",
+        "skills",
+        "agents",
+        "resources",
+        "hooks",
+        ".antigravity-plugin",
+        ".claude-plugin",
+        ".codex-plugin",
+    ):
         base = src_root / top
         if not base.is_dir():
             continue
