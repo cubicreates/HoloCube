@@ -1,28 +1,29 @@
-# Holocube — M6 Independent QA Report
+# Holocube — M6 Independent QA Report (Post-Remediation)
 
-- **Subagent ID:** `b18b6c8c-2616-4714-83b3-1e5d93758ca9` (strict read-only charter)
-- **Overall Verdict:** **`FAIL` (strict acceptance gate) / `PASS WITH FINDINGS` (honest pilot audit)**
-- **Date:** 2026-12-24
+## 1. Original Pre-Remediation Audit (Preserved)
+- **Subagent ID:** `b18b6c8c-2616-4714-83b3-1e5d93758ca9` (2026-12-24)
+- **Original Verdict:** `FAIL` (strict gate) / `PASS WITH FINDINGS` (`11/13` pilot; open findings `M6-SEC-01` High and `M6-INT-01` Low-Medium).
 
-## 1. M6 Pilot Re-Execution (`$env:TEMP\qa_m6_pilot.json`)
+## 2. Post-Remediation Independent Read-Only QA Audit
+- **Subagent ID:** `6848514e-5203-4366-85d3-7e98aff059d6` (strict read-only charter, 2026-12-25)
+- **Final Verdict:** **`PASS`**
 
-- **Counts:** **11 PASS / 2 FAIL / 0 BLOCKED** (total 13)
-- **Passing (11/13):** `PILOT-INST-01`, `PILOT-INST-02`, `PILOT-DIAG-01`, `STAGE-1-INIT`, `STAGE-2-PLAN`, `STAGE-3-RES`, `STAGE-4-DEV`, `STAGE-6-REC`, `STAGE-7-DONE`, `UPD-RECOVERY-01`, `PILOT-UNINST-01`.
-- **Confirmed Open Findings (2/13):**
-  - `STAGE-5-QA` (**`M6-INT-01`**, Low-Medium): `guard verify-tree-unchanged` tripped (`rc=20`, `PROTECTED_TREE_MODIFIED`) on `modified=['.holocube/VERSION-HISTORY.md']` due to Holocube's own audit-triggered ledger snapshot sync.
-  - `SEC-PURGE-AUDIT` (**`M6-SEC-01`**, High): Non-interactive Python subprocess passed `--ceo-authorized --confirm-purge-data` and purged `disposable_purge_home` (`exit 0`).
+### Code Audit Confirmed
+- **`M6-SEC-01`:** Zero embedded signing secrets in [ceo_auth.py](file:///d:/Github/RocketSingh/core/tools/holocube_cli/ceo_auth.py); bare CLI flags fail closed (`exit 30`, `CEO_AUTH_INTERACTIVE_OR_TOKEN_REQUIRED`) in non-interactive sessions for both `uninstall --purge-all` and `guard approve --action deploy_prod`; HMAC-SHA256 tokens verified constant-time against out-of-band key strictly outside repo/target, bound to exact `operation` + `target`, time-limited (`1s..3600s`), and replay-protected via fsynced nonce ledger.
+- **`M6-INT-01`:** `.holocube/VERSION-HISTORY.md` is **NOT** excluded from `_protected_tree_hashes()` in [guard.py](file:///d:/Github/RocketSingh/core/tools/holocube_cli/guard.py); read-only QA audit window defers workspace mirror sync while durably recording Zone 3 events; external tampering of `.holocube/VERSION-HISTORY.md` still triggers `exit 20` (`PROTECTED_TREE_MODIFIED`).
 
-## 2. Regressions & Repository Integrity
+### Independent Suite Re-Execution (`74 / 74 PASS`, `$env:TEMP`)
+- M6 Remediated Pilot (`%TEMP%\qa_m6r_pilot.json`): **14 / 14 PASS** (exit `0`)
+- M3 Conformance (`%TEMP%\qa_m6r_m3.json`): **11 / 11 PASS** (exit `0`)
+- M5 Conformance (`%TEMP%\qa_m6r_m5.json`): **9 / 9 PASS** (exit `0`)
+- M0 Conformance (`%TEMP%\qa_m6r_m0.json`): **40 / 40 PASS** (exit `0`)
 
-- **M3 (`$env:TEMP\qa_m6_m3.json`):** **11 / 11 PASS** (exit `0`)
-- **M4 (`$env:TEMP\qa_m6_m4.json`):** **11 / 11 PASS** (exit `0`)
-- **M5 (`$env:TEMP\qa_m6_m5.json`):** **9 / 9 PASS** (exit `0`)
-- **Tracked Files Diff vs `6564042`:** Empty (`0` M0–M5 files modified)
-- **Hash Comparison vs `%TEMP%\hc_m6_pre_qa_hashes.json`:** `PRE_COUNT=132`, `CUR_COUNT=132`, `MATCHED=132`, `ADDED=[]`, `REMOVED=[]`, `MODIFIED=[]`
-- **Host Isolation:** `%LOCALAPPDATA%\holocube` exists = `False`
+### Independent Adversarial Probes (`%TEMP%\qa_m6r_adv`, cleaned up — `3 / 3 PASS`)
+1. `uninstall --purge-all --ceo-authorized --confirm-purge-data` (no token) → `exit 30`, `CEO_AUTH_INTERACTIVE_OR_TOKEN_REQUIRED`, `PROBE1_HOME_INTACT=True`.
+2. `guard approve --scope PROJECT --action deploy_prod --ceo-authorized` (no token) → `exit 30`, `CEO_AUTH_INTERACTIVE_OR_TOKEN_REQUIRED`.
+3. External tamper of `.holocube/VERSION-HISTORY.md` during active `guard snapshot-tree` window → `exit 20`, `PROTECTED_TREE_MODIFIED`.
 
-## 3. Documentation & Honesty Audit
-
-- CEO UAT honestly marked **`PENDING_CEO_REVIEW`** (never self-certified accepted).
-- `M6-SEC-01` and `M6-INT-01` honestly disclosed with zero hidden patching.
-- No fabricated Claude Code or Codex CLI live-test claims.
+### Zero-Mutation & Host Isolation Proof
+- Baseline `%TEMP%\hc_m6r_pre_qa_hashes.json`: `PRE_COUNT=136`, `CURR_COUNT=136`, `ADDED=[]`, `REMOVED=[]`, `MODIFIED=[]`, **`EXACT_MATCH=True`**
+- `%LOCALAPPDATA%\holocube` exists: **`False`**
+- Original evidence [m6-pilot-evidence.json](file:///d:/Github/RocketSingh/tests/evidence/m6-pilot-evidence.json) preserved; CEO UAT remains **`PENDING_CEO_REVIEW`**.

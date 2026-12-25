@@ -691,22 +691,31 @@ def append_event(
         _write_ledger_state(ledger_dir, binding["project_id"], rev, post_verified["events"], next_snap_state)
         _render_views(ledger_dir, binding, post_verified["events"])
 
-    # Update local version-specific VERSION-HISTORY.md if matching version_id
+    # Update local version-specific VERSION-HISTORY.md if matching version_id (defer while QA read-only audit window is active — M6-INT-01)
     if project_dir is not None and version_id is not None:
-        proj_json = project_dir / ".holocube" / "project.json"
-        vh_path = project_dir / ".holocube" / "VERSION-HISTORY.md"
-        if proj_json.exists() and vh_path.exists():
+        audit_win = project_dir / ".holocube" / "guard" / "qa-audit-active.json"
+        if audit_win.is_file():
             try:
-                pmeta = load_file_strict(proj_json)
-                if pmeta.get("version_id") == version_id:
-                    existing_vh = vh_path.read_text(encoding="utf-8")
-                    addition = (
-                        f"- `{new_ev['timestamp_utc']}` | seq `{seq}` | `{actor_department}` | "
-                        f"`{event_type}`: {summary}\n"
-                    )
-                    safe_write_bytes(vh_path, (existing_vh + addition).encode("utf-8"), [project_dir / ".holocube"])
+                win_obj = load_file_strict(audit_win)
+                win_obj["deferred_sync_pending"] = True
+                safe_write_bytes(audit_win, (json.dumps(win_obj, indent=2) + "\n").encode("utf-8"), [audit_win.parent])
             except Exception:
                 pass
+        else:
+            proj_json = project_dir / ".holocube" / "project.json"
+            vh_path = project_dir / ".holocube" / "VERSION-HISTORY.md"
+            if proj_json.exists() and vh_path.exists():
+                try:
+                    pmeta = load_file_strict(proj_json)
+                    if pmeta.get("version_id") == version_id:
+                        existing_vh = vh_path.read_text(encoding="utf-8")
+                        addition = (
+                            f"- `{new_ev['timestamp_utc']}` | seq `{seq}` | `{actor_department}` | "
+                            f"`{event_type}`: {summary}\n"
+                        )
+                        safe_write_bytes(vh_path, (existing_vh + addition).encode("utf-8"), [project_dir / ".holocube"])
+                except Exception:
+                    pass
 
     return {"deduplicated": False, "event": new_ev}
 

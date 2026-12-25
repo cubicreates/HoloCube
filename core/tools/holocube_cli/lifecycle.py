@@ -17,6 +17,7 @@ import uuid
 from pathlib import Path
 from typing import Any
 
+from .ceo_auth import verify_ceo_authorization
 from .errors import (
     CeoBrief,
     EXIT_CONFLICT_OR_DIVERGENCE,
@@ -564,6 +565,8 @@ def holocube_uninstall(
     purge_all: bool = False,
     ceo_authorized: bool = False,
     confirm_purge_data: bool = False,
+    ceo_auth_token: str | None = None,
+    ceo_key_file: str | None = None,
 ) -> dict[str, Any]:
     """Ownership-aware uninstall preserving company/, projects/, and backups/ by default."""
     home_dir = resolve_holocube_home(str(holocube_home) if holocube_home else None)
@@ -605,17 +608,27 @@ def holocube_uninstall(
             "ownership_conflicts": mod,
         }
 
-    if purge_all and not (ceo_authorized and confirm_purge_data):
-        raise HolocubeError(
-            error_code="PURGE_REQUIRES_CEO_AUTH",
-            message="Complete removal (--purge-all) requires BOTH --ceo-authorized and --confirm-purge-data.",
-            exit_code=EXIT_PRECONDITION_BLOCKED,
-            ceo_brief=CeoBrief(
-                what_happened="Attempted full data purge during uninstall without explicit dual authorization.",
-                why_holocube_stopped="Default uninstall never destroys company policies, project history, or backups.",
-                risk_if_ignored="Irreversible loss of project records and backups.",
-                action_required="Use default uninstall (safe) or pass both --ceo-authorized and --confirm-purge-data.",
-            ),
+    auth_receipt: dict[str, Any] | None = None
+    if purge_all:
+        if not (ceo_authorized and confirm_purge_data):
+            raise HolocubeError(
+                error_code="PURGE_REQUIRES_CEO_AUTH",
+                message="Complete removal (--purge-all) requires --ceo-authorized, --confirm-purge-data, AND genuine CEO authorization (signed single-use --ceo-auth-token or live interactive TTY).",
+                exit_code=EXIT_PRECONDITION_BLOCKED,
+                ceo_brief=CeoBrief(
+                    what_happened="Attempted full data purge during uninstall without required authorization.",
+                    why_holocube_stopped="Default uninstall never destroys company policies, project history, or backups.",
+                    risk_if_ignored="Irreversible loss of project records and backups.",
+                    action_required="Use default uninstall (safe) or provide a signed single-use CEO auth token / live TTY confirmation.",
+                ),
+            )
+        auth_receipt = verify_ceo_authorization(
+            operation="uninstall_purge_all",
+            target=str(home_dir.resolve()),
+            replay_log=home_dir / ".ceo-auth-nonces.jsonl",
+            token_path_or_json=ceo_auth_token,
+            key_file=ceo_key_file,
+            forbidden_key_roots=[home_dir],
         )
 
     tx_id = f"uninst_{uuid.uuid4().hex[:10]}"
@@ -674,6 +687,7 @@ def holocube_uninstall(
         "retained": [z for z in ("company", "projects", "backups") if (home_dir / z).exists()],
         "quarantined_modified_files": quarantined,
         "post_uninstall_verified": True,
+        "ceo_auth_receipt": auth_receipt,
     }
 
 

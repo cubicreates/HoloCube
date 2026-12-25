@@ -417,6 +417,8 @@ def main(argv: list[str] | None = None) -> int:
     p_gapp.add_argument("--action", required=True)
     p_gapp.add_argument("--reason", required=True)
     p_gapp.add_argument("--ceo-authorized", action="store_true")
+    p_gapp.add_argument("--ceo-auth-token", default=None)
+    p_gapp.add_argument("--ceo-key-file", default=None)
 
     p_gsnap = gd_sub.add_parser("snapshot-tree", help="Snapshot protected workspace SHA-256 baseline")
     p_gsnap.add_argument("--project-dir", default=".")
@@ -546,6 +548,8 @@ def main(argv: list[str] | None = None) -> int:
     p_uninst.add_argument("--purge-all", action="store_true")
     p_uninst.add_argument("--ceo-authorized", action="store_true")
     p_uninst.add_argument("--confirm-purge-data", action="store_true")
+    p_uninst.add_argument("--ceo-auth-token", default=None)
+    p_uninst.add_argument("--ceo-key-file", default=None)
 
     p_diag = sub.add_parser("diag", help="Strictly read-only diagnostics verifying hashes, schemas, runtimes, and adapters")
     p_diag.add_argument("--project-dir", default=None)
@@ -872,11 +876,13 @@ def main(argv: list[str] | None = None) -> int:
                     action=args.action,
                     reason=args.reason,
                     ceo_authorized=bool(args.ceo_authorized),
+                    ceo_auth_token=args.ceo_auth_token,
+                    ceo_key_file=args.ceo_key_file,
                 )
             elif sc == "snapshot-tree":
                 res = guard_snapshot_tree(project_dir=args.project_dir)
             elif sc == "verify-tree-unchanged":
-                res = guard_verify_tree_unchanged(project_dir=args.project_dir)
+                res = guard_verify_tree_unchanged(project_dir=args.project_dir, holocube_home=hc_home)
             elif sc == "status":
                 res = guard_status(project_dir=args.project_dir)
             elif sc == "exec-checked":
@@ -1067,6 +1073,8 @@ def main(argv: list[str] | None = None) -> int:
                 purge_all=bool(args.purge_all),
                 ceo_authorized=bool(args.ceo_authorized),
                 confirm_purge_data=bool(args.confirm_purge_data),
+                ceo_auth_token=args.ceo_auth_token,
+                ceo_key_file=args.ceo_key_file,
             )
             payload = build_success_payload(
                 command=full_cmd,
@@ -1385,11 +1393,13 @@ def main(argv: list[str] | None = None) -> int:
                     action=args.action,
                     reason=args.reason,
                     ceo_authorized=bool(args.ceo_authorized),
+                    ceo_auth_token=args.ceo_auth_token,
+                    ceo_key_file=args.ceo_key_file,
                 )
             elif sc == "snapshot-tree":
                 res = guard_snapshot_tree(project_dir=args.project_dir)
             elif sc == "verify-tree-unchanged":
-                res = guard_verify_tree_unchanged(project_dir=args.project_dir)
+                res = guard_verify_tree_unchanged(project_dir=args.project_dir, holocube_home=hc_home)
             elif sc == "status":
                 res = guard_status(project_dir=args.project_dir)
             elif sc == "exec-checked":
@@ -1580,6 +1590,8 @@ def main(argv: list[str] | None = None) -> int:
                 purge_all=bool(args.purge_all),
                 ceo_authorized=bool(args.ceo_authorized),
                 confirm_purge_data=bool(args.confirm_purge_data),
+                ceo_auth_token=args.ceo_auth_token,
+                ceo_key_file=args.ceo_key_file,
             )
             payload = build_success_payload(
                 command=full_cmd,

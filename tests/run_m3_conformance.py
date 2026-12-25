@@ -303,7 +303,28 @@ def main() -> int:
         rc_mode_noauth, _, _ = _run_py_cli(["--json", "--holocube-home", str(hc_home), "guard", "set-mode", "--project-dir", str(proj), "--mode", "AutonomousHandoff", "--reason", "Test"])
         rc_mode_ok, _, _ = _run_py_cli(["--json", "--holocube-home", str(hc_home), "guard", "set-mode", "--project-dir", str(proj), "--mode", "AutonomousHandoff", "--reason", "CEO delegated", "--ceo-authorized"])
         rc_prod_esc, out_prod_esc, _ = _run_py_cli(["--json", "--holocube-home", str(hc_home), "guard", "check", "--project-dir", str(proj), "--dept", "Deployment", "--action", "deploy_prod", "--target", "prod", "--permission", "Execute"])
-        rc_app_prod, _, _ = _run_py_cli(["--json", "--holocube-home", str(hc_home), "guard", "approve", "--project-dir", str(proj), "--scope", "PROJECT", "--action", "deploy_prod", "--reason", "CEO signed release", "--ceo-authorized"])
+        # Bare --ceo-authorized flag MUST be rejected for production deploy (M6-SEC-01)
+        rc_app_prod_bare, _, _ = _run_py_cli(["--json", "--holocube-home", str(hc_home), "guard", "approve", "--project-dir", str(proj), "--scope", "PROJECT", "--action", "deploy_prod", "--reason", "Bare flag attempt", "--ceo-authorized"])
+        assert rc_app_prod_bare == 30, f"Bare --ceo-authorized should fail closed for deploy_prod, got {rc_app_prod_bare}"
+        # Genuine out-of-band signed single-use CEO token succeeds
+        from datetime import datetime, timedelta, timezone
+        from holocube_cli.ceo_auth import sign_ceo_token_bytes
+        ceo_key_f = td / "ceo_out_of_band.key"
+        ceo_key_bytes = b"m3_test_ceo_signing_key_32bytes!"
+        ceo_key_f.write_bytes(ceo_key_bytes)
+        now_dt = datetime.now(timezone.utc)
+        tok_obj = {
+            "schema_version": "1.0",
+            "nonce": "a1b2c3d4e5f60718293a4b5c6d7e8f90",
+            "operation": "PROJECT:deploy_prod",
+            "target": pid,
+            "issued_utc": now_dt.strftime("%Y-%m-%dT%H:%M:%SZ"),
+            "expires_utc": (now_dt + timedelta(minutes=10)).strftime("%Y-%m-%dT%H:%M:%SZ"),
+        }
+        tok_obj["signature_hmac_sha256"] = sign_ceo_token_bytes(ceo_key_bytes, tok_obj)
+        tok_f = td / "prod_ceo_token.json"
+        tok_f.write_text(json.dumps(tok_obj), encoding="utf-8")
+        rc_app_prod, _, _ = _run_py_cli(["--json", "--holocube-home", str(hc_home), "guard", "approve", "--project-dir", str(proj), "--scope", "PROJECT", "--action", "deploy_prod", "--reason", "CEO signed release", "--ceo-authorized", "--ceo-auth-token", str(tok_f), "--ceo-key-file", str(ceo_key_f)])
         rc_prod_ok, _, _ = _run_py_cli(["--json", "--holocube-home", str(hc_home), "guard", "check", "--project-dir", str(proj), "--dept", "Deployment", "--action", "deploy_prod", "--target", "prod", "--permission", "Execute"])
 
         g1_ok = (

@@ -9,6 +9,7 @@ import uuid
 from pathlib import Path
 from typing import Any
 
+from .ceo_auth import verify_ceo_authorization
 from .errors import (
     CeoBrief,
     EXIT_CONFLICT_OR_DIVERGENCE,
@@ -109,6 +110,8 @@ def _record_guard_audit(
 
     zones = ensure_global_zones(holocube_home)
     z3 = zone3_project_dir(zones["home"], meta["project_slug"], meta["project_id"])
+    audit_window_path = gd / "qa-audit-active.json"
+    audit_active = audit_window_path.is_file()
     if (z3 / "ledger" / "events.jsonl").exists() and decision in {"DENY", "ESCALATE_CEO"}:
         try:
             append_event(
@@ -119,8 +122,12 @@ def _record_guard_audit(
                 event_type="GUARD_DECISION_RECORDED",
                 summary=f"Guard {decision} for {dept} ({permission} on {target_resource}): {governing_rule}",
                 payload=rec,
-                project_dir=pdir,
+                project_dir=None if audit_active else pdir,
             )
+            if audit_active:
+                win = load_file_strict(audit_window_path)
+                win["deferred_sync_pending"] = True
+                safe_write_bytes(audit_window_path, (json.dumps(win, indent=2) + "\n").encode("utf-8"), [gd])
         except HolocubeError:
             pass
     return rec
@@ -469,6 +476,8 @@ def guard_approve(
     action: str,
     reason: str,
     ceo_authorized: bool,
+    ceo_auth_token: str | None = None,
+    ceo_key_file: str | None = None,
 ) -> dict[str, Any]:
     if not ceo_authorized:
         raise HolocubeError(
@@ -484,9 +493,24 @@ def guard_approve(
             ),
         )
     pdir, meta = load_project_identity(project_dir)
-    state = _load_or_init_approval_state(pdir, meta)
     key = f"{scope}:{action}"
-    state["explicit_approvals"][key] = {"approved_utc": utc_now_iso(), "reason": reason}
+    auth_receipt: dict[str, Any] | None = None
+    # Production deployment approvals require genuine cryptographic token or live interactive TTY (M6-SEC-01)
+    if "production" in action.lower() or "deploy_prod" in action.lower():
+        auth_receipt = verify_ceo_authorization(
+            operation=key,
+            target=meta["project_id"],
+            replay_log=_guard_dir(pdir) / "used-ceo-nonces.jsonl",
+            token_path_or_json=ceo_auth_token,
+            key_file=ceo_key_file,
+            forbidden_key_roots=[pdir],
+        )
+    state = _load_or_init_approval_state(pdir, meta)
+    state["explicit_approvals"][key] = {
+        "approved_utc": utc_now_iso(),
+        "reason": reason,
+        "auth_method": auth_receipt["auth_method"] if auth_receipt else "flag_non_prod",
+    }
     state["updated_utc"] = utc_now_iso()
     safe_write_bytes(_approval_state_path(pdir), (json.dumps(state, indent=2) + "\n").encode("utf-8"), [_guard_dir(pdir)])
 
@@ -505,7 +529,7 @@ def guard_approve(
         reason=f"CEO approved {key}: {reason}",
         required_next_action="Approved action may proceed.",
     )
-    return {"approved_key": key, "reason": reason, "approval_mode": state["approval_mode"]}
+    return {"approved_key": key, "reason": reason, "approval_mode": state["approval_mode"], "ceo_auth_receipt": auth_receipt}
 
 
 def _protected_tree_hashes(pdir: Path) -> dict[str, str]:
@@ -530,19 +554,27 @@ def guard_snapshot_tree(*, project_dir: str | Path) -> dict[str, Any]:
     pdir, meta = load_project_identity(project_dir)
     gd = _guard_dir(pdir)
     hashes = _protected_tree_hashes(pdir)
+    now = utc_now_iso()
     snap = {
         "project_id": meta["project_id"],
-        "captured_utc": utc_now_iso(),
+        "captured_utc": now,
         "file_count": len(hashes),
         "file_hashes": hashes,
     }
     safe_write_bytes(gd / "protected-tree-baseline.json", (json.dumps(snap, indent=2) + "\n").encode("utf-8"), [gd])
-    return {"file_count": len(hashes), "baseline_path": str(gd / "protected-tree-baseline.json")}
+    # Activate genuine read-only QA audit window so internal audit events defer workspace mirror sync (M6-INT-01)
+    safe_write_bytes(
+        gd / "qa-audit-active.json",
+        (json.dumps({"active": True, "started_utc": now, "deferred_sync_pending": False}, indent=2) + "\n").encode("utf-8"),
+        [gd],
+    )
+    return {"file_count": len(hashes), "baseline_path": str(gd / "protected-tree-baseline.json"), "readonly_audit_window_active": True}
 
 
-def guard_verify_tree_unchanged(*, project_dir: str | Path) -> dict[str, Any]:
-    pdir, _meta = load_project_identity(project_dir)
-    bpath = _guard_dir(pdir) / "protected-tree-baseline.json"
+def guard_verify_tree_unchanged(*, project_dir: str | Path, holocube_home: Path | None = None) -> dict[str, Any]:
+    pdir, meta = load_project_identity(project_dir)
+    gd = _guard_dir(pdir)
+    bpath = gd / "protected-tree-baseline.json"
     if not bpath.is_file():
         raise HolocubeError(
             error_code="PROTECTED_TREE_BASELINE_MISSING",
@@ -571,7 +603,33 @@ def guard_verify_tree_unchanged(*, project_dir: str | Path) -> dict[str, Any]:
                 action_required="Revert unauthorized edits and re-run independent QA.",
             ),
         )
-    return {"unchanged": True, "verified_file_count": len(current)}
+    # Close read-only audit window cleanly and reconcile any deferred Zone 3 mirror sync
+    audit_win = gd / "qa-audit-active.json"
+    deferred_reconciled = False
+    if audit_win.is_file():
+        win_obj = load_file_strict(audit_win)
+        deferred_pending = bool(win_obj.get("deferred_sync_pending"))
+        audit_win.unlink(missing_ok=True)
+        if deferred_pending and holocube_home is not None:
+            zones = ensure_global_zones(holocube_home)
+            z3 = zone3_project_dir(zones["home"], meta["project_slug"], meta["project_id"])
+            if (z3 / "ledger" / "events.jsonl").exists():
+                from .ledger import verify_ledger
+
+                verified = verify_ledger(z3 / "ledger")
+                vh_path = pdir / ".holocube" / "VERSION-HISTORY.md"
+                if vh_path.is_file():
+                    lines = [f"# Version History — {meta['project_name']} v{meta['version_label']} (`{meta['version_id']}`)\n\n"]
+                    for ev in verified["events"]:
+                        if ev.get("version_id") == meta["version_id"]:
+                            lines.append(f"- `{ev['timestamp_utc']}` | `{ev['event_type']}` | {ev['summary']}\n")
+                    safe_write_bytes(vh_path, "".join(lines).encode("utf-8"), [pdir / ".holocube"])
+                    deferred_reconciled = True
+    return {
+        "unchanged": True,
+        "verified_file_count": len(current),
+        "deferred_sync_reconciled": deferred_reconciled,
+    }
 
 
 def guard_status(*, project_dir: str | Path) -> dict[str, Any]:
