@@ -25,6 +25,12 @@ from .departments_engine import (
     dept_status,
     dept_submit_output,
 )
+from .deploy_ops import (
+    deploy_env_register,
+    deploy_execute,
+    deploy_handover_maintenance,
+    deploy_readiness,
+)
 from .errors import (
     CeoBrief,
     EXIT_INTERNAL_IO_ERROR,
@@ -66,6 +72,13 @@ from .lifecycle import (
     holocube_uninstall,
     holocube_update,
 )
+from .maintenance_ops import (
+    maint_close,
+    maint_handover_planning,
+    maint_log,
+    maint_open,
+    maint_status,
+)
 from .orchestrator import (
     workflow_cancel,
     workflow_ceo_decision,
@@ -85,6 +98,7 @@ from .paths import validate_path
 from .recovery import recover_forward, recover_inspect, recover_restore, recover_rollback
 from .runtime_detect import detect_runtimes
 from .schema_validator import validate_against_schema
+from .secops_ops import secops_create, secops_status, secops_transition
 from .sirrp import (
     sirrp_abort,
     sirrp_begin,
@@ -689,6 +703,97 @@ def main(argv: list[str] | None = None) -> int:
     p_wov = wf_sub.add_parser("overview", help="Plain-English CEO workflow overview")
     p_wov.add_argument("--project-dir", default=".")
     p_wov.add_argument("--workflow-id", required=True)
+
+    # M9: deploy
+    p_dep = sub.add_parser("deploy", help="Deployment readiness, non-prod execution, rollback, and Maintenance handover")
+    dep_sub = p_dep.add_subparsers(dest="subcommand", required=True)
+
+    p_denv = dep_sub.add_parser("env-register", help="Register environment inventory and secret references")
+    p_denv.add_argument("--project-dir", default=".")
+    p_denv.add_argument("--env", required=True)
+    p_denv.add_argument("--target", required=True)
+    p_denv.add_argument("--secret-ref", action="append", default=[])
+    p_denv.add_argument("--monitoring-mode", default="manual_checks_only")
+
+    p_drdy = dep_sub.add_parser("readiness", help="Assess deployment readiness, migrations, and backup checkpoint")
+    p_drdy.add_argument("--project-dir", default=".")
+    p_drdy.add_argument("--env", required=True)
+    p_drdy.add_argument("--build-verified", action="store_true")
+    p_drdy.add_argument("--secret-ref", action="append", default=[])
+    p_drdy.add_argument("--has-migration", action="store_true")
+    p_drdy.add_argument("--migration-reversible", action="store_true")
+    p_drdy.add_argument("--backup-snapshot-id", default=None)
+    p_drdy.add_argument("--rollback-plan", default="")
+
+    p_dexe = dep_sub.add_parser("execute", help="Execute SIRRP-protected non-prod deployment (production strictly CEO-gated)")
+    p_dexe.add_argument("--project-dir", default=".")
+    p_dexe.add_argument("--release-id", required=True)
+    p_dexe.add_argument("--simulate-fail", action="store_true")
+    p_dexe.add_argument("--fixture-simulated-approval", action="store_true")
+    p_dexe.add_argument("--ceo-auth-token", default=None)
+    p_dexe.add_argument("--ceo-key-file", default=None)
+
+    p_dho = dep_sub.add_parser("handover-maintenance", help="Hand over release to Maintenance (keeping Maintenance DORMANT)")
+    p_dho.add_argument("--project-dir", default=".")
+    p_dho.add_argument("--release-id", required=True)
+
+    # M9: maint
+    p_mnt = sub.add_parser("maint", help="Dormant-by-default Maintenance logbook and Planning handover")
+    mnt_sub = p_mnt.add_subparsers(dest="subcommand", required=True)
+
+    p_mst = mnt_sub.add_parser("status", help="Read-only Maintenance status inspection")
+    p_mst.add_argument("--project-dir", default=".")
+
+    p_mop = mnt_sub.add_parser("open", help="Explicitly reopen Maintenance as CEO")
+    p_mop.add_argument("--project-dir", default=".")
+    p_mop.add_argument("--ceo-reopen-maintenance", action="store_true")
+    p_mop.add_argument("--reason", required=True)
+
+    p_mlg = mnt_sub.add_parser("log", help="Consolidate operational evidence into Maintenance Logbook")
+    p_mlg.add_argument("--project-dir", default=".")
+    p_mlg.add_argument("--event-id", required=True)
+    p_mlg.add_argument("--source", required=True)
+    p_mlg.add_argument("--summary", required=True)
+    p_mlg.add_argument("--affected-version", action="append", default=[])
+    p_mlg.add_argument("--security-ref", default=None)
+
+    p_mho = mnt_sub.add_parser("handover-planning", help="Forward consolidated evidence to Planning")
+    p_mho.add_argument("--project-dir", default=".")
+    p_mho.add_argument("--summary", required=True)
+    p_mho.add_argument("--authorizes-implementation", action="store_true")
+    p_mho.add_argument("--prioritizes-features", action="store_true")
+
+    p_mcl = mnt_sub.add_parser("close", help="Close Maintenance and return to DORMANT state")
+    p_mcl.add_argument("--project-dir", default=".")
+    p_mcl.add_argument("--reason", required=True)
+
+    # M9: secops
+    p_sec = sub.add_parser("secops", help="10-state SecOps incident lifecycle and DEFCON governance")
+    sec_sub = p_sec.add_subparsers(dest="subcommand", required=True)
+
+    p_scr = sec_sub.add_parser("create", help="Create a SecOps security incident")
+    p_scr.add_argument("--project-dir", default=".")
+    p_scr.add_argument("--severity", required=True)
+    p_scr.add_argument("--summary", required=True)
+    p_scr.add_argument("--evidence-ref", action="append", default=[])
+    p_scr.add_argument("--committee-member", action="append", default=[])
+    p_scr.add_argument("--monitoring-mode", default="manual_scheduled_check")
+    p_scr.add_argument("--telemetry-deployed", action="store_true")
+    p_scr.add_argument("--shared-dependency-expansion", action="store_true")
+
+    p_str = sec_sub.add_parser("transition", help="Advance SecOps incident along the 10-state lifecycle")
+    p_str.add_argument("--project-dir", default=".")
+    p_str.add_argument("--incident-id", required=True)
+    p_str.add_argument("--to-state", required=True)
+    p_str.add_argument("--actor", required=True)
+    p_str.add_argument("--reason", required=True)
+    p_str.add_argument("--ceo-explicit-invoke-todd", action="store_true")
+    p_str.add_argument("--verified-by-qa", action="store_true")
+    p_str.add_argument("--verified-by-secops", action="store_true")
+    p_str.add_argument("--implementer-dept", default=None)
+
+    p_sst = sec_sub.add_parser("status", help="Inspect SecOps incidents and DEFCON posture")
+    p_sst.add_argument("--project-dir", default=".")
 
     # M3: skill
     p_sk = sub.add_parser("skill", help="Reusable skills discovery, validation, loading, update, and promotion")
@@ -1359,6 +1464,134 @@ def main(argv: list[str] | None = None) -> int:
                 certification_status="NOT_APPLICABLE",
                 data=res,
             )
+        elif cmd == "deploy":
+            hc_home = resolve_holocube_home(args.holocube_home)
+            sc = args.subcommand
+            if sc == "env-register":
+                res = deploy_env_register(
+                    project_dir=args.project_dir,
+                    environment=args.env,
+                    target_descriptor=args.target,
+                    required_secret_refs=args.secret_ref,
+                    monitoring_mode=args.monitoring_mode,
+                )
+            elif sc == "readiness":
+                res = deploy_readiness(
+                    project_dir=args.project_dir,
+                    holocube_home=hc_home,
+                    environment=args.env,
+                    build_verified=bool(args.build_verified),
+                    provided_secret_refs=args.secret_ref,
+                    has_migration=bool(args.has_migration),
+                    migration_reversible=bool(args.migration_reversible),
+                    backup_snapshot_id=args.backup_snapshot_id,
+                    rollback_plan=args.rollback_plan,
+                )
+            elif sc == "execute":
+                res = deploy_execute(
+                    project_dir=args.project_dir,
+                    holocube_home=hc_home,
+                    release_id=args.release_id,
+                    simulate_fail=bool(args.simulate_fail),
+                    fixture_simulated_approval=bool(args.fixture_simulated_approval),
+                    ceo_auth_token=args.ceo_auth_token,
+                    ceo_key_file=args.ceo_key_file,
+                )
+            elif sc == "handover-maintenance":
+                res = deploy_handover_maintenance(
+                    project_dir=args.project_dir,
+                    holocube_home=hc_home,
+                    release_id=args.release_id,
+                )
+            else:
+                raise ValueError(f"Unhandled deploy subcommand {sc}")
+            payload = build_success_payload(
+                command=full_cmd,
+                execution_outcome="COMPLETED",
+                verification_level="INTEGRITY_VERIFIED",
+                certification_status="NOT_APPLICABLE",
+                data=res,
+            )
+        elif cmd == "maint":
+            hc_home = resolve_holocube_home(args.holocube_home)
+            sc = args.subcommand
+            if sc == "status":
+                res = maint_status(project_dir=args.project_dir)
+            elif sc == "open":
+                res = maint_open(
+                    project_dir=args.project_dir,
+                    holocube_home=hc_home,
+                    ceo_reopen_maintenance=bool(args.ceo_reopen_maintenance),
+                    reason=args.reason,
+                )
+            elif sc == "log":
+                res = maint_log(
+                    project_dir=args.project_dir,
+                    holocube_home=hc_home,
+                    event_id=args.event_id,
+                    source=args.source,
+                    summary=args.summary,
+                    affected_versions=args.affected_version,
+                    security_ref=args.security_ref,
+                )
+            elif sc == "handover-planning":
+                res = maint_handover_planning(
+                    project_dir=args.project_dir,
+                    holocube_home=hc_home,
+                    summary=args.summary,
+                    authorizes_implementation=bool(args.authorizes_implementation),
+                    prioritizes_features=bool(args.prioritizes_features),
+                )
+            elif sc == "close":
+                res = maint_close(project_dir=args.project_dir, holocube_home=hc_home, reason=args.reason)
+            else:
+                raise ValueError(f"Unhandled maint subcommand {sc}")
+            payload = build_success_payload(
+                command=full_cmd,
+                execution_outcome="COMPLETED",
+                verification_level="INTEGRITY_VERIFIED",
+                certification_status="NOT_APPLICABLE",
+                data=res,
+            )
+        elif cmd == "secops":
+            hc_home = resolve_holocube_home(args.holocube_home)
+            sc = args.subcommand
+            if sc == "create":
+                res = secops_create(
+                    project_dir=args.project_dir,
+                    holocube_home=hc_home,
+                    severity=args.severity,
+                    summary=args.summary,
+                    evidence_refs=args.evidence_ref,
+                    committee_members=args.committee_member,
+                    monitoring_mode=args.monitoring_mode,
+                    telemetry_deployed=bool(args.telemetry_deployed),
+                    shared_dependency_expansion=bool(args.shared_dependency_expansion),
+                )
+            elif sc == "transition":
+                res = secops_transition(
+                    project_dir=args.project_dir,
+                    holocube_home=hc_home,
+                    incident_id=args.incident_id,
+                    to_state=args.to_state,
+                    actor=args.actor,
+                    reason=args.reason,
+                    ceo_explicit_invoke_todd=bool(args.ceo_explicit_invoke_todd),
+                    verified_by_qa=bool(args.verified_by_qa),
+                    verified_by_secops=bool(args.verified_by_secops),
+                    implementer_dept=args.implementer_dept,
+                )
+            elif sc == "status":
+                res = secops_status(project_dir=args.project_dir)
+            else:
+                raise ValueError(f"Unhandled secops subcommand {sc}")
+            payload = build_success_payload(
+                command=full_cmd,
+                execution_outcome="COMPLETED",
+                verification_level="INTEGRITY_VERIFIED",
+                certification_status="NOT_APPLICABLE",
+                data=res,
+            )
         elif cmd == "skill":
             hc_home = resolve_holocube_home(args.holocube_home)
             sc = args.subcommand
@@ -1997,6 +2230,134 @@ def main(argv: list[str] | None = None) -> int:
                 res = workflow_overview(project_dir=args.project_dir, workflow_id=args.workflow_id)
             else:
                 raise ValueError(f"Unhandled workflow subcommand {sc}")
+            payload = build_success_payload(
+                command=full_cmd,
+                execution_outcome="COMPLETED",
+                verification_level="INTEGRITY_VERIFIED",
+                certification_status="NOT_APPLICABLE",
+                data=res,
+            )
+        elif cmd == "deploy":
+            hc_home = resolve_holocube_home(args.holocube_home)
+            sc = args.subcommand
+            if sc == "env-register":
+                res = deploy_env_register(
+                    project_dir=args.project_dir,
+                    environment=args.env,
+                    target_descriptor=args.target,
+                    required_secret_refs=args.secret_ref,
+                    monitoring_mode=args.monitoring_mode,
+                )
+            elif sc == "readiness":
+                res = deploy_readiness(
+                    project_dir=args.project_dir,
+                    holocube_home=hc_home,
+                    environment=args.env,
+                    build_verified=bool(args.build_verified),
+                    provided_secret_refs=args.secret_ref,
+                    has_migration=bool(args.has_migration),
+                    migration_reversible=bool(args.migration_reversible),
+                    backup_snapshot_id=args.backup_snapshot_id,
+                    rollback_plan=args.rollback_plan,
+                )
+            elif sc == "execute":
+                res = deploy_execute(
+                    project_dir=args.project_dir,
+                    holocube_home=hc_home,
+                    release_id=args.release_id,
+                    simulate_fail=bool(args.simulate_fail),
+                    fixture_simulated_approval=bool(args.fixture_simulated_approval),
+                    ceo_auth_token=args.ceo_auth_token,
+                    ceo_key_file=args.ceo_key_file,
+                )
+            elif sc == "handover-maintenance":
+                res = deploy_handover_maintenance(
+                    project_dir=args.project_dir,
+                    holocube_home=hc_home,
+                    release_id=args.release_id,
+                )
+            else:
+                raise ValueError(f"Unhandled deploy subcommand {sc}")
+            payload = build_success_payload(
+                command=full_cmd,
+                execution_outcome="COMPLETED",
+                verification_level="INTEGRITY_VERIFIED",
+                certification_status="NOT_APPLICABLE",
+                data=res,
+            )
+        elif cmd == "maint":
+            hc_home = resolve_holocube_home(args.holocube_home)
+            sc = args.subcommand
+            if sc == "status":
+                res = maint_status(project_dir=args.project_dir)
+            elif sc == "open":
+                res = maint_open(
+                    project_dir=args.project_dir,
+                    holocube_home=hc_home,
+                    ceo_reopen_maintenance=bool(args.ceo_reopen_maintenance),
+                    reason=args.reason,
+                )
+            elif sc == "log":
+                res = maint_log(
+                    project_dir=args.project_dir,
+                    holocube_home=hc_home,
+                    event_id=args.event_id,
+                    source=args.source,
+                    summary=args.summary,
+                    affected_versions=args.affected_version,
+                    security_ref=args.security_ref,
+                )
+            elif sc == "handover-planning":
+                res = maint_handover_planning(
+                    project_dir=args.project_dir,
+                    holocube_home=hc_home,
+                    summary=args.summary,
+                    authorizes_implementation=bool(args.authorizes_implementation),
+                    prioritizes_features=bool(args.prioritizes_features),
+                )
+            elif sc == "close":
+                res = maint_close(project_dir=args.project_dir, holocube_home=hc_home, reason=args.reason)
+            else:
+                raise ValueError(f"Unhandled maint subcommand {sc}")
+            payload = build_success_payload(
+                command=full_cmd,
+                execution_outcome="COMPLETED",
+                verification_level="INTEGRITY_VERIFIED",
+                certification_status="NOT_APPLICABLE",
+                data=res,
+            )
+        elif cmd == "secops":
+            hc_home = resolve_holocube_home(args.holocube_home)
+            sc = args.subcommand
+            if sc == "create":
+                res = secops_create(
+                    project_dir=args.project_dir,
+                    holocube_home=hc_home,
+                    severity=args.severity,
+                    summary=args.summary,
+                    evidence_refs=args.evidence_ref,
+                    committee_members=args.committee_member,
+                    monitoring_mode=args.monitoring_mode,
+                    telemetry_deployed=bool(args.telemetry_deployed),
+                    shared_dependency_expansion=bool(args.shared_dependency_expansion),
+                )
+            elif sc == "transition":
+                res = secops_transition(
+                    project_dir=args.project_dir,
+                    holocube_home=hc_home,
+                    incident_id=args.incident_id,
+                    to_state=args.to_state,
+                    actor=args.actor,
+                    reason=args.reason,
+                    ceo_explicit_invoke_todd=bool(args.ceo_explicit_invoke_todd),
+                    verified_by_qa=bool(args.verified_by_qa),
+                    verified_by_secops=bool(args.verified_by_secops),
+                    implementer_dept=args.implementer_dept,
+                )
+            elif sc == "status":
+                res = secops_status(project_dir=args.project_dir)
+            else:
+                raise ValueError(f"Unhandled secops subcommand {sc}")
             payload = build_success_payload(
                 command=full_cmd,
                 execution_outcome="COMPLETED",

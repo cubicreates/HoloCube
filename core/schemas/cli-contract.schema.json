@@ -39,7 +39,7 @@
           "description"
         ],
         "properties": {
-          "implemented_in_milestone": { "enum": ["M0", "M1", "M2", "M3", "M4", "M5", "M6", "M7", "M8"] },
+          "implemented_in_milestone": { "enum": ["M0", "M1", "M2", "M3", "M4", "M5", "M6", "M7", "M8", "M9"] },
           "currently_implemented": { "type": "boolean" },
           "tier0_node_supported": { "type": "boolean" },
           "mutates_state": { "type": "boolean" },

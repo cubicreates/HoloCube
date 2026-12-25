@@ -1,0 +1,40 @@
+{
+  "suite": "M9-CONFORMANCE",
+  "total": 5,
+  "passed": 5,
+  "failed": 0,
+  "blocked": 0,
+  "not_tested": 0,
+  "results": [
+    {
+      "test_id": "M9-DEPLOY-01",
+      "title": "Deployment env/secret/migration/backup readiness gates",
+      "status": "PASS",
+      "detail": "Invalid env, plaintext secret, missing secret ref, irreversible migration, and missing backup checkpoint all blocked."
+    },
+    {
+      "test_id": "M9-DEPLOY-02",
+      "title": "Deployment non-prod rollback, execution, handover & production CEO gate",
+      "status": "PASS",
+      "detail": "Staging failure rollback verified, staging execute+handover passed, production blocked without auth and with simulated approval."
+    },
+    {
+      "test_id": "M9-MAINT-01",
+      "title": "Maintenance dormancy, explicit CEO reopen, dedup, cross-version & Planning handover",
+      "status": "PASS",
+      "detail": "Dormancy preserved across init/deploy/version-switch, explicit CEO reopen, dedup, cross-version/secops links, Planning handover, and return to DORMANT verified."
+    },
+    {
+      "test_id": "M9-SECOPS-01",
+      "title": "SecOps 10-state lifecycle, DEFCON1->DEFCON3, committee, Todd & QA+SecOps verification",
+      "status": "PASS",
+      "detail": "Full 10-state SecOps lifecycle, DEFCON1->DEFCON3, committee/telemetry/Todd/Development/QA+SecOps gates, and Maintenance dormancy verified."
+    },
+    {
+      "test_id": "M9-INTEG-01",
+      "title": "M8 orchestration integration preserving dormancy & SecOps routing",
+      "status": "PASS",
+      "detail": "M8 orchestration integration with Deployment, Maintenance dormancy, and SecOps verified."
+    }
+  ]
+}

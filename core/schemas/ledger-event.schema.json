@@ -107,7 +107,17 @@
             "WORKFLOW_CEO_DECISION_RECORDED",
             "WORKFLOW_RECOVERED",
             "WORKFLOW_CANCELLED",
-            "WORKFLOW_COMPLETED"
+            "WORKFLOW_COMPLETED",
+            "DEPLOY_READINESS_ASSESSED",
+            "DEPLOY_EXECUTED_NONPROD",
+            "DEPLOY_FAILED_ROLLED_BACK",
+            "DEPLOY_HANDOVER_TO_MAINTENANCE",
+            "MAINTENANCE_LOGBOOK_RECORDED",
+            "MAINTENANCE_CLOSED_DORMANT",
+            "MAINTENANCE_HANDOVER_TO_PLANNING",
+            "SECOPS_INCIDENT_CREATED",
+            "SECOPS_INCIDENT_TRANSITIONED",
+            "SECOPS_INCIDENT_CLOSED"
           ]
         },
         "summary": { "type": "string", "minLength": 1 },

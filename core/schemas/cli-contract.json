@@ -950,6 +950,138 @@
           "description": "Workflow overview operation."
         }
       }
+    },
+    "deploy": {
+      "implemented_in_milestone": "M9",
+      "currently_implemented": true,
+      "tier0_node_supported": false,
+      "mutates_state": true,
+      "idempotent": false,
+      "retry_class": "Retry-After-Inspection",
+      "requires_sirrp": true,
+      "description": "Deployment preparation, readiness, non-prod execution, rollback, and Maintenance handover.",
+      "subcommands": {
+        "env-register": {
+          "tier0_node_supported": false,
+          "mutates_state": true,
+          "idempotent": false,
+          "retry_class": "Retry-After-Inspection",
+          "requires_sirrp": false,
+          "description": "Deploy env-register operation."
+        },
+        "readiness": {
+          "tier0_node_supported": false,
+          "mutates_state": true,
+          "idempotent": false,
+          "retry_class": "Retry-After-Inspection",
+          "requires_sirrp": false,
+          "description": "Deploy readiness operation."
+        },
+        "execute": {
+          "tier0_node_supported": false,
+          "mutates_state": true,
+          "idempotent": false,
+          "retry_class": "Retry-After-Inspection",
+          "requires_sirrp": true,
+          "description": "Deploy execute operation."
+        },
+        "handover-maintenance": {
+          "tier0_node_supported": false,
+          "mutates_state": true,
+          "idempotent": false,
+          "retry_class": "Retry-After-Inspection",
+          "requires_sirrp": false,
+          "description": "Deploy handover-maintenance operation."
+        }
+      }
+    },
+    "maint": {
+      "implemented_in_milestone": "M9",
+      "currently_implemented": true,
+      "tier0_node_supported": false,
+      "mutates_state": true,
+      "idempotent": false,
+      "retry_class": "Retry-After-Inspection",
+      "requires_sirrp": false,
+      "description": "Dormant-by-default Maintenance logbook, consolidation, Planning handover, and closure.",
+      "subcommands": {
+        "status": {
+          "tier0_node_supported": false,
+          "mutates_state": false,
+          "idempotent": true,
+          "retry_class": "Retry-Safe",
+          "requires_sirrp": false,
+          "description": "Maintenance status operation."
+        },
+        "open": {
+          "tier0_node_supported": false,
+          "mutates_state": true,
+          "idempotent": false,
+          "retry_class": "Retry-After-Inspection",
+          "requires_sirrp": false,
+          "description": "Maintenance open operation."
+        },
+        "log": {
+          "tier0_node_supported": false,
+          "mutates_state": true,
+          "idempotent": false,
+          "retry_class": "Retry-After-Inspection",
+          "requires_sirrp": false,
+          "description": "Maintenance log operation."
+        },
+        "handover-planning": {
+          "tier0_node_supported": false,
+          "mutates_state": true,
+          "idempotent": false,
+          "retry_class": "Retry-After-Inspection",
+          "requires_sirrp": false,
+          "description": "Maintenance handover-planning operation."
+        },
+        "close": {
+          "tier0_node_supported": false,
+          "mutates_state": true,
+          "idempotent": false,
+          "retry_class": "Retry-After-Inspection",
+          "requires_sirrp": false,
+          "description": "Maintenance close operation."
+        }
+      }
+    },
+    "secops": {
+      "implemented_in_milestone": "M9",
+      "currently_implemented": true,
+      "tier0_node_supported": false,
+      "mutates_state": true,
+      "idempotent": false,
+      "retry_class": "Retry-After-Inspection",
+      "requires_sirrp": false,
+      "description": "10-state SecOps incident lifecycle, DEFCON1/DEFCON3, 5-member committee, and verification separation.",
+      "subcommands": {
+        "create": {
+          "tier0_node_supported": false,
+          "mutates_state": true,
+          "idempotent": false,
+          "retry_class": "Retry-After-Inspection",
+          "requires_sirrp": false,
+          "description": "SecOps create operation."
+        },
+        "transition": {
+          "tier0_node_supported": false,
+          "mutates_state": true,
+          "idempotent": false,
+          "retry_class": "Retry-After-Inspection",
+          "requires_sirrp": false,
+          "description": "SecOps transition operation."
+        },
+        "status": {
+          "tier0_node_supported": false,
+          "mutates_state": false,
+          "idempotent": true,
+          "retry_class": "Retry-Safe",
+          "requires_sirrp": false,
+          "description": "SecOps status operation."
+        }
+      }
     }
   }
 }
