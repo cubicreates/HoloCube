@@ -46,6 +46,12 @@ _ROOT_INCLUDE_FILES = (
     "README.md",
     "CHANGELOG.md",
     "CONTRIBUTING.md",
+    "LICENSE",
+    "SECURITY.md",
+    "CODE_OF_CONDUCT.md",
+    "docs/GETTING-STARTED.md",
+    "docs/HARNESSES.md",
+    "docs/CLI-REFERENCE.md",
     "docs/HOLOCUBE-v1.0-RELEASE-NOTES.md",
     "docs/HOLOCUBE-v1.0-QUICK-START.md",
 )

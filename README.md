@@ -1,48 +1,139 @@
+<div align="center">
+
 # Holocube
 
-**Official Product, Repository & CLI Identity:** `holocube`  
-**Current Release Version:** `1.0.25.12.26` (Milestone `M12` — Full Native Plugin, External Mega Prompts, Local CEO Cockpit & Release Bundle)  
-**Architecture Baseline:** Phase 1 Closure & Canonical Architecture Blueprint (`v1.0`, Locked Decisions `D-00`–`D-25`)  
-**CEO UAT / General Availability Status:** `DEFERRED_BY_CEO / PENDING_CEO_REVIEW`
+### Your Portable, Zero-Dependency AI Virtual Software Engineering Organization
 
-Holocube is a portable, AI-powered virtual software engineering organization designed to operate across AI coding environments (Google Antigravity, Claude Code, OpenAI Codex) while offloading discussion-heavy departments (Planning, Resourcing, Marketing, Mediation) to external AI conversations via structured Mega Prompts and handovers.
+**External chatbots think & plan. Your IDE sidebar designs, codes, reviews, and red-teams.**
 
-> [!IMPORTANT]
-> **Engine Source Repository vs. Customer Project Workspaces:**  
-> This repository is the canonical source code for the `holocube` engine itself, marked by `.holocube-engine-repo`. Opening this repository **must not** activate the customer-project virtual company router (`AGENTS.md`, `CLAUDE.md`, and `GEMINI.md` here are contributor instructions for developing Holocube, not customer-project rules). Customer software projects store their own independent state inside `<project-repo>/.holocube/`.
->
-> **Canonical Sources vs. Installed Bundles:**  
-> `core/` and `skills/` in this repository are the single canonical sources. Installed copies under `<HOLOCUBE_HOME>/core/engine/` and release archives are generated from this canonical source with SHA-256 manifests and never maintained as independent forks.
+[![Version](https://img.shields.io/badge/version-1.0.25.12.26-2563eb?style=for-the-badge)](CHANGELOG.md)
+[![License: MIT](https://img.shields.io/badge/License-MIT-10b981?style=for-the-badge)](LICENSE)
+[![Python 3.11+ Stdlib](https://img.shields.io/badge/Python-3.11%2B%20Zero--Dep-f59e0b?style=for-the-badge&logo=python&logoColor=white)](core/schemas/runtime-compatibility.json)
+[![Platforms](https://img.shields.io/badge/Harnesses-Antigravity%20%7C%20Claude%20Code%20%7C%20Codex-7c3aed?style=for-the-badge)](docs/HARNESSES.md)
+[![Tests](https://img.shields.io/badge/Conformance-M0--M12%20Verified-16a34a?style=for-the-badge)](tests/run_m12_conformance.py)
 
-## Implemented Capabilities (M0–M10)
+<br/>
 
-| Component | Milestone | Status |
-| :--- | :--- | :--- |
-| Repository foundation, `.holocube-engine-repo` sentinel & strict JSON / path safety | M0 | **Implemented & Verified** |
-| Four-zone global storage (`core/`, `company/`, `projects/`, `backups/`), Umbrella Ledger & Zone 4 backups | M1 | **Implemented & Verified** |
-| SIRRP transaction journals, crash reconciliation & recovery engine (`sirrp`, `recover`) | M2 | **Implemented & Verified** |
-| Structured handover envelopes, operational guard & reusable skills (`handover`, `guard`, `skill`) | M3 | **Implemented & Verified** |
-| Version-aware Multiverse branching, specialist divisions & application-level `guard exec-checked` | M4 | **Implemented & Verified** |
-| Staged transactional installer, updater, uninstaller & read-only diagnostics (`install`, `update`, `uninstall`, `diag`) | M5 | **Implemented & Verified** |
-| Integrated pilot, Ed25519/HMAC cryptographic CEO authorization boundary & QA read-only audit window | M6 | **Implemented & Verified** |
-| All 11 canonical departments operationalized under 15-point operating contracts (`dept`) | M7 | **Implemented & Verified** |
-| End-to-end SDLC orchestration engine & asymmetric Ed25519 CEO signing (`workflow`) | M8 | **Implemented & Verified** |
-| Deployment, Maintenance (dormant-by-default), and 10-state SecOps operations (`deploy`, `maint`, `secops`) | M9 | **Implemented & Verified** |
-| Production hardening, archive install/repair, reproducible RC packaging & 24-step E2E validation (`repair`, `release`) | M10 | **Implemented & Verified** |
-| Native multi-harness plugin (`.antigravity-plugin/`, `.claude-plugin/`, `.codex-plugin/`, `hooks/`), Elephant-Goldfish personas (`agents/`), Sidebar-Powered Strix QA playbooks (`resources/`), zero-dep BM25 UI/UX engine (`design`), & Beads-style task/memory CLI (`prime`, `backlog`, `remember`, `recall`) | M11 | **Implemented & Verified** |
-| Rich department External Mega Prompts + `handover parse-inbound`, stack-specific Strix playbooks, optional tool probes (`agent-reach`, `agent-browser`, `docker`, `uv`), & zero-dep local CEO/QA HTML Dashboard (`dashboard`) | M12 | **Implemented & Verified** |
+[Quick Install](#-quick-install) &ensp;·&ensp;
+[Why Holocube](#-why-holocube) &ensp;·&ensp;
+[Architecture](#-how-holocube-works) &ensp;·&ensp;
+[Features](#-whats-inside) &ensp;·&ensp;
+[Documentation](#-documentation) &ensp;·&ensp;
+[Security](SECURITY.md)
 
-## Honest Platform & Security Disclosures
+</div>
 
-- **Zero External Dependencies:** The primary Holocube CLI runs on Python 3.11+ standard library only (tested on Python 3.13.5), with a Node.js 20.11+ LTS Tier-0 safety fallback (tested on Node.js 22.18.0).
-- **Application-Level vs. OS-Level Security:** Holocube's `guard` and CLI authority gates provide policy-level and application-level enforcement, **not** an operating-system sandbox.
-- **Platform Evidence Basis:** Google Antigravity Desktop App is locally inspected on Windows; Claude Code CLI and OpenAI Codex CLI are `documentation_verified` (not live-tested where those CLIs are not installed).
-- **Hardware-Backed Signing & Power-Loss:** TPM/FIDO2 hardware signing and physical power-loss mid-NTFS rename are not live-tested on this host.
+---
+
+## Why Holocube?
+
+Most AI coding setups fail for the same four reasons:
+1. **Sidebar token burn** — wasting expensive IDE coding tokens on long brainstorming, planning, and marketing chats.
+2. **Echo-chamber AI** — the same agent that wrote the spec or code reviews its own work and misses its own blind spots.
+3. **Generic "AI slop" & fragile apps** — repetitive UI layouts, skipped tests, and vibe-coded apps full of IDOR/auth/injection holes.
+4. **Zero safety net** — no crash recovery, no audit trail, no secret-sanitized backups, and no cross-session memory.
+
+**Holocube solves all four in one portable, zero-dependency plugin** that runs natively in **Google Antigravity**, **Claude Code**, and **OpenAI Codex** (plus standalone CLI).
+
+---
+
+## How Holocube Works
+
+```mermaid
+flowchart LR
+    CEO["CEO (You)"] -->|"Idea / Strategy"| EXT["External Chatbot<br/>(ChatGPT / Claude / Gemini Web)<br/>Planning · Resourcing · Marketing · Mediator<br/>0 IDE Sidebar Tokens"]
+    EXT -->|"Fenced holocube-envelope"| IN["holocube handover parse-inbound"]
+    IN --> IDE["IDE Sidebar AI<br/>(Antigravity · Claude Code · Codex)"]
+    IDE --> DES["Design Dept<br/>BM25 UI/UX + 5-Stage Goldfish Review"]
+    DES --> DEV["Development Dept<br/>prime · backlog · TDD · SIRRP · Code Goldfish"]
+    DEV --> QA["QA & SecOps<br/>Read-Only Guard · Browser QA · Sidebar-Strix"]
+    QA --> DEP["Deployment & Local CEO Cockpit<br/>Ed25519 CEO Auth · Zone 4 Backups"]
+```
+
+---
+
+## What's Inside
+
+| Pillar | What You Get Out of the Box |
+| :--- | :--- |
+| **Token-Protected Hybrid SDLC (`D-07`)** | Offloads **Planning, Resourcing, Marketing, and Mediation** to external web chatbots via rich persona-driven **External Mega Prompts** (`holocube handover mega-prompt`) and auto-ingests replies via `holocube handover parse-inbound`. |
+| **Elephant-Goldfish Design & Coding** | Spawns **fresh subagents with zero conversation history** (`agents/*.md`) for 5-stage spec reviews and **Code Goldfish** diff reviews with mandatory `file:line` citations and strict anti-sycophancy. |
+| **Anti-Slop UI/UX Design Engine** | Bundled **pure-Python stdlib BM25 reasoning engine** (`holocube design system`) with **194 industry rules**, **80 UI styles**, **194 palettes**, **74 font pairings**, and **23 framework stacks** (`nextjs`, `react`, `shadcn`, `flutter`, `swiftui`, etc.) running offline in `<0.1s`. |
+| **Token-Light Task DAG & Memory** | Beads-inspired native Python `holocube prime`, `holocube backlog` (collision-free hash IDs, cycle detection, atomic subagent claiming, compaction), `holocube remember`/`recall`, and compact **OpenSpec** delta bundles (`.holocube/changes/`). |
+| **Sidebar-Powered Strix Security QA** | Attacks your local app like a real red-teamer using bundled **OWASP + stack-specific playbooks** (`Next.js`, `FastAPI/Django`, `Supabase/Firebase`, `LLM/Agentic`) + a **Counterevidence Judge** demanding working PoCs — **powered by your IDE's own sidebar AI (zero extra `LLM_API_KEY`)**. |
+| **Local Zero-Dep CEO & QA Cockpit** | Instant offline HTML or loopback-only (`127.0.0.1`) dashboard (`holocube dashboard export` / `serve`) showing backlog tasks, workflows, OpenSpec changes, memories, SecOps posture, and **1-Click Copy** Mega Prompts. |
+| **Crash-Safe Governance Kernel (`M0–M10`)** | Four-zone storage (`core/`, `company/`, `projects/`, `backups/`), hash-chained Umbrella Ledger, SIRRP crash-recovery journals, 5-layer secret-sanitized backups, Multiverse version branching, and Ed25519 CEO authorization. |
+
+---
+
+## Quick Install
+
+### Google Antigravity
+```bash
+agy plugin install https://github.com/cubicreates/HoloCube
+```
+*(Or from a local clone: `agy plugin install ./HoloCube`)*
+
+### Claude Code
+```bash
+claude plugin marketplace add cubicreates/HoloCube
+claude plugin install holocube@holocube-marketplace
+```
+
+### OpenAI Codex
+Register `.codex-plugin/plugin.json` from this repository or install from your local clone; `skills/using-holocube/SKILL.md` activates automatically.
+
+### Standalone Verified Release ZIP (Zero External Dependencies)
+Requires **Python 3.11+** only (Node.js 20.11+ LTS optional for Tier-0 safety fallback):
+
+```powershell
+# 1. Verify release archive integrity & secret cleanliness
+py -3 -m core.tools.holocube_cli release verify --archive dist/holocube-1.0.25.12.26.zip --manifest dist/release-manifest.json --sums dist/SHA256SUMS.txt
+
+# 2. Install into HOLOCUBE_HOME (defaults to %LOCALAPPDATA%\holocube or ~/.holocube)
+py -3 -m core.tools.holocube_cli install --source-dir dist/holocube-1.0.25.12.26.zip
+
+# 3. Verify installation health (strictly read-only)
+py -3 -m core.tools.holocube_cli diag
+```
+
+---
+
+## 60-Second Workflow
+
+```powershell
+# Initialize Holocube inside your software project
+py -3 -m core.tools.holocube_cli project init --project-dir . --name "MyApp" --classification Medium
+
+# Boot any new IDE sidebar session with compact state & memory (saves tokens)
+py -3 -m core.tools.holocube_cli prime --project-dir .
+
+# Generate an offline anti-slop UI/UX design system before coding frontend
+py -3 -m core.tools.holocube_cli design system "fintech SaaS dashboard" --stack nextjs
+
+# Track unblocked work across parallel subagents
+py -3 -m core.tools.holocube_cli backlog create --project-dir . --title "Build auth middleware" --priority 0
+py -3 -m core.tools.holocube_cli backlog ready --project-dir .
+
+# Open your local loopback-only CEO & QA Cockpit
+py -3 -m core.tools.holocube_cli dashboard serve --project-dir . --port 8765
+```
+
+---
+
+## Honest Disclosures
+
+- **Zero External Core Dependencies:** Primary CLI runs on Python 3.11+ stdlib only; optional ecosystem tools (`agent-reach`, `agent-browser`, Docker) are detected read-only via `holocube env` and never forced into core.
+- **Application-Level vs. OS-Level Security:** `holocube guard` and read-only QA windows enforce policy-level boundaries, **not** an OS kernel sandbox. See [SECURITY.md](SECURITY.md).
+- **Platform Verification Basis:** Windows 11 + Python 3.13 + Node 22 + Antigravity are live-tested; Claude Code CLI, OpenAI Codex CLI, macOS, and Linux adapters are structured to official plugin specs (`documentation_verified`).
+- **Engine Repo Guard:** This repository contains `.holocube-engine-repo`, so opening it in your IDE stands down customer-project routing and activates contributor mode ([CONTRIBUTING.md](CONTRIBUTING.md)).
+
+---
 
 ## Documentation
 
-- [Quick-Start Guide](docs/HOLOCUBE-v1.0-QUICK-START.md)
-- [v1.0 Release Notes](docs/HOLOCUBE-v1.0-RELEASE-NOTES.md)
-- [Changelog](CHANGELOG.md)
-- [Project Summary](docs/PROJECT-SUMMARY.md)
-- [Project History](docs/PROJECT-HISTORY.md)
+- [Getting Started Guide](docs/GETTING-STARTED.md) — End-to-end walkthrough from install to CEO Cockpit
+- [Supported Harnesses & Adapters](docs/HARNESSES.md) — Antigravity, Claude Code, Codex, and Standalone CLI matrix
+- [CLI Reference](docs/CLI-REFERENCE.md) — Complete command reference (`M0–M12`)
+- [Canonical Architecture Blueprint (`D-00`–`D-25`)](docs/architecture/PHASE1-CANONICAL-BLUEPRINT.md)
+- [Changelog](CHANGELOG.md) · [Contributing](CONTRIBUTING.md) · [Security Policy](SECURITY.md) · [Code of Conduct](CODE_OF_CONDUCT.md) · [License (MIT)](LICENSE)
