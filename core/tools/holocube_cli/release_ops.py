@@ -49,11 +49,16 @@ _ROOT_INCLUDE_FILES = (
     "LICENSE",
     "SECURITY.md",
     "CODE_OF_CONDUCT.md",
+    "docs/START-HERE.md",
     "docs/GETTING-STARTED.md",
     "docs/HARNESSES.md",
     "docs/CLI-REFERENCE.md",
     "docs/HOLOCUBE-v1.0-RELEASE-NOTES.md",
     "docs/HOLOCUBE-v1.0-QUICK-START.md",
+    "docs/assets/install-antigravity.svg",
+    "docs/assets/install-claude-code.svg",
+    "docs/assets/install-codex.svg",
+    "docs/assets/how-holocube-works.svg",
 )
 
 

@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 280" width="960" height="280">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0f172a"/>
+      <stop offset="100%" stop-color="#1e293b"/>
+    </linearGradient>
+    <linearGradient id="accent" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#38bdf8"/>
+      <stop offset="100%" stop-color="#6366f1"/>
+    </linearGradient>
+  </defs>
+  <rect width="960" height="280" rx="14" fill="url(#bg)" stroke="#334155" stroke-width="1.5"/>
+  <rect x="0" y="0" width="960" height="44" rx="14" fill="#0b1220"/>
+  <circle cx="24" cy="22" r="6" fill="#ef4444"/>
+  <circle cx="44" cy="22" r="6" fill="#f59e0b"/>
+  <circle cx="64" cy="22" r="6" fill="#22c55e"/>
+  <text x="90" y="27" fill="#f8fafc" font-family="Segoe UI,system-ui,sans-serif" font-size="14" font-weight="700">Google Antigravity 2.0 (Desktop App · IDE · CLI) — 3-Step Visual Install</text>
+
+  <!-- Step 1 -->
+  <rect x="24" y="64" width="290" height="192" rx="10" fill="#111827" stroke="#334155"/>
+  <rect x="38" y="78" width="66" height="22" rx="11" fill="url(#accent)"/>
+  <text x="71" y="93" text-anchor="middle" fill="#0f172a" font-family="Segoe UI,system-ui,sans-serif" font-size="11" font-weight="700">STEP 1</text>
+  <text x="38" y="122" fill="#f8fafc" font-family="Segoe UI,system-ui,sans-serif" font-size="15" font-weight="700">Open Plugins Panel</text>
+  <text x="38" y="144" fill="#94a3b8" font-family="Segoe UI,system-ui,sans-serif" font-size="12">Desktop App / IDE: Type /plugin in chat</text>
+  <text x="38" y="162" fill="#94a3b8" font-family="Segoe UI,system-ui,sans-serif" font-size="12">or click the Plugins icon in sidebar.</text>
+  <rect x="38" y="180" width="262" height="58" rx="8" fill="#020617" stroke="#38bdf8" stroke-dasharray="4 3"/>
+  <text x="50" y="203" fill="#38bdf8" font-family="Consolas,monospace" font-size="12">&gt; /plugin</text>
+  <text x="50" y="224" fill="#cbd5e1" font-family="Segoe UI,system-ui,sans-serif" font-size="11">[+] Install Plugin from GitHub URL</text>
+
+  <!-- Arrow 1 -->
+  <path d="M318 160 L336 160" stroke="#38bdf8" stroke-width="2.5" stroke-linecap="round"/>
+  <polygon points="334,154 344,160 334,166" fill="#38bdf8"/>
+
+  <!-- Step 2 -->
+  <rect x="346" y="64" width="290" height="192" rx="10" fill="#111827" stroke="#334155"/>
+  <rect x="360" y="78" width="66" height="22" rx="11" fill="url(#accent)"/>
+  <text x="393" y="93" text-anchor="middle" fill="#0f172a" font-family="Segoe UI,system-ui,sans-serif" font-size="11" font-weight="700">STEP 2</text>
+  <text x="360" y="122" fill="#f8fafc" font-family="Segoe UI,system-ui,sans-serif" font-size="15" font-weight="700">Paste Repo URL (or CLI)</text>
+  <text x="360" y="144" fill="#94a3b8" font-family="Segoe UI,system-ui,sans-serif" font-size="12">GUI: Paste the GitHub link below.</text>
+  <text x="360" y="162" fill="#94a3b8" font-family="Segoe UI,system-ui,sans-serif" font-size="12">CLI users: Run the 1-line command.</text>
+  <rect x="360" y="180" width="262" height="58" rx="8" fill="#020617" stroke="#334155"/>
+  <text x="370" y="202" fill="#a7f3d0" font-family="Consolas,monospace" font-size="11">github.com/cubicreates/HoloCube</text>
+  <text x="370" y="224" fill="#94a3b8" font-family="Consolas,monospace" font-size="10">agy plugin install .../HoloCube</text>
+
+  <!-- Arrow 2 -->
+  <path d="M640 160 L658 160" stroke="#38bdf8" stroke-width="2.5" stroke-linecap="round"/>
+  <polygon points="656,154 666,160 656,166" fill="#38bdf8"/>
+
+  <!-- Step 3 -->
+  <rect x="668" y="64" width="268" height="192" rx="10" fill="#111827" stroke="#22c55e"/>
+  <rect x="682" y="78" width="66" height="22" rx="11" fill="#22c55e"/>
+  <text x="715" y="93" text-anchor="middle" fill="#052e16" font-family="Segoe UI,system-ui,sans-serif" font-size="11" font-weight="700">STEP 3</text>
+  <text x="682" y="122" fill="#f8fafc" font-family="Segoe UI,system-ui,sans-serif" font-size="15" font-weight="700">Click Starter Button</text>
+  <text x="682" y="144" fill="#94a3b8" font-family="Segoe UI,system-ui,sans-serif" font-size="12">Open any project folder &amp; click:</text>
+  <rect x="682" y="164" width="240" height="44" rx="8" fill="#1d4ed8"/>
+  <text x="802" y="184" text-anchor="middle" fill="#ffffff" font-family="Segoe UI,system-ui,sans-serif" font-size="11" font-weight="600">"I'm new to Holocube — walk me</text>
+  <text x="802" y="199" text-anchor="middle" fill="#ffffff" font-family="Segoe UI,system-ui,sans-serif" font-size="11" font-weight="600">through my first project"</text>
+  <text x="682" y="232" fill="#86efac" font-family="Segoe UI,system-ui,sans-serif" font-size="11">✓ Zero terminal commands needed!</text>
+</svg>

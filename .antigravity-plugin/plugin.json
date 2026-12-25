@@ -16,9 +16,9 @@
     "workflows"
   ],
   "suggestedPrompts": [
-    "Initialize Holocube in this project and show me what to do next",
-    "Review my design spec with fresh Goldfish reviewers",
-    "Run Sidebar-Powered Strix security QA on my local app"
+    "I'm new to Holocube — walk me through my first project step by step",
+    "Set up Holocube here and give me a Planning Mega Prompt for my idea",
+    "Run QA and Sidebar-Powered Strix security testing on my local app"
   ],
   "license": "MIT"
 }

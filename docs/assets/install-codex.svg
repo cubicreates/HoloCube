@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 260" width="960" height="260">
+  <rect width="960" height="260" rx="14" fill="#0f172a" stroke="#334155" stroke-width="1.5"/>
+  <rect x="0" y="0" width="960" height="44" rx="14" fill="#0b1220"/>
+  <circle cx="24" cy="22" r="6" fill="#ef4444"/>
+  <circle cx="44" cy="22" r="6" fill="#f59e0b"/>
+  <circle cx="64" cy="22" r="6" fill="#22c55e"/>
+  <text x="90" y="27" fill="#f8fafc" font-family="Segoe UI,system-ui,sans-serif" font-size="14" font-weight="700">OpenAI Codex (Desktop App &amp; CLI) — 3-Step Visual Install</text>
+
+  <rect x="24" y="64" width="290" height="172" rx="10" fill="#111827" stroke="#334155"/>
+  <rect x="38" y="78" width="66" height="22" rx="11" fill="#7c3aed"/>
+  <text x="71" y="93" text-anchor="middle" fill="#fff" font-family="Segoe UI,system-ui,sans-serif" font-size="11" font-weight="700">STEP 1</text>
+  <text x="38" y="122" fill="#f8fafc" font-family="Segoe UI,system-ui,sans-serif" font-size="15" font-weight="700">Open Codex Plugins</text>
+  <text x="38" y="144" fill="#94a3b8" font-family="Segoe UI,system-ui,sans-serif" font-size="12">Codex App: Click Plugins in sidebar.</text>
+  <text x="38" y="162" fill="#94a3b8" font-family="Segoe UI,system-ui,sans-serif" font-size="12">Codex CLI: Run /plugins.</text>
+  <rect x="38" y="180" width="262" height="38" rx="8" fill="#020617" stroke="#7c3aed"/>
+  <text x="50" y="203" fill="#c4b5fd" font-family="Consolas,monospace" font-size="12">[Plugins]  →  [+] Add Plugin</text>
+
+  <path d="M318 150 L336 150" stroke="#a78bfa" stroke-width="2.5" stroke-linecap="round"/>
+  <polygon points="334,144 344,150 334,156" fill="#a78bfa"/>
+
+  <rect x="346" y="64" width="290" height="172" rx="10" fill="#111827" stroke="#334155"/>
+  <rect x="360" y="78" width="66" height="22" rx="11" fill="#7c3aed"/>
+  <text x="393" y="93" text-anchor="middle" fill="#fff" font-family="Segoe UI,system-ui,sans-serif" font-size="11" font-weight="700">STEP 2</text>
+  <text x="360" y="122" fill="#f8fafc" font-family="Segoe UI,system-ui,sans-serif" font-size="15" font-weight="700">Add Holocube Repo</text>
+  <text x="360" y="144" fill="#94a3b8" font-family="Segoe UI,system-ui,sans-serif" font-size="12">Reads .codex-plugin/plugin.json</text>
+  <text x="360" y="162" fill="#94a3b8" font-family="Segoe UI,system-ui,sans-serif" font-size="12">and registers ./skills/ automatically.</text>
+  <rect x="360" y="180" width="262" height="38" rx="8" fill="#020617" stroke="#334155"/>
+  <text x="370" y="203" fill="#a7f3d0" font-family="Consolas,monospace" font-size="11">github.com/cubicreates/HoloCube</text>
+
+  <path d="M640 150 L658 150" stroke="#a78bfa" stroke-width="2.5" stroke-linecap="round"/>
+  <polygon points="656,144 666,150 656,156" fill="#a78bfa"/>
+
+  <rect x="668" y="64" width="268" height="172" rx="10" fill="#111827" stroke="#22c55e"/>
+  <rect x="682" y="78" width="66" height="22" rx="11" fill="#22c55e"/>
+  <text x="715" y="93" text-anchor="middle" fill="#052e16" font-family="Segoe UI,system-ui,sans-serif" font-size="11" font-weight="700">STEP 3</text>
+  <text x="682" y="122" fill="#f8fafc" font-family="Segoe UI,system-ui,sans-serif" font-size="15" font-weight="700">Start Building</text>
+  <text x="682" y="144" fill="#94a3b8" font-family="Segoe UI,system-ui,sans-serif" font-size="12">Start a fresh chat in your project</text>
+  <text x="682" y="162" fill="#94a3b8" font-family="Segoe UI,system-ui,sans-serif" font-size="12">and pick using-holocube or say:</text>
+  <text x="682" y="196" fill="#86efac" font-family="Segoe UI,system-ui,sans-serif" font-size="12">"I'm new to Holocube — guide me!"</text>
+</svg>

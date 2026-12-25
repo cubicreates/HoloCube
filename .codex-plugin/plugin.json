@@ -27,8 +27,8 @@
       "Write"
     ],
     "defaultPrompt": [
-      "Initialize Holocube in this project and run holocube prime.",
-      "Review our design spec with fresh Goldfish reviewers."
+      "I'm new to Holocube — walk me through my first project step by step.",
+      "Set up Holocube here and give me a Planning Mega Prompt for my idea."
     ],
     "brandColor": "#2563EB",
     "screenshots": []

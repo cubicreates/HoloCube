@@ -171,6 +171,15 @@ def render_dashboard_html(*, project_dir: str | Path) -> str:
   <section class="card"><h2>QA Reports &amp; SecOps Posture</h2><ul>{qa_html}</ul><hr style="border-color:var(--border);margin:10px 0;"><ul>{sec_html}</ul></section>
 </div>
 <section class="card" style="margin-top:16px;">
+  <h2>Quick Prompts for Beginners (1-Click Copy &amp; Paste Into Your AI Sidebar)</h2>
+  <div class="grid" style="margin-top:8px;">
+    <div class="mp-box"><div class="mp-head"><strong>1. Start a New Idea</strong><button onclick="copyText('Set up Holocube in this folder and give me a Planning Mega Prompt for my idea: ')">Copy</button></div><div class="muted">Starts Planning in an external chatbot (0 coding tokens).</div></div>
+    <div class="mp-box"><div class="mp-head"><strong>2. Design + Anti-Slop UI</strong><button onclick="copyText('Here is the plan from my external chat. Import it, generate a custom anti-slop UI design system, and review the design with fresh Goldfish eyes.')">Copy</button></div><div class="muted">Locks UI palette/fonts &amp; runs 5-stage fresh-eye review.</div></div>
+    <div class="mp-box"><div class="mp-head"><strong>3. Build Like a Senior Eng</strong><button onclick="copyText('Start building the next ready task using TDD, then review your own code with a fresh Code Goldfish.')">Copy</button></div><div class="muted">Red/Green TDD + fresh Code Goldfish diff audit.</div></div>
+    <div class="mp-box"><div class="mp-head"><strong>4. QA &amp; Hack Before Launch</strong><button onclick="copyText('Run independent QA and Sidebar-Powered Strix security testing on my local app.')">Copy</button></div><div class="muted">Live browser QA + PoC-verified security red-team.</div></div>
+  </div>
+</section>
+<section class="card" style="margin-top:16px;">
   <h2>External Chatbot Mega Prompts (1-Click Courier)</h2>
   {mp_section}
 </section>
@@ -179,6 +188,12 @@ function copyMp(id) {{
   const el = document.getElementById(id);
   el.select();
   navigator.clipboard ? navigator.clipboard.writeText(el.value) : document.execCommand('copy');
+}}
+function copyText(txt) {{
+  if (navigator.clipboard) {{ navigator.clipboard.writeText(txt); return; }}
+  const ta = document.createElement('textarea');
+  ta.value = txt; document.body.appendChild(ta); ta.select();
+  document.execCommand('copy'); document.body.removeChild(ta);
 }}
 </script>
 </body>

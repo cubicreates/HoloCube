@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 270" width="960" height="270">
+  <rect width="960" height="270" rx="14" fill="#0f172a" stroke="#334155" stroke-width="1.5"/>
+  <text x="480" y="34" text-anchor="middle" fill="#f8fafc" font-family="Segoe UI,system-ui,sans-serif" font-size="16" font-weight="700">The 2-Chat Trick: How Holocube Saves Your Coding Tokens &amp; Makes Your App Pro</text>
+
+  <!-- Left Box: External Chatbot -->
+  <rect x="24" y="56" width="280" height="190" rx="12" fill="#1e1b4b" stroke="#818cf8" stroke-width="1.5"/>
+  <text x="164" y="84" text-anchor="middle" fill="#c7d2fe" font-family="Segoe UI,system-ui,sans-serif" font-size="14" font-weight="700">WINDOW 1: Free Web Chatbot</text>
+  <text x="164" y="104" text-anchor="middle" fill="#94a3b8" font-family="Segoe UI,system-ui,sans-serif" font-size="11">(ChatGPT · Claude Web · Gemini Web)</text>
+  <text x="42" y="136" fill="#e2e8f0" font-family="Segoe UI,system-ui,sans-serif" font-size="12">• Planning &amp; Idea Pressure-Test</text>
+  <text x="42" y="158" fill="#e2e8f0" font-family="Segoe UI,system-ui,sans-serif" font-size="12">• Resourcing &amp; Feasibility</text>
+  <text x="42" y="180" fill="#e2e8f0" font-family="Segoe UI,system-ui,sans-serif" font-size="12">• Marketing &amp; Launch Copy</text>
+  <rect x="42" y="198" width="244" height="32" rx="6" fill="#312e81"/>
+  <text x="164" y="218" text-anchor="middle" fill="#a5f3fc" font-family="Segoe UI,system-ui,sans-serif" font-size="11" font-weight="700">0 IDE Sidebar Tokens Burned!</text>
+
+  <!-- Middle Bridge -->
+  <path d="M310 130 L374 130" stroke="#38bdf8" stroke-width="2.5"/>
+  <polygon points="370,124 382,130 370,136" fill="#38bdf8"/>
+  <path d="M382 172 L318 172" stroke="#22c55e" stroke-width="2.5"/>
+  <polygon points="322,166 310,172 322,178" fill="#22c55e"/>
+  <text x="346" y="118" text-anchor="middle" fill="#38bdf8" font-family="Segoe UI,system-ui,sans-serif" font-size="10" font-weight="700">Mega Prompt</text>
+  <text x="346" y="192" text-anchor="middle" fill="#86efac" font-family="Segoe UI,system-ui,sans-serif" font-size="10" font-weight="700">Paste Reply</text>
+
+  <!-- Right Box: IDE Sidebar -->
+  <rect x="388" y="56" width="548" height="190" rx="12" fill="#0b1220" stroke="#38bdf8" stroke-width="1.5"/>
+  <text x="662" y="84" text-anchor="middle" fill="#38bdf8" font-family="Segoe UI,system-ui,sans-serif" font-size="14" font-weight="700">WINDOW 2: Your Coding App (Antigravity 2.0 · Claude Code · Codex)</text>
+  <text x="662" y="104" text-anchor="middle" fill="#94a3b8" font-family="Segoe UI,system-ui,sans-serif" font-size="11">You talk in plain English — Holocube's departments execute behind the scenes</text>
+
+  <rect x="406" y="120" width="120" height="108" rx="8" fill="#1e293b" stroke="#475569"/>
+  <text x="466" y="142" text-anchor="middle" fill="#f8fafc" font-family="Segoe UI,system-ui,sans-serif" font-size="12" font-weight="700">1. Design</text>
+  <text x="466" y="164" text-anchor="middle" fill="#cbd5e1" font-family="Segoe UI,system-ui,sans-serif" font-size="10">Anti-slop UI/UX</text>
+  <text x="466" y="180" text-anchor="middle" fill="#cbd5e1" font-family="Segoe UI,system-ui,sans-serif" font-size="10">5-stage Goldfish</text>
+  <text x="466" y="196" text-anchor="middle" fill="#cbd5e1" font-family="Segoe UI,system-ui,sans-serif" font-size="10">fresh-eye review</text>
+
+  <rect x="538" y="120" width="120" height="108" rx="8" fill="#1e293b" stroke="#475569"/>
+  <text x="598" y="142" text-anchor="middle" fill="#f8fafc" font-family="Segoe UI,system-ui,sans-serif" font-size="12" font-weight="700">2. Coding</text>
+  <text x="598" y="164" text-anchor="middle" fill="#cbd5e1" font-family="Segoe UI,system-ui,sans-serif" font-size="10">Red/Green TDD</text>
+  <text x="598" y="180" text-anchor="middle" fill="#cbd5e1" font-family="Segoe UI,system-ui,sans-serif" font-size="10">SIRRP safety net</text>
+  <text x="598" y="196" text-anchor="middle" fill="#cbd5e1" font-family="Segoe UI,system-ui,sans-serif" font-size="10">Code Goldfish</text>
+
+  <rect x="670" y="120" width="120" height="108" rx="8" fill="#1e293b" stroke="#ef4444"/>
+  <text x="730" y="142" text-anchor="middle" fill="#fca5a5" font-family="Segoe UI,system-ui,sans-serif" font-size="12" font-weight="700">3. QA &amp; Hack</text>
+  <text x="730" y="164" text-anchor="middle" fill="#cbd5e1" font-family="Segoe UI,system-ui,sans-serif" font-size="10">Browser E2E QA</text>
+  <text x="730" y="180" text-anchor="middle" fill="#cbd5e1" font-family="Segoe UI,system-ui,sans-serif" font-size="10">Sidebar Strix</text>
+  <text x="730" y="196" text-anchor="middle" fill="#cbd5e1" font-family="Segoe UI,system-ui,sans-serif" font-size="10">PoC-only Judge</text>
+
+  <rect x="802" y="120" width="120" height="108" rx="8" fill="#1e293b" stroke="#22c55e"/>
+  <text x="862" y="142" text-anchor="middle" fill="#86efac" font-family="Segoe UI,system-ui,sans-serif" font-size="12" font-weight="700">4. Cockpit</text>
+  <text x="862" y="164" text-anchor="middle" fill="#cbd5e1" font-family="Segoe UI,system-ui,sans-serif" font-size="10">Visual Dashboard</text>
+  <text x="862" y="180" text-anchor="middle" fill="#cbd5e1" font-family="Segoe UI,system-ui,sans-serif" font-size="10">1-Click Copy</text>
+  <text x="862" y="196" text-anchor="middle" fill="#cbd5e1" font-family="Segoe UI,system-ui,sans-serif" font-size="10">Safe Backups</text>
+</svg>
