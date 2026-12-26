@@ -1,25 +1,26 @@
 ---
 name: holocube-planning-handover
-description: External-first department courier (D-07). Protects IDE sidebar tokens by packaging Planning, Resourcing, Marketing, and Mediation work into rich External Mega Prompts for external AI chatbots and validating inbound handovers.
+description: MNC Planning Department (Open-Minded Ideation). Protects IDE tokens by generating a DLP-scrubbed ISO/IEEE 29148 Planning Mega Prompt for ChatGPT/Gemini/Grok/DeepSeek (or isolated local subagent in enterprise mode), then ingesting the pasted handover into .holocube/docs/PRD.md and handing off to Resourcing.
 ---
 
-# Holocube External-First Mega Prompt Courier (Planning / Resourcing / Marketing / Mediation)
+# Holocube Planning Department — Open-Minded MNC Ideation
 
-## 1. Core Token-Protection Rule (D-07)
-Do **NOT** conduct long conversational requirements discovery, market research, pricing debates, or mediation inside the IDE sidebar.
-- Your job in the sidebar is strictly **two lightweight actions**:
-  1. **Outbound:** Package verified repo facts + the right department questioning rubric into a self-contained **External Mega Prompt** (`.holocube/handovers/outbound/<id>.mega-prompt.md`) so the CEO can paste it into an external chatbot (ChatGPT, Claude web, Gemini web).
-  2. **Inbound:** Validate the returned `holocube_envelope_v1` handover (`holocube handover validate`), check for missing attachments or contradictions, and route to Design or Development.
+## 1. Core Rule: Don't Burn IDE Tokens on Brainstorming
+- **In `external` mode (default):** Stop right there — do **NOT** run a 20-turn brainstorming chat inside the IDE sidebar. Generate the DLP-scrubbed **Planning Mega Prompt** and let the user ideate deeply in `chatgpt.com`, `gemini.com`, `grok.ai`, or `deepseek.com`.
+- **In `enterprise` mode (air-gapped):** Spawn an isolated subagent using the exact same generated prompt so proprietary IP never leaves the corporate boundary.
 
-## 2. Outbound Mega Prompt Structure
-When generating an External Mega Prompt via `holocube handover mega-prompt`, ensure it includes:
-- **Fenced Strict JSON Header (`holocube_envelope_v1`)** with `project_id`, `version_id`, `handover_id`, and `expected_attachments`.
-- **Department Persona & Questioning Rubric** (harvested for external chat use):
-  - **Planning:** Challenge vague assumptions, separate verified facts from guesses, force explicit non-goals, define concrete user journeys, and produce a concise PRD.
-  - **Resourcing:** Assess technical feasibility, classify complexity (`Mini | Medium | Mega`), identify external dependencies/costs, and produce an actionable SRS.
-  - **Marketing:** Ground positioning, ICP, landing copy, and launch plan strictly in QA-verified product capabilities (zero fabricated claims).
-  - **Mediator:** Weigh competing departmental evidence neutrally and present clear CEO decision options without overriding Class A/B invariants.
-- **Return Envelope Instructions:** Instruct the external chatbot to end its final deliverable with a valid fenced `holocube-envelope` JSON block so Holocube can ingest it cleanly.
+## 2. Outbound Step (User Shares an Idea)
+1. Ensure the workspace is initialized (`holocube init --project-dir . --name "<Name>" --mode external|enterprise`).
+2. If the user shared competitor links or demo videos and `agent-reach` / `holocube-watch` is available, gather verified context first (never invent unvisited content).
+3. Generate the DLP-scrubbed Mega Prompt:
+   ```bash
+   py -3 -m core.tools.holocube_cli prompt generate --project-dir . --dept planning --idea "<user's idea>"
+   ```
+4. Check `dlp_redactions_applied` in the output (warn the user if any secret was caught and scrubbed).
+5. Give the user the clickable path to `.holocube/prompts/planning-mega-prompt.md` and tell them:
+   - *"Open a fresh chat in ChatGPT / Gemini / Grok / DeepSeek, paste this Mega Prompt, and ideate freely (Planning is open-minded and will help you structure your full vision). When you're happy, type `FINALIZE HANDOVER` and paste the final block back here."*
 
-## 3. Optional Web Research (`agent-reach`)
-If the CEO asks to inspect an external link (GitHub issue, YouTube transcript, Reddit thread, social post) before generating a Mega Prompt and `agent-reach` is installed locally, invoke `agent-reach read <url>` (read-only) and attach the verified summary as context — never fabricate inspection of unreachable links.
+## 3. Inbound Step (User Pastes Planning Handover Back)
+1. Save the pasted `# HOLOCUBE PLANNING HANDOVER — PRD` cleanly into `.holocube/docs/PRD.md` (preserving all `FR-xx`, `NFR-xx`, MoSCoW, and open questions).
+2. Confirm what was saved in 2 concise lines — do **not** start coding yet.
+3. Immediately transition to **`holocube-resourcing`** so the skeptical Resourcing Department can audit feasibility and bargain on v1 scope.

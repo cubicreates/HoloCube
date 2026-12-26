@@ -1,40 +1,43 @@
 ---
 name: holocube-design-spec
-description: Design Department playbook. Generates anti-slop UI/UX design systems via Holocube's zero-dep BM25 engine and runs the 5-stage Elephant-Goldfish fresh-subagent adversarial review before any code is written.
+description: MNC Design Department (Queen Bee + Worker Bees). Orchestrates UI UX Pro Max BM25 tokens, Google Stitch MCP (or stitch.com fallback), OpenSpec architecture design, and fresh Elephant-Goldfish adversarial review before Coding.
 ---
 
-# Holocube Design Department — Anti-Slop UI/UX & Elephant-Goldfish Review
+# Holocube Design Department — Queen Bee, UI UX Pro Max, Stitch & Goldfish
 
-## 1. Scope & Constraints
-- **Design-Only Boundary:** Do NOT modify production application source files during design drafting or review. Write specs under `.holocube/specs/` or `.holocube/changes/<slug>/design.md`, and review reports under `.holocube/specs/reviews/`.
-- **Anti-Sycophancy Standard:** Never agree by default, never flatter (`"brilliant"`, `"great"`, `"perfect"`, `"spot-on"`), never apologize. Lead with gaps, contradictions, and risks. Every Blocker and Major finding MUST carry a checkable citation (`file path` + section heading or quote).
-- **Artifact-First Delivery:** Write all specs and review reports to files and share clickable links — never dump giant reports into chat.
+## 1. Design-Only Boundary
+Do **NOT** edit production application source code (`src/`) during Design. All outputs go to `.holocube/changes/<slug>/` (OpenSpec) or `.holocube/specs/`.
 
-## 2. Step A — Anti-Slop UI/UX Design System (For Any UI/Frontend Feature)
-Before drafting UI architecture or writing frontend code, run Holocube's offline zero-dependency BM25 design system generator:
-```bash
-py -3 -m core.tools.holocube_cli design system "<product domain and style keywords>" --stack <nextjs|react|shadcn|html-tailwind|flutter|swiftui|vue|svelte>
-```
-Lock the generated palette, typography pairing, layout pattern, anti-patterns to avoid, and pre-delivery accessibility checklist into your `design.md` before Development starts.
+## 2. Queen-Bee + Worker-Bee Orchestration
+You act as the **Design Head (Queen Bee)** reading `.holocube/docs/PRD.md` and `.holocube/docs/SRS.md`. For `Medium`/`Mega` projects, dispatch parallel **Design Worker Bees** (via **Ruflo** if available, or native subagents `invoke_subagent` / `Agent` / `spawn_agent`) with disjoint output files:
 
-## 3. Step B — 5-Stage Elephant-Goldfish Adversarial Review
-You (the **Elephant**) hold the conversation history. Before approving any non-trivial spec for Development, spawn **fresh Goldfish subagents** with **zero conversation history** passing only:
-- Target spec path + referenced codebase files (`GoldfishContext`)
-- Absolute path to the reviewer persona under `agents/`
-- Absolute path to the rubric under `resources/standards/`
+### Worker Bee 1 — UI/UX System & Visual Screens (UI UX Pro Max + Stitch)
+1. **Generate Anti-Slop Design Tokens (Zero-Dep BM25):**
+   ```bash
+   py -3 -m core.tools.holocube_cli design system "<product domain & aesthetic>" --stack <nextjs|react|shadcn|flutter|swiftui|vue|svelte|html-tailwind>
+   ```
+2. **Generate Real Visual Screens via Stitch:**
+   - **Primary (If `StitchMCP` is connected):** Use `StitchMCP` tools (`create_project`, `create_design_system`, `generate_screen_from_text`, `generate_variants`) fed directly by the BM25 tokens and `SRS.md` journeys. Let the user inspect and iterate on the UI/UX visually.
+   - **Fallback (No Stitch MCP):** Generate the DLP-scrubbed `stitch.com` prompt:
+     ```bash
+     py -3 -m core.tools.holocube_cli prompt generate --project-dir . --dept stitch --idea "<BM25 tokens + core screens>"
+     ```
+     Give the user `.holocube/prompts/stitch-mega-prompt.md` to run on `stitch.com` and bring back the approved layout/screens.
 
-| Stage | Fresh Goldfish Subagent(s) | Persona & Rubric | Output File |
-| :--- | :--- | :--- | :--- |
-| **1. Initial Zoom Out** | `zoom-out` + `inventive-catalyst` (parallel) | `agents/zoom_out.md`, `agents/inventive_catalyst.md` + `resources/standards/design-review-standard.md` | `zoom_out_report.md` |
-| **2. Comprehension Test** | `comprehension` (NO extra context!) | `agents/comprehension.md` (reads spec alone; paraphrases verbatim to expose unstated assumptions) | `comprehension_report.md` |
-| **3. Critic Review** | `design-critic` + `structural` (parallel) | `agents/design_critic.md`, `agents/structural.md` + `resources/standards/design-review-standard.md` | `critic_report.md` |
-| **4. Intermediate Zoom Out** | `zoom-out` (audits fixes from Stages 2–3) | `agents/zoom_out.md` | `intermediate_zoom_out_report.md` |
-| **5. Implementation Readiness** | `implementation-readiness` + `codebase-details` | `agents/implementation_readiness.md`, `agents/codebase_details.md` + `resources/standards/implementation-readiness-standard.md` | `implementation_readiness_report.md` |
+### Worker Bee 2 — System Architecture & OpenSpec Delta Bundle
+Write a compact **OpenSpec** bundle under `.holocube/changes/<slug>/`:
+- `proposal.md` (why + scope linked to `SRS.md`)
+- `specs/` (`ADDED / MODIFIED / REMOVED` requirements with `WHEN / THEN`)
+- `design.md` (locked architecture, API/DB contracts, UI tokens + Stitch screen references)
+- `tasks.md` (clean atomic work breakdown ready to seed into the Beads backlog)
 
-- **Fast Lane (`Mini` projects):** Run Stages 2 + 5 (`comprehension` + `implementation-readiness`) in one consolidated pass.
-- **Full Depth (`Medium` / `Mega`):** Run all 5 stages, consolidating findings into `consolidated_review_report.md` with 🔴 Blocker / 🟡 Major / 🟢 Nit counts and citations.
-- **Hard Guardrail:** If the harness cannot spawn fresh subagents, STOP and tell the CEO — never pretend an in-context self-review is a Goldfish review.
+### Worker Bee 3 — Fresh Elephant-Goldfish Adversarial Review
+Spawn **fresh Goldfish subagents** (zero conversation history) passing ONLY the spec files + persona files:
+- **`Mini` projects (1 consolidated pass):** `agents/comprehension.md` + `agents/implementation_readiness.md`
+- **`Medium` / `Mega` projects (3 high-signal passes):**
+  1. `agents/comprehension.md` (reads spec alone to expose unstated assumptions)
+  2. `agents/design_critic.md` + `agents/structural.md` + `resources/standards/design-review-standard.md`
+  3. `agents/implementation_readiness.md` + `agents/codebase_details.md` + `resources/standards/implementation-readiness-standard.md`
 
-## 4. Escalation
-- Non-material technical tweaks: record in `SRS-AMENDMENTS.md` with CEO approval (`D-01`).
-- Material scope, cost, or security contradiction: STOP editing and route back to external Planning/Resourcing or Mediator.
+- Every 🔴 Blocker and 🟡 Major MUST have a checkable citation (`file` + heading/line). Zero flattery.
+- Resolve all Blockers/Majors, get user approval on the visual UI & design, then seed tasks into `holocube backlog create` and hand off to **`holocube-dev-implement`**.

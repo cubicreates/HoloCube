@@ -143,6 +143,24 @@ def test_cli_prompt_dlp_and_enterprise_mode() -> None:
         written = Path(gen["data"]["prompt_path"]).read_text(encoding="utf-8")
         assert "sk-secret1234567890abcdef" not in written
         assert "ENTERPRISE AIR-GAP NOTICE" in written
+        assert "ISO/IEC/IEEE 29148" in written
+        assert "HOLOCUBE PLANNING HANDOVER — PRD" in written
+
+        # Create PRD.md and verify Resourcing auto-attaches it and includes MNC Bargaining + TELOS + FMEA
+        prd_path = Path(td) / ".holocube" / "docs" / "PRD.md"
+        prd_path.write_text("# PRD\nBuild an artificial sun.\n", encoding="utf-8")
+        rc, res_gen = _run_cli("prompt", "generate", "--project-dir", td, "--dept", "resourcing")
+        assert rc == 0 and ".holocube/docs/PRD.md" in res_gen["data"]["attachments"]
+        res_text = Path(res_gen["data"]["prompt_path"]).read_text(encoding="utf-8")
+        assert "MNC Bargaining Rule" in res_text
+        assert "TELOS Feasibility" in res_text
+        assert "FMEA Risk Register" in res_text
+
+        # Verify Stitch fallback prompt generates cleanly
+        rc, st_gen = _run_cli("prompt", "generate", "--project-dir", td, "--dept", "stitch", "--idea", "Clean dark telemetry UI")
+        assert rc == 0 and st_gen["data"]["dlp_clean"] is True
+        st_text = Path(st_gen["data"]["prompt_path"]).read_text(encoding="utf-8")
+        assert "Zero Generic AI Slop" in st_text
 
 
 def test_cli_design_and_doctor() -> None:
@@ -169,10 +187,83 @@ def test_plugin_manifests_and_skills_integrity() -> None:
     assert (REPO_ROOT / "hooks" / "session-start").is_file()
 
     skills_dir = REPO_ROOT / "skills"
+    found_skills: set[str] = set()
     for d in skills_dir.iterdir():
         if d.is_dir():
-            assert (d / "SKILL.md").is_file(), f"Orphan skill folder missing SKILL.md: {d.name}"
+            skill_md = d / "SKILL.md"
+            assert skill_md.is_file(), f"Orphan skill folder missing SKILL.md: {d.name}"
             assert not (d / "skill.json").exists(), f"Legacy proprietary skill.json still present in {d.name}"
+            text = skill_md.read_text(encoding="utf-8")
+            assert text.startswith("---\nname:"), f"Missing YAML frontmatter in {d.name}/SKILL.md"
+            found_skills.add(d.name)
+
+    required_departments = {
+        "using-holocube",
+        "holocube-planning-handover",
+        "holocube-resourcing",
+        "holocube-design-spec",
+        "holocube-dev-implement",
+        "holocube-qa-verify",
+        "holocube-deploy",
+        "holocube-maintenance",
+        "holocube-override",
+        "holocube-openspec",
+        "holocube-watch",
+    }
+    missing = required_departments - found_skills
+    assert not missing, f"Missing required department skills: {sorted(missing)}"
+    assert "holocube-hive" not in found_skills, "Stale holocube-hive skill should be removed"
+
+
+def test_end_to_end_mnc_sdlc_flow() -> None:
+    """Dogfood the full MNC SDLC flow: Init -> Planning -> PRD -> Resourcing -> SRS -> Design -> Stitch -> Backlog -> Compact -> Prime."""
+    with tempfile.TemporaryDirectory(prefix="hc_e2e_") as td:
+        p = Path(td)
+        rc, _ = _run_cli("init", "--project-dir", td, "--name", "SpaceX Music Player", "--mode", "external")
+        assert rc == 0
+
+        # 1. Planning Mega Prompt (with an accidental secret to verify DLP firewall)
+        rc, pl = _run_cli(
+            "prompt", "generate", "--project-dir", td, "--dept", "planning",
+            "--idea", "Offline hi-fi music player (test token ghp_1234567890abcdefghij1234567890)",
+        )
+        assert rc == 0 and "REDACT_GH_TOKEN" in pl["data"]["dlp_redactions_applied"]
+        assert "ghp_1234567890" not in Path(pl["data"]["prompt_path"]).read_text(encoding="utf-8")
+
+        # 2. Simulate user pasting Planning handover -> PRD.md saved
+        (p / ".holocube" / "docs" / "PRD.md").write_text("# HOLOCUBE PLANNING HANDOVER — PRD\nFR-01: Play FLAC\n", encoding="utf-8")
+
+        # 3. Resourcing Mega Prompt auto-attaches PRD.md
+        rc, rs = _run_cli("prompt", "generate", "--project-dir", td, "--dept", "resourcing")
+        assert rc == 0 and ".holocube/docs/PRD.md" in rs["data"]["attachments"]
+
+        # 4. Simulate user pasting Resourcing handover -> SRS.md saved + classification locked
+        (p / ".holocube" / "docs" / "SRS.md").write_text("# SRS\nAC-01: Audio output verified on real device\n", encoding="utf-8")
+        rc, _ = _run_cli("init", "--project-dir", td, "--name", "SpaceX Music Player", "--classification", "Medium")
+        assert rc == 0
+
+        # 5. Design BM25 -> Stitch fallback prompt
+        rc, ds = _run_cli("design", "system", "minimalist dark audio studio player", "--stack", "flutter")
+        assert rc == 0 and len(ds["data"]["design_system_text"]) > 100
+        rc, st = _run_cli("prompt", "generate", "--project-dir", td, "--dept", "stitch", "--idea", "Audio player screens")
+        assert rc == 0 and st["data"]["dlp_clean"] is True
+
+        # 6. Coding Beads DAG -> claim -> close -> compact -> prime
+        rc, b1 = _run_cli("backlog", "create", "--project-dir", td, "--title", "Audio engine", "--priority", "0")
+        assert rc == 0
+        b1_id = b1["data"]["task_id"]
+        rc, _ = _run_cli("backlog", "claim", "--project-dir", td, "--task-id", b1_id, "--owner", "ruflo-bee-1")
+        assert rc == 0
+        rc, _ = _run_cli("backlog", "close", "--project-dir", td, "--task-id", b1_id, "--summary", "TDD + Code Goldfish PASS")
+        assert rc == 0
+        rc, cmp = _run_cli("backlog", "compact", "--project-dir", td)
+        assert rc == 0 and cmp["data"]["compacted_this_run"] == 1
+
+        # 7. Prime sees PRD.md & SRS.md cleanly
+        rc, prm = _run_cli("prime", "--project-dir", td)
+        assert rc == 0
+        assert "PRD.md" in prm["data"]["docs_present"]
+        assert "SRS.md" in prm["data"]["docs_present"]
 
 
 def main() -> int:
@@ -184,6 +275,7 @@ def main() -> int:
         test_cli_prompt_dlp_and_enterprise_mode,
         test_cli_design_and_doctor,
         test_plugin_manifests_and_skills_integrity,
+        test_end_to_end_mnc_sdlc_flow,
     ]
     passed = 0
     for fn in tests:

@@ -1,35 +1,32 @@
 ---
 name: holocube-dev-implement
-description: Development Department playbook. Combines Beads-style task/memory priming, Red/Green TDD, Systematic Debugging, Git Worktrees, SIRRP checkpoints, and fresh Code Goldfish review before QA handover.
+description: MNC Coding Department (Queen Bee + Ruflo / Subagents + Beads + TDD + Google Elephant-Goldfish Code Review). Executes approved design tasks with disjoint file ownership, strict TDD, and fresh-context Code Goldfish diff review before QA.
 ---
 
-# Holocube Development Department — TDD, SIRRP & Code Goldfish
+# Holocube Coding Department — Queen Bee, Ruflo, Beads, TDD & Code Goldfish
 
-## 1. Start Clean (Protect Sidebar Tokens)
-1. Run `holocube prime --project-dir .` and `holocube backlog ready --project-dir .` to see only unblocked work and durable memories.
-2. Atomically claim your task: `holocube backlog claim --project-dir . --task-id <id> --owner Development`.
-3. For multi-module features (3+ files), invoke `holocube-hive` so the Development Head (Queen Bee) splits disjoint `owned_paths` slices and dispatches parallel Worker Bees safely.
-4. For risky multi-file edits or parallel work, create an isolated Git worktree (`git worktree add`) and open a SIRRP checkpoint (`holocube sirrp begin`).
+## 1. Boot Clean (Single Source of Truth)
+1. Run `py -3 -m core.tools.holocube_cli prime --project-dir .` and `backlog ready --project-dir .` to see only unblocked tasks and durable memories.
+2. Check available execution engine via `holocube doctor --project-dir .`.
 
-## 2. Red/Green TDD Discipline (Mandatory for Logic & Bugfixes)
-1. **RED:** Write a minimal failing test proving the requirement or reproducing the bug. Run it and confirm it fails for the expected reason.
-2. **GREEN:** Write the smallest, cleanest production code to make the test pass. No speculative abstractions (YAGNI).
-3. **REFACTOR:** Clean up duplication while keeping all tests green.
-4. **Systematic Debugging (On Any Unexpected Failure):**
-   - Reproduce reliably first → isolate root cause with evidence → form one falsifiable hypothesis → verify fix with a regression test. Never apply blind guess-and-check edits.
+## 2. Queen-Bee + Worker-Bee Execution (Ruflo Primary / Native Fallback)
+You are the **Coding Head (Queen Bee)**. Never let multiple workers edit the same file simultaneously:
+- **Fast Lane (1–2 files):** Claim the task (`holocube backlog claim --project-dir . --task-id <id> --owner dev-lead`) and implement directly under TDD.
+- **Swarm / Multi-Module (3+ files):**
+  - Split work into **strictly disjoint file-ownership slices** mapped to Beads task IDs.
+  - **Primary:** Dispatch Worker Bees through **Ruflo** (`ruflo` / `npx ruflo`) when installed and enabled.
+  - **Seamless Fallback:** Dispatch parallel fresh subagents (`invoke_subagent` / `Agent` / `spawn_agent`) in isolated **Git worktrees** (`git worktree add`).
+  - Each Worker Bee receives ONLY: its task spec, relevant `design.md` section, and its strict owned file paths.
 
-## 3. Code Goldfish Review (Before QA Handover)
-Before marking implementation ready for QA, you (the **Elephant**) MUST spawn **fresh Goldfish Code Reviewers** with **zero conversation history**, passing only:
-- The approved spec (`design.md` / `.holocube/changes/<slug>/`)
+## 3. Mandatory Engineering Discipline (Superpowers TDD + Debugging)
+1. **Red / Green / Refactor:** Write a failing test proving the requirement/bug → write minimal clean production code to pass → refactor while green.
+2. **Systematic Debugging:** On any failure, reproduce first → isolate root cause with evidence → test one falsifiable hypothesis → add a regression test. Never guess-and-patch blindly.
+3. **Real Proof Only:** Run the actual build & test commands and observe exit code `0`. Never claim "tests pass" without fresh execution output.
+
+## 4. Mandatory Pre-QA Gate: Google Elephant-Goldfish Code Review
+Before handing off to QA, you (the **Elephant**) MUST spawn **fresh Goldfish Code Reviewers** with **zero conversation history**, passing ONLY:
+- The approved spec (`.holocube/changes/<slug>/design.md` and `.holocube/docs/SRS.md`)
 - The exact `git diff` and changed file paths
-- Persona files:
-  - `agents/code_goldfish_reviewer.md` (bugs, edge cases, race conditions, spec-to-code drift, error handling, test quality)
-  - `agents/codebase_details.md` (build/bundle/config integration mismatches)
-- Standard: `resources/standards/code-goldfish-standard.md`
+- Personas: `agents/code_goldfish_reviewer.md` + `agents/codebase_details.md` + `resources/standards/code-goldfish-standard.md`
 
-Resolve every 🔴 Blocker and 🟡 Major finding, re-run all developer tests, and verify fresh passing output before claiming completion (`verification-before-completion`).
-
-## 4. Handover & Durable Memory
-1. Record any non-obvious architectural lesson with `holocube remember --project-dir . --key <k> --note "<fact>"`.
-2. Close completed tasks (`holocube backlog close --project-dir . --task-id <id>`) so downstream dependent tasks unblock automatically.
-3. Never self-certify as independent QA — hand off to `holocube-qa-verify`.
+Fix every 🔴 Blocker and 🟡 Major finding, re-run all developer tests, record any non-obvious architectural lesson with `holocube remember`, close completed Beads tasks (`holocube backlog close`), and hand off to **`holocube-qa-verify`**. Never self-certify as QA.
