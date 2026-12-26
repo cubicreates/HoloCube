@@ -172,6 +172,33 @@ def _redact_structured_text(text: str, ext: str) -> tuple[str, list[str]]:
     return out, sorted(set(rules_applied))
 
 
+def scrub_outbound_text(text: str) -> tuple[str, list[str]]:
+    """Deterministic DLP firewall for outbound Mega Prompts and Markdown handovers.
+
+    Redacts PEM private key blocks, cloud/API/VCS tokens, JWTs, URI credentials,
+    and sensitive key=value / JSON secret pairs before text leaves the machine.
+    """
+    rules: list[str] = []
+    out = text
+
+    if PEM_BLOCK_RE.search(out):
+        pem_full_re = re.compile(
+            r"-----BEGIN [A-Z0-9 ]*PRIVATE KEY-----[\s\S]*?-----END [A-Z0-9 ]*PRIVATE KEY-----"
+        )
+        if pem_full_re.search(out):
+            out = pem_full_re.sub("[REDACTED_BY_HOLOCUBE:REDACT_PEM_PRIVATE_KEY]", out)
+        else:
+            out = PEM_BLOCK_RE.sub("[REDACTED_BY_HOLOCUBE:REDACT_PEM_PRIVATE_KEY]", out)
+        rules.append("REDACT_PEM_PRIVATE_KEY")
+
+    out, json_rules = _redact_structured_text(out, ".json")
+    rules.extend(json_rules)
+    out, kv_rules = _redact_structured_text(out, ".env")
+    rules.extend(kv_rules)
+
+    return out, sorted(set(rules))
+
+
 def sanitize_project_tree(project_dir: Path, *, docs_only: bool = False) -> SanitizationResult:
     """Apply 5-layer secret defense over project_dir without mutating the live workspace."""
     copied_files: list[tuple[str, bytes]] = []

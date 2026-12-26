@@ -1,24 +1,25 @@
 {
   "name": "holocube",
   "displayName": "Holocube",
-  "version": "1.0.25.12.26",
-  "description": "Portable AI virtual software engineering organization: Elephant-Goldfish Design & Coding, anti-slop UI/UX engine, TDD/worktrees, Sidebar-Powered Strix Security QA, and crash-safe SIRRP governance.",
+  "version": "2.0.0",
+  "description": "MNC-grade AI virtual software engineering company: DLP-protected Planning & Resourcing Mega Prompts, Queen-Bee Design (UI UX Pro Max + Stitch) & Coding (Ruflo + Elephant-Goldfish), Paranoid Environment-First QA + Strix Security, Deployment, Maintenance, and 10-Min Emergency Override.",
   "category": "Developer Tools",
   "keywords": [
     "holocube",
     "sdlc",
     "skills",
+    "ruflo",
+    "stitch",
     "tdd",
-    "code-review",
-    "design-review",
-    "security-qa",
+    "elephant-goldfish",
+    "strix",
     "openspec",
-    "workflows"
+    "beads"
   ],
   "suggestedPrompts": [
-    "I'm new to Holocube — walk me through my first project step by step",
-    "Set up Holocube here and give me a Planning Mega Prompt for my idea",
-    "Run QA and Sidebar-Powered Strix security testing on my local app"
+    "I have a project idea — start the Planning Department and give me my Planning Mega Prompt",
+    "Run holocube doctor to verify my capabilities",
+    "Emergency override: skip SDLC and build this quick fix right now"
   ],
   "license": "MIT"
 }

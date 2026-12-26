@@ -22,7 +22,7 @@ from .errors import (
 )
 from .output import utc_now_iso
 from .paths import safe_write_bytes
-from .storage import load_project_identity
+from .project import load_project_identity
 from .strict_json import load_file_strict
 
 _KEY_RE = re.compile(r"^[a-z0-9][a-z0-9_-]{1,63}$")

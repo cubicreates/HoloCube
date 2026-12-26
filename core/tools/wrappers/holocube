@@ -4,21 +4,15 @@ set -eu
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
 TOOLS_DIR="$(cd "${SCRIPT_DIR}/.." && pwd)"
 
-if [ "${HOLOCUBE_RUNTIME:-}" != "node" ]; then
-  if command -v python3 >/dev/null 2>&1; then
-    PYTHONPATH="${TOOLS_DIR}${PYTHONPATH:+:${PYTHONPATH}}" exec python3 -m holocube_cli "$@"
-  fi
-  if command -v python >/dev/null 2>&1; then
-    PYTHONPATH="${TOOLS_DIR}${PYTHONPATH:+:${PYTHONPATH}}" exec python -m holocube_cli "$@"
-  fi
-  if command -v py >/dev/null 2>&1; then
-    PYTHONPATH="${TOOLS_DIR}${PYTHONPATH:+:${PYTHONPATH}}" exec py -3 -m holocube_cli "$@"
-  fi
+if command -v python3 >/dev/null 2>&1; then
+  PYTHONPATH="${TOOLS_DIR}${PYTHONPATH:+:${PYTHONPATH}}" exec python3 -m holocube_cli "$@"
+fi
+if command -v python >/dev/null 2>&1; then
+  PYTHONPATH="${TOOLS_DIR}${PYTHONPATH:+:${PYTHONPATH}}" exec python -m holocube_cli "$@"
+fi
+if command -v py >/dev/null 2>&1; then
+  PYTHONPATH="${TOOLS_DIR}${PYTHONPATH:+:${PYTHONPATH}}" exec py -3 -m holocube_cli "$@"
 fi
 
-if command -v node >/dev/null 2>&1; then
-  exec node "${TOOLS_DIR}/fallback_node/cli.mjs" "$@"
-fi
-
-echo "[holocube] ERROR: Neither Python 3.11+ nor Node.js LTS was found on PATH." >&2
+echo "[holocube] ERROR: Python 3.11+ was not found on PATH." >&2
 exit 30

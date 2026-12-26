@@ -2,8 +2,6 @@
   "product": "holocube",
   "repository": "holocube",
   "cli_name": "holocube",
-  "engine_version": "1.0.25.12.26",
-  "current_milestone": "M12",
-  "architecture_baseline_version": "1.0",
-  "locked_decisions": "D-00..D-25"
+  "engine_version": "2.0.0",
+  "architecture": "MNC-SDLC-Unified-Plugin"
 }

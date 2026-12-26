@@ -1,17 +1,18 @@
 {
   "name": "holocube",
-  "description": "Portable AI virtual software engineering organization: Elephant-Goldfish Design & Coding, anti-slop UI/UX engine, TDD/worktrees, Sidebar-Powered Strix Security QA, and crash-safe SIRRP governance.",
-  "version": "1.0.25.12.26",
+  "description": "MNC-grade AI virtual software engineering company: DLP-protected Planning & Resourcing Mega Prompts, Queen-Bee Design (UI UX Pro Max + Stitch) & Coding (Ruflo + Elephant-Goldfish), Paranoid Environment-First QA + Strix Security, Deployment, Maintenance, and 10-Min Emergency Override.",
+  "version": "2.0.0",
   "license": "MIT",
   "keywords": [
     "holocube",
     "sdlc",
     "skills",
+    "ruflo",
+    "stitch",
     "tdd",
-    "code-review",
-    "design-review",
-    "security-qa",
+    "elephant-goldfish",
+    "strix",
     "openspec",
-    "workflows"
+    "beads"
   ]
 }

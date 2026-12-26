@@ -1,0 +1,159 @@
+"""Clean Holocube workspace initialization and project identity loader.
+
+Replaces legacy 4-zone storage bureaucracy with a single, Git-native `.holocube/`
+workspace directory supporting both `external` (0-IDE-token browser Mega Prompts)
+and `enterprise` (air-gapped local subagent) privacy modes.
+"""
+
+from __future__ import annotations
+
+import json
+import re
+import uuid
+from pathlib import Path
+from typing import Any
+
+from .errors import (
+    CeoBrief,
+    EXIT_PRECONDITION_BLOCKED,
+    EXIT_VALIDATION_FAILED,
+    HolocubeError,
+)
+from .output import utc_now_iso
+from .paths import safe_write_bytes
+from .strict_json import load_file_strict
+
+VALID_MODES = ("external", "enterprise")
+VALID_CLASSIFICATIONS = ("TBD", "Mini", "Medium", "Mega")
+_SLUG_RE = re.compile(r"[^a-z0-9]+")
+
+
+def repo_root() -> Path:
+    """Return the Holocube plugin repository root."""
+    return Path(__file__).resolve().parents[3]
+
+
+def _slugify(name: str) -> str:
+    slug = _SLUG_RE.sub("-", name.strip().lower()).strip("-")
+    return slug[:48] or "project"
+
+
+def project_init(
+    *,
+    project_dir: str | Path,
+    name: str,
+    mode: str = "external",
+    classification: str = "TBD",
+) -> dict[str, Any]:
+    """Initialize `.holocube/` workspace metadata and standard SDLC subdirectories."""
+    if mode not in VALID_MODES:
+        raise HolocubeError(
+            error_code="INVALID_PRIVACY_MODE",
+            message=f"Invalid mode {mode!r}. Expected one of {VALID_MODES}.",
+            exit_code=EXIT_VALIDATION_FAILED,
+            ceo_brief=CeoBrief(
+                what_happened=f"Unknown privacy mode '{mode}'.",
+                why_holocube_stopped="Holocube only supports 'external' (browser Mega Prompts) or 'enterprise' (air-gapped local subagents).",
+                risk_if_ignored="Ambiguous data-handling policy.",
+                action_required="Pass --mode external or --mode enterprise.",
+            ),
+        )
+    if classification not in VALID_CLASSIFICATIONS:
+        raise HolocubeError(
+            error_code="INVALID_CLASSIFICATION",
+            message=f"Invalid classification {classification!r}. Expected one of {VALID_CLASSIFICATIONS}.",
+            exit_code=EXIT_VALIDATION_FAILED,
+            ceo_brief=CeoBrief(
+                what_happened=f"Unknown project classification '{classification}'.",
+                why_holocube_stopped="Project complexity must be TBD, Mini, Medium, or Mega.",
+                risk_if_ignored="Inconsistent SDLC rigor.",
+                action_required="Pass --classification TBD|Mini|Medium|Mega.",
+            ),
+        )
+    clean_name = name.strip()
+    if not clean_name:
+        raise HolocubeError(
+            error_code="EMPTY_PROJECT_NAME",
+            message="Project name cannot be empty.",
+            exit_code=EXIT_VALIDATION_FAILED,
+            ceo_brief=CeoBrief(
+                what_happened="Project initialization received an empty name.",
+                why_holocube_stopped="Every project requires a human-readable name.",
+                risk_if_ignored="Unnamed workspace.",
+                action_required="Pass --name '<Project Name>'.",
+            ),
+        )
+
+    pdir = Path(project_dir).resolve()
+    pdir.mkdir(parents=True, exist_ok=True)
+    hc_dir = pdir / ".holocube"
+    for sub in ("docs", "prompts", "changes", "tasks", "memory", "qa"):
+        (hc_dir / sub).mkdir(parents=True, exist_ok=True)
+
+    proj_file = hc_dir / "project.json"
+    if proj_file.is_file():
+        existing = load_file_strict(proj_file)
+        existing["mode"] = mode
+        if classification != "TBD":
+            existing["classification"] = classification
+        existing["updated_utc"] = utc_now_iso()
+        safe_write_bytes(
+            proj_file,
+            (json.dumps(existing, indent=2, ensure_ascii=False) + "\n").encode("utf-8"),
+            [hc_dir],
+        )
+        return {"project_dir": str(pdir), "created": False, "project": existing}
+
+    now = utc_now_iso()
+    meta: dict[str, Any] = {
+        "schema_version": "2.0",
+        "project_id": f"hc_{uuid.uuid4().hex[:12]}",
+        "project_name": clean_name,
+        "project_slug": _slugify(clean_name),
+        "version_id": "v1",
+        "mode": mode,
+        "classification": classification,
+        "created_utc": now,
+        "updated_utc": now,
+    }
+    safe_write_bytes(
+        proj_file,
+        (json.dumps(meta, indent=2, ensure_ascii=False) + "\n").encode("utf-8"),
+        [hc_dir],
+    )
+    return {"project_dir": str(pdir), "created": True, "project": meta}
+
+
+def load_project_identity(project_dir: str | Path) -> tuple[Path, dict[str, Any]]:
+    """Load and validate `.holocube/project.json` from a workspace directory."""
+    pdir = Path(project_dir).resolve()
+    proj_file = pdir / ".holocube" / "project.json"
+    if not proj_file.is_file():
+        raise HolocubeError(
+            error_code="PROJECT_NOT_INITIALIZED",
+            message=f"Holocube workspace not initialized at '{pdir}'.",
+            exit_code=EXIT_PRECONDITION_BLOCKED,
+            ceo_brief=CeoBrief(
+                what_happened=f"No .holocube/project.json found in '{pdir}'.",
+                why_holocube_stopped="Workspace commands require an initialized Holocube project.",
+                risk_if_ignored="Orphaned tasks or prompts outside a project.",
+                action_required="Run `holocube init --project-dir . --name \"MyApp\"` first.",
+            ),
+        )
+    meta = load_file_strict(proj_file)
+    for req in ("project_id", "project_slug", "version_id"):
+        if not isinstance(meta.get(req), str) or not meta[req].strip():
+            raise HolocubeError(
+                error_code="INVALID_PROJECT_METADATA",
+                message=f"Missing or invalid required field '{req}' in .holocube/project.json.",
+                exit_code=EXIT_VALIDATION_FAILED,
+                ceo_brief=CeoBrief(
+                    what_happened="Project metadata file is missing required identity fields.",
+                    why_holocube_stopped="Refusing to operate on corrupted project metadata.",
+                    risk_if_ignored="Broken task graph or prompt attribution.",
+                    action_required="Re-run `holocube init` or repair .holocube/project.json.",
+                ),
+            )
+    meta.setdefault("mode", "external")
+    meta.setdefault("classification", "TBD")
+    return pdir, meta
