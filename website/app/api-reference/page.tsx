@@ -3,9 +3,9 @@ import Link from "next/link";
 import { ApiReferenceClient } from "@/components/ApiReferenceClient";
 
 export const metadata: Metadata = {
-  title: "API & CLI Reference — Holocube v1.0.25.12.26",
+  title: "API & CLI Reference — Holocube v2.0",
   description:
-    "Complete developer CLI, JSON output envelope, and exit-code reference for Holocube v1.0.25.12.26.",
+    "Complete developer CLI, JSON output envelope, and exit-code reference for Holocube v2.0 (Python 3.11+ stdlib only).",
 };
 
 export default function ApiReferencePage() {
@@ -25,10 +25,10 @@ export default function ApiReferencePage() {
           </div>
 
           <h1 className="font-display text-display-lg-mobile md:text-headline-lg text-on-surface">
-            Developer API &amp; CLI Reference
+            Developer API &amp; CLI Reference (v2.0)
           </h1>
           <p className="font-body text-body-lg text-on-surface-variant max-w-3xl">
-            Every Holocube command runs on <span className="text-on-surface font-medium">Python 3.11+ standard library only</span> (zero third-party packages), validates strictly against <code className="font-mono text-mono-sm text-accent">core/schemas/cli-contract.json</code>, and emits deterministic JSON with <code className="font-mono text-mono-sm text-accent">--json</code>.
+            Every Holocube v2.0 command runs on <span className="text-on-surface font-medium">Python 3.11+ standard library only</span> (zero third-party packages), rejects duplicate JSON keys fail-closed, and emits deterministic machine-readable JSON with <code className="font-mono text-mono-sm text-accent">--json</code>.
           </p>
         </div>
 

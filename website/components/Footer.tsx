@@ -37,7 +37,7 @@ export function Footer() {
             </span>
           </div>
           <span className="inline-flex items-center px-3 py-1 rounded-full bg-surface-container border border-outline font-mono text-mono-sm text-on-surface-variant w-fit">
-            Version 1.0.25.12.26 · MIT License · Python 3.11+ Zero Dependencies
+            Version 2.0.0 · MIT License · Python 3.11+ Zero Dependencies
           </span>
         </div>
 
@@ -58,14 +58,12 @@ export function Footer() {
           >
             Cubicreates
           </a>
-          <a
-            href="https://github.com/cubicreates/HoloCube/blob/main/docs/START-HERE.md"
-            target="_blank"
-            rel="noopener noreferrer"
+          <Link
+            href="/tutorial"
             className="font-label text-label-lg text-on-surface-variant hover:text-on-surface transition-colors duration-state-change ease-state-change"
           >
-            5-Min Start Guide
-          </a>
+            Line-by-Line Tutorial
+          </Link>
           <Link
             href="/api-reference"
             className="font-label text-label-lg text-on-surface-variant hover:text-on-surface transition-colors duration-state-change ease-state-change"

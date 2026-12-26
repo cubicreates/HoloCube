@@ -245,14 +245,14 @@ export function InstallTabs() {
             <div className="flex flex-col justify-between gap-gutter-sm p-gutter-md rounded bg-surface border border-outline">
               <div className="flex flex-col gap-gutter-sm">
                 <span className="font-mono text-mono-sm text-accent">STEP 03</span>
-                <h3 className="font-title text-title-lg text-on-surface">Open CEO Cockpit</h3>
-                <p className="font-body text-body-sm text-on-surface-variant">Loopback-only HTML dashboard:</p>
+                <h3 className="font-title text-title-lg text-on-surface">Verify All 12 Capabilities</h3>
+                <p className="font-body text-body-sm text-on-surface-variant">Unified Capability Broker check:</p>
               </div>
               <div className="flex items-center justify-between gap-gutter-sm p-2 rounded-sm bg-surface-container border border-outline min-w-0">
                 <code className="font-mono text-mono-sm text-on-surface truncate min-w-0">
-                  py -3 -m core.tools.holocube_cli dashboard serve --port 8765
+                  py -3 -m core.tools.holocube_cli doctor --project-dir .
                 </code>
-                <CopyButton text="py -3 -m core.tools.holocube_cli dashboard serve --port 8765" compact />
+                <CopyButton text="py -3 -m core.tools.holocube_cli doctor --project-dir ." compact />
               </div>
             </div>
           </div>

@@ -36,7 +36,7 @@ export function Navbar() {
             role="status"
             className="hidden sm:inline-flex items-center px-2.5 py-0.5 rounded-full bg-surface-container border border-outline font-mono text-mono-sm text-on-surface-variant"
           >
-            v1.0.25.12.26
+            v2.0.0
           </span>
         </Link>
 
@@ -48,16 +48,16 @@ export function Navbar() {
             Install
           </Link>
           <Link
-            href="/#start"
+            href="/tutorial"
             className="font-label text-label-lg text-on-surface-variant hover:text-on-surface transition-colors duration-state-change ease-state-change"
           >
-            How to Start
+            Tutorial
           </Link>
           <Link
             href="/#features"
             className="font-label text-label-lg text-on-surface-variant hover:text-on-surface transition-colors duration-state-change ease-state-change"
           >
-            Features
+            Architecture
           </Link>
           <Link
             href="/api-reference"
@@ -120,18 +120,18 @@ export function Navbar() {
             Install
           </Link>
           <Link
-            href="/#start"
+            href="/tutorial"
             onClick={() => setMenuOpen(false)}
             className="px-3 py-2.5 rounded-sm font-label text-label-lg text-on-surface hover:bg-surface-container transition-colors"
           >
-            How to Start
+            Line-by-Line Tutorial
           </Link>
           <Link
             href="/#features"
             onClick={() => setMenuOpen(false)}
             className="px-3 py-2.5 rounded-sm font-label text-label-lg text-on-surface hover:bg-surface-container transition-colors"
           >
-            Features
+            Architecture
           </Link>
           <Link
             href="/api-reference"
@@ -141,7 +141,7 @@ export function Navbar() {
             API Reference
           </Link>
           <div className="pt-2 mt-1 border-t border-outline flex items-center justify-between px-3">
-            <span className="font-mono text-mono-sm text-on-surface-variant">v1.0.25.12.26</span>
+            <span className="font-mono text-mono-sm text-on-surface-variant">v2.0.0</span>
             <span className="font-mono text-mono-sm text-on-surface-variant">MIT Open Source</span>
           </div>
         </nav>
