@@ -1282,6 +1282,68 @@
           "description": "Serve the live CEO cockpit strictly on loopback (127.0.0.1)."
         }
       }
+    },
+    "hive": {
+      "implemented_in_milestone": "M13",
+      "currently_implemented": true,
+      "tier0_node_supported": false,
+      "mutates_state": true,
+      "idempotent": false,
+      "retry_class": "Retry-After-Inspection",
+      "requires_sirrp": false,
+      "description": "Queen-Bee hierarchical swarm coordinator with disjoint file-ownership locks and 3-tier execution routing.",
+      "subcommands": {
+        "route": {
+          "tier0_node_supported": false,
+          "mutates_state": false,
+          "idempotent": true,
+          "retry_class": "Retry-Safe",
+          "requires_sirrp": false,
+          "description": "Deterministic 3-tier execution router (tier1_deterministic, tier2_fast_scout, tier3_frontier)."
+        },
+        "plan": {
+          "tier0_node_supported": false,
+          "mutates_state": true,
+          "idempotent": false,
+          "retry_class": "Retry-After-Inspection",
+          "requires_sirrp": false,
+          "description": "Create a Queen-Bee Hive plan validating disjoint owned_paths across worker slices."
+        },
+        "assign": {
+          "tier0_node_supported": false,
+          "mutates_state": true,
+          "idempotent": false,
+          "retry_class": "Retry-After-Inspection",
+          "requires_sirrp": false,
+          "description": "Atomically assign a READY Hive slice to a Worker Bee subagent."
+        },
+        "complete-slice": {
+          "tier0_node_supported": false,
+          "mutates_state": true,
+          "idempotent": true,
+          "retry_class": "Retry-Safe",
+          "requires_sirrp": false,
+          "description": "Complete a Worker Bee slice after verifying all changed files stayed inside owned_paths."
+        },
+        "status": {
+          "tier0_node_supported": false,
+          "mutates_state": false,
+          "idempotent": true,
+          "retry_class": "Retry-Safe",
+          "requires_sirrp": false,
+          "description": "Inspect active Queen-Bee Hives and slice progress."
+        }
+      }
+    },
+    "distill": {
+      "implemented_in_milestone": "M13",
+      "currently_implemented": true,
+      "tier0_node_supported": false,
+      "mutates_state": true,
+      "idempotent": true,
+      "retry_class": "Retry-Safe",
+      "requires_sirrp": false,
+      "description": "4-step memory distillation (RETRIEVE -> JUDGE -> DISTILL -> CONSOLIDATE) and closed-task compaction."
     }
   }
 }

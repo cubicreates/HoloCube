@@ -8,7 +8,8 @@ description: Development Department playbook. Combines Beads-style task/memory p
 ## 1. Start Clean (Protect Sidebar Tokens)
 1. Run `holocube prime --project-dir .` and `holocube backlog ready --project-dir .` to see only unblocked work and durable memories.
 2. Atomically claim your task: `holocube backlog claim --project-dir . --task-id <id> --owner Development`.
-3. For risky multi-file edits or parallel work, create an isolated Git worktree (`git worktree add`) and open a SIRRP checkpoint (`holocube sirrp begin`).
+3. For multi-module features (3+ files), invoke `holocube-hive` so the Development Head (Queen Bee) splits disjoint `owned_paths` slices and dispatches parallel Worker Bees safely.
+4. For risky multi-file edits or parallel work, create an isolated Git worktree (`git worktree add`) and open a SIRRP checkpoint (`holocube sirrp begin`).
 
 ## 2. Red/Green TDD Discipline (Mandatory for Logic & Bugfixes)
 1. **RED:** Write a minimal failing test proving the requirement or reproducing the bug. Run it and confirm it fails for the expected reason.

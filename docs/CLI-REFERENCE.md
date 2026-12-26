@@ -29,6 +29,8 @@ Invoke via `holocube <command>` (when wrappers are on `PATH`) or `py -3 -m core.
 | `recall [--key <slug>]` | Recall one or all durable project memories. |
 | `dashboard export --output <file.html>` | Export an offline, XSS-safe single-file HTML CEO & QA cockpit. |
 | `dashboard serve [--port 8765]` | Serve the live CEO & QA cockpit strictly on loopback (`127.0.0.1`). |
+| `hive route \| plan \| assign \| complete-slice \| status` | Queen-Bee hierarchical swarm coordinator with disjoint `owned_paths` locking and 3-tier execution routing (`M13`). |
+| `distill --project-dir .` | 4-step memory distillation (`RETRIEVE -> JUDGE -> DISTILL -> CONSOLIDATE`) and closed-task compaction (`M13`). |
 
 ---
 

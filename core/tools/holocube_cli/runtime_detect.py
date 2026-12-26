@@ -152,5 +152,7 @@ def detect_runtimes(manifest_path: Path) -> dict[str, Any]:
             "agent_browser": {"installed": bool(shutil.which("agent-browser")), "executable": shutil.which("agent-browser")},
             "docker": {"installed": bool(shutil.which("docker")), "executable": shutil.which("docker")},
             "uv": {"installed": bool(shutil.which("uv")), "executable": shutil.which("uv")},
+            "ffmpeg": {"installed": bool(shutil.which("ffmpeg")), "executable": shutil.which("ffmpeg")},
+            "yt_dlp": {"installed": bool(shutil.which("yt-dlp")), "executable": shutil.which("yt-dlp")},
         },
     }

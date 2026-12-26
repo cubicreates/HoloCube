@@ -2,6 +2,13 @@
 
 All notable engineering milestones for **Holocube (`holocube`)** are documented in this file.
 
+## [1.0.25.12.26 / M13] — Queen-Bee Hive Coordinator, 3-Tier Router, 4-Step Memory Distillation & Video Vision
+- Implemented native zero-dependency Queen-Bee Hierarchical Hive coordinator (`core/tools/holocube_cli/hive_ops.py`: `holocube hive route|plan|assign|complete-slice|status`) with automatic Fast Lane vs. Hive Mode classification, disjoint `owned_paths` collision blocking, and strict worker edit boundary enforcement.
+- Added 4-step memory distillation (`holocube distill`: `RETRIEVE -> JUDGE -> DISTILL -> CONSOLIDATE`) promoting durable close-notes from closed backlog tasks into `.holocube/memory/` and compacting closed tasks.
+- Authored `skills/holocube-hive/SKILL.md` and `skills/holocube-watch/SKILL.md` (token-disciplined video & screen-recording vision with untrusted-evidence guardrails), plus read-only `ffmpeg` and `yt-dlp` probes in `runtime_detect.py`.
+- Upgraded local CEO Cockpit (`dashboard_ops.py`) with the **Queen-Bee Hives & Mission Control** autonomy dial and 1-click "Take Back Control" prompt.
+- Added M13 conformance suite (`tests/run_m13_conformance.py`).
+
 ## [1.0.25.12.26] — M12: Rich External Mega Prompts, Stack Strix Playbooks, Optional Tool Probes & Local CEO Cockpit
 - Upgraded `handover mega-prompt` with department-specific External Chatbot questioning rubrics (`core/templates/mega-prompts/{planning,resourcing,marketing,mediator}.md`) and mandatory return-envelope instructions.
 - Added `holocube handover parse-inbound --reply-file <md>` to extract and strictly validate fenced `holocube_envelope_v1` JSON blocks from pasted external chatbot replies (rejecting cross-project envelopes and malformed JSON fail-closed).

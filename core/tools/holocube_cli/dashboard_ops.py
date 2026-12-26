@@ -60,6 +60,34 @@ def _collect_dashboard_data(project_dir: str | Path) -> dict[str, Any]:
     if qa_dir.is_dir():
         qa_reports = sorted(p.name for p in qa_dir.iterdir() if p.is_file())
 
+    active_hives: list[dict[str, Any]] = []
+    hive_dir = pdir / ".holocube" / "hive"
+    if hive_dir.is_dir():
+        for fp in sorted(hive_dir.glob("*.json")):
+            try:
+                hv = load_file_strict(fp)
+                done_cnt = sum(1 for s in hv.get("slices", []) if s.get("status") == "COMPLETED")
+                active_hives.append(
+                    {
+                        "hive_id": hv.get("hive_id", fp.stem),
+                        "queen": hv.get("queen_department", "Development"),
+                        "mode": hv.get("execution_mode", "HIVE_PARALLEL"),
+                        "status": hv.get("status", "ACTIVE"),
+                        "progress": f"{done_cnt}/{len(hv.get('slices', []))}",
+                        "goal": hv.get("goal", ""),
+                    }
+                )
+            except Exception:
+                continue
+
+    guard_mode = "Standard"
+    guard_file = pdir / ".holocube" / "guard" / "state.json"
+    if guard_file.is_file():
+        try:
+            guard_mode = str(load_file_strict(guard_file).get("approval_mode", "Standard"))
+        except Exception:
+            pass
+
     return {
         "generated_utc": utc_now_iso(),
         "project_dir": str(pdir),
@@ -68,6 +96,8 @@ def _collect_dashboard_data(project_dir: str | Path) -> dict[str, Any]:
         "mega_prompts": mega_prompts,
         "secops_incidents": secops_incidents,
         "qa_reports": qa_reports,
+        "active_hives": active_hives,
+        "guard_mode": guard_mode,
     }
 
 
@@ -109,6 +139,13 @@ def render_dashboard_html(*, project_dir: str | Path) -> str:
     qa_html = _li(
         [f'<li><code>.holocube/qa/{esc(r)}</code></li>' for r in data["qa_reports"]],
         "No QA reports generated yet.",
+    )
+    hives_html = _li(
+        [
+            f'<li><span class="badge">{esc(str(h["queen"]))}</span> <code>{esc(str(h["hive_id"]))}</code> ({esc(str(h["mode"]))} · {esc(str(h["progress"]))}) — {esc(str(h["goal"]))}</li>'
+            for h in data["active_hives"]
+        ],
+        "No active Queen-Bee Hives.",
     )
 
     mp_cards = []
@@ -169,6 +206,7 @@ def render_dashboard_html(*, project_dir: str | Path) -> str:
   <section class="card"><h2>Active OpenSpec Changes</h2><ul>{changes_html}</ul></section>
   <section class="card"><h2>Durable Project Memories</h2><ul>{mem_html}</ul></section>
   <section class="card"><h2>QA Reports &amp; SecOps Posture</h2><ul>{qa_html}</ul><hr style="border-color:var(--border);margin:10px 0;"><ul>{sec_html}</ul></section>
+  <section class="card"><h2>Queen-Bee Hives &amp; Mission Control</h2><div style="margin-bottom:8px;">Autonomy Mode: <span class="badge warn">{esc(str(data["guard_mode"]))}</span> <button style="margin-left:8px;padding:3px 8px;font-size:0.75rem;" onclick="copyText('Pause all active workflows and set Holocube guard mode back to Standard (Take Back Control).')">Copy Take Back Control</button></div><ul>{hives_html}</ul></section>
 </div>
 <section class="card" style="margin-top:16px;">
   <h2>Quick Prompts for Beginners (1-Click Copy &amp; Paste Into Your AI Sidebar)</h2>

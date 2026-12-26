@@ -33,7 +33,15 @@ from .deploy_ops import (
     deploy_readiness,
 )
 from .design_ops import design_system_generate, list_supported_stacks
+from .hive_ops import (
+    hive_assign,
+    hive_complete_slice,
+    hive_plan,
+    hive_route,
+    hive_status,
+)
 from .task_memory import (
+    memory_distill,
     memory_recall,
     memory_remember,
     project_prime,
@@ -909,6 +917,42 @@ def main(argv: list[str] | None = None) -> int:
     p_dsrv.add_argument("--project-dir", default=".")
     p_dsrv.add_argument("--host", default="127.0.0.1")
     p_dsrv.add_argument("--port", type=int, default=8765)
+
+    # M13: hive (Queen-Bee hierarchical coordinator & 3-tier router)
+    p_hv = sub.add_parser("hive", help="Queen-Bee hierarchical swarm coordinator & 3-tier execution router")
+    hv_sub = p_hv.add_subparsers(dest="subcommand", required=True)
+
+    p_hrt = hv_sub.add_parser("route", help="Deterministic 3-tier execution router")
+    p_hrt.add_argument("--task", required=True)
+    p_hrt.add_argument("--files", type=int, default=1)
+    p_hrt.add_argument("--security-critical", action="store_true")
+
+    p_hpl = hv_sub.add_parser("plan", help="Create a Queen-Bee Hive plan with disjoint owned_paths")
+    p_hpl.add_argument("--project-dir", default=".")
+    p_hpl.add_argument("--dept", required=True)
+    p_hpl.add_argument("--goal", required=True)
+    p_hpl.add_argument("--slices-json", required=True)
+
+    p_has = hv_sub.add_parser("assign", help="Atomically assign a READY Hive slice to a Worker Bee")
+    p_has.add_argument("--project-dir", default=".")
+    p_has.add_argument("--hive-id", required=True)
+    p_has.add_argument("--slice-id", required=True)
+    p_has.add_argument("--worker-id", required=True)
+
+    p_hcm = hv_sub.add_parser("complete-slice", help="Complete a Worker Bee slice with boundary verification")
+    p_hcm.add_argument("--project-dir", default=".")
+    p_hcm.add_argument("--hive-id", required=True)
+    p_hcm.add_argument("--slice-id", required=True)
+    p_hcm.add_argument("--summary", required=True)
+    p_hcm.add_argument("--changed-file", action="append", default=[])
+
+    p_hst = hv_sub.add_parser("status", help="Inspect active Queen-Bee Hives")
+    p_hst.add_argument("--project-dir", default=".")
+    p_hst.add_argument("--hive-id", default=None)
+
+    # M13: distill (4-step memory distillation)
+    p_dst = sub.add_parser("distill", help="4-step memory distillation (RETRIEVE -> JUDGE -> DISTILL -> CONSOLIDATE)")
+    p_dst.add_argument("--project-dir", default=".")
 
     # M3: skill
     p_sk = sub.add_parser("skill", help="Reusable skills discovery, validation, loading, update, and promotion")
@@ -2051,6 +2095,58 @@ def main(argv: list[str] | None = None) -> int:
                 res = dashboard_serve(project_dir=args.project_dir, host=args.host, port=args.port)
             else:
                 raise ValueError(f"Unhandled dashboard subcommand {sc}")
+            payload = build_success_payload(
+                command=full_cmd,
+                execution_outcome="COMPLETED",
+                verification_level="INTEGRITY_VERIFIED",
+                certification_status="NOT_APPLICABLE",
+                data=res,
+            )
+        elif cmd == "hive":
+            sc = args.subcommand
+            if sc == "route":
+                res = hive_route(
+                    task_description=args.task,
+                    file_count=args.files,
+                    security_critical=bool(args.security_critical),
+                )
+            elif sc == "plan":
+                slices_raw = load_file_strict(Path(args.slices_json))
+                slices_list = slices_raw.get("slices", slices_raw) if isinstance(slices_raw, dict) else slices_raw
+                res = hive_plan(
+                    project_dir=args.project_dir,
+                    department=args.dept,
+                    goal=args.goal,
+                    slices=slices_list,
+                )
+            elif sc == "assign":
+                res = hive_assign(
+                    project_dir=args.project_dir,
+                    hive_id=args.hive_id,
+                    slice_id=args.slice_id,
+                    worker_id=args.worker_id,
+                )
+            elif sc == "complete-slice":
+                res = hive_complete_slice(
+                    project_dir=args.project_dir,
+                    hive_id=args.hive_id,
+                    slice_id=args.slice_id,
+                    summary=args.summary,
+                    changed_files=args.changed_file,
+                )
+            elif sc == "status":
+                res = hive_status(project_dir=args.project_dir, hive_id=args.hive_id)
+            else:
+                raise ValueError(f"Unhandled hive subcommand {sc}")
+            payload = build_success_payload(
+                command=full_cmd,
+                execution_outcome="COMPLETED",
+                verification_level="INTEGRITY_VERIFIED",
+                certification_status="NOT_APPLICABLE",
+                data=res,
+            )
+        elif cmd == "distill":
+            res = memory_distill(project_dir=args.project_dir)
             payload = build_success_payload(
                 command=full_cmd,
                 execution_outcome="COMPLETED",

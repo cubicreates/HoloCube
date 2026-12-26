@@ -439,6 +439,46 @@ def memory_recall(*, project_dir: str | Path, key: str | None = None) -> dict[st
     return {"count": len(items), "facts": items}
 
 
+def memory_distill(*, project_dir: str | Path) -> dict[str, Any]:
+    """4-step intelligence distillation (RETRIEVE -> JUDGE -> DISTILL -> CONSOLIDATE).
+
+    Promotes non-empty close_notes from closed backlog tasks into durable memory facts,
+    deduplicates identical notes, and compacts closed unreferenced tasks to keep `prime` thin.
+    """
+    pdir, meta = load_project_identity(project_dir)
+    graph = _load_graph(pdir, meta)
+    mem = _load_memory(pdir, meta)
+    facts = mem.setdefault("facts", {})
+    existing_notes = {v.get("note", "").strip().lower() for v in facts.values()}
+
+    promoted: list[str] = []
+    for tid, t in sorted(graph.get("tasks", {}).items()):
+        if t.get("status") != "CLOSED":
+            continue
+        note = str(t.get("close_note", "")).strip()
+        if len(note) < 12 or note.lower() in existing_notes:
+            continue
+        key = f"lesson-{tid.replace('.', '-')}"
+        facts[key] = {
+            "key": key,
+            "category": "distilled-lesson",
+            "note": f"{t['title']}: {note}",
+            "updated_utc": utc_now_iso(),
+        }
+        existing_notes.add(note.lower())
+        promoted.append(key)
+
+    _save_memory(pdir, mem)
+    compact_res = task_compact(project_dir=pdir)
+    return {
+        "pipeline": ["RETRIEVE", "JUDGE", "DISTILL", "CONSOLIDATE"],
+        "promoted_lessons_count": len(promoted),
+        "promoted_keys": promoted,
+        "total_durable_memories": len(facts),
+        "compaction": compact_res,
+    }
+
+
 def project_prime(*, project_dir: str | Path) -> dict[str, Any]:
     """Return a compact, token-efficient session-boot briefing for AI coding agents."""
     pdir, meta = load_project_identity(project_dir)
