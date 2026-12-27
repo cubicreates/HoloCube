@@ -15,7 +15,10 @@ description: MNC Planning Department (Open-Minded Ideation). Immediately generat
    ```bash
    holocube init --project-dir . --name "<ProjectName>" --mode external
    ```
-2. If the workspace already has existing code (brownfield), include a **1-sentence summary** of the existing repo inside `--idea` — do **NOT** stall asking clarifying questions before generating the prompt!
+2. If the workspace already has existing code (brownfield):
+   - Tag it clearly inside `--idea` as **`[Optional Existing-Folder Context: <1-line summary — ask user if extending or starting fresh>]`**.
+   - **MUST explicitly tell the user in your reply** (1 bold line): *"Heads up: this folder already contains existing code (`<name>`), so I noted it as optional context in the prompt — tell me if you want a 100% blank-slate prompt instead."*
+   - Do **NOT** stall asking clarifying questions before generating the prompt!
 3. Generate the DLP-scrubbed Mega Prompt immediately:
    ```bash
    holocube prompt generate --project-dir . --dept planning --idea "<user's idea + 1-line existing repo context if any>"
