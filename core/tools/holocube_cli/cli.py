@@ -24,7 +24,7 @@ from .output import build_error_payload, build_success_payload, emit_human, emit
 from .project import project_init
 from .prompt_ops import generate_mega_prompt
 from .secrets_guard import scrub_outbound_text
-from .updater import apply_update, check_for_update
+from .updater import apply_update, check_for_update, format_pip_style_notice
 from .task_memory import (
     memory_recall,
     memory_remember,
@@ -43,6 +43,14 @@ def _emit(payload: dict[str, Any], *, as_json: bool) -> int:
         emit_json(payload)
     else:
         emit_human(payload)
+        # Emit pip-style [notice] on stderr if a version mismatch was detected (never pollutes --json stdout)
+        data = payload.get("data")
+        if isinstance(data, dict):
+            upd = data.get("update_status") if isinstance(data.get("update_status"), dict) else data
+            notice = format_pip_style_notice(upd)
+            if notice:
+                sys.stderr.write("\n" + notice)
+                sys.stderr.flush()
     return int(payload["exit_code"])
 
 

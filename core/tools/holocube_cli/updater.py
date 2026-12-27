@@ -53,14 +53,27 @@ def _cache_file() -> Path:
     return d / "update-check.json"
 
 
+def format_pip_style_notice(status: dict[str, Any]) -> str | None:
+    """Return a pip-style 2-line update notice whenever local and GitHub versions differ."""
+    if not status.get("version_mismatch"):
+        return None
+    cur = status.get("current_version", "unknown")
+    lat = status.get("latest_version", "unknown")
+    return (
+        f"[notice] A new release of holocube is available: {cur} -> {lat}\n"
+        f"[notice] To update, run: holocube update --apply  (or: agy plugin install {GITHUB_PLUGIN_REF})\n"
+    )
+
+
 def check_for_update(*, force: bool = False, enterprise_airgap: bool = False) -> dict[str, Any]:
-    """Check whether a newer Holocube version exists on GitHub (cached 24h, silent on offline)."""
+    """Check whether a newer or mismatched Holocube version exists on GitHub (cached 24h, silent on offline)."""
     current = local_version()
     if enterprise_airgap:
         return {
             "current_version": current,
             "latest_version": None,
             "update_available": False,
+            "version_mismatch": False,
             "status": "SKIPPED_ENTERPRISE_AIRGAP",
             "checked_utc": utc_now_iso(),
         }
@@ -73,13 +86,20 @@ def check_for_update(*, force: bool = False, enterprise_airgap: bool = False) ->
             age = now_ts - float(cached.get("checked_epoch", 0))
             if 0 <= age < CACHE_TTL_SECONDS and isinstance(cached.get("latest_version"), str):
                 latest = cached["latest_version"]
-                return {
+                mismatch = latest.strip() != current.strip()
+                res: dict[str, Any] = {
                     "current_version": current,
                     "latest_version": latest,
                     "update_available": _parse_ver(latest) > _parse_ver(current),
+                    "version_mismatch": mismatch,
                     "status": "CACHED",
                     "checked_utc": cached.get("checked_utc", utc_now_iso()),
+                    "update_command": "holocube update --apply",
                 }
+                notice = format_pip_style_notice(res)
+                if notice:
+                    res["notice"] = notice.strip()
+                return res
         except Exception:
             pass
 
@@ -108,19 +128,26 @@ def check_for_update(*, force: bool = False, enterprise_airgap: bool = False) ->
             )
         except Exception:
             pass
-        return {
+        mismatch = latest.strip() != current.strip()
+        res = {
             "current_version": current,
             "latest_version": latest,
             "update_available": _parse_ver(latest) > _parse_ver(current),
+            "version_mismatch": mismatch,
             "status": "CHECKED_LIVE",
             "checked_utc": checked_utc,
             "update_command": "holocube update --apply",
         }
+        notice = format_pip_style_notice(res)
+        if notice:
+            res["notice"] = notice.strip()
+        return res
     except (urllib.error.URLError, TimeoutError, OSError, Exception):
         return {
             "current_version": current,
             "latest_version": None,
             "update_available": False,
+            "version_mismatch": False,
             "status": "OFFLINE_OR_UNREACHABLE",
             "checked_utc": utc_now_iso(),
         }

@@ -27,7 +27,7 @@ Never assume `core/` exists in the user's project directory! Always invoke the p
      - Offer a quick choice: *"Want a 30-second quick tutorial first, or jump straight into Planning?"*
      - Include the **1-line Optional Stitch MCP Smooth-Sailing Tip**: *"Building a UI? Grab a free Google Stitch API key (`stitch.withgoogle.com` → Settings → API Keys) to connect Stitch MCP once so you never leave the IDE — or skip it and I'll give you `stitch.com` prompts later."*
   2. If the user already stated their project idea in the same message, show the brief intro **and** immediately proceed to `holocube-planning-handover` without stalling!
-- **If `.holocube/project.json` ALREADY exists:** Skip the welcome banner, run `holocube prime --project-dir .`, and load **only** the active department skill below. If `prime` reports `update_status.update_available: true`, mention the 1-line update (`holocube update --apply`) once without blocking work. If `prime` reports `graph_available: true`, read `graphify-out/GRAPH_REPORT.md` / use `holocube-graph` BEFORE blindly grepping raw files.
+- **If `.holocube/project.json` ALREADY exists:** Skip the welcome banner, run `holocube prime --project-dir .`, and load **only** the active department skill below. If `prime` reports `update_status.version_mismatch: true`, show the exact `pip`-style `[notice]` banner (`A new release of holocube is available: X -> Y` / `To update, run: holocube update --apply`) once without blocking work. If `prime` reports `graph_available: true`, read `graphify-out/GRAPH_REPORT.md` / use `holocube-graph` BEFORE blindly grepping raw files.
 
 ## 4. Department Routing Table
 

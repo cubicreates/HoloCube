@@ -29,7 +29,7 @@ from holocube_cli.errors import HolocubeError
 from holocube_cli.paths import validate_path
 from holocube_cli.secrets_guard import scrub_outbound_text
 from holocube_cli.strict_json import loads_strict
-from holocube_cli.updater import check_for_update
+from holocube_cli.updater import check_for_update, format_pip_style_notice
 
 
 def _run_cli(*args: str) -> tuple[int, dict[str, Any]]:
@@ -309,6 +309,13 @@ def test_updater_airgap_and_dry_run() -> None:
     assert res["status"] == "SKIPPED_ENTERPRISE_AIRGAP"
     assert res["current_version"] == "1.3.27.12.26"
     assert res["update_available"] is False
+    assert format_pip_style_notice(res) is None
+
+    notice = format_pip_style_notice(
+        {"version_mismatch": True, "current_version": "1.3.27.12.26", "latest_version": "1.4.0.0.0"}
+    )
+    assert notice is not None and "[notice] A new release of holocube is available: 1.3.27.12.26 -> 1.4.0.0.0" in notice
+    assert "holocube update --apply" in notice
 
     rc, dry = _run_cli("update", "--apply", "--dry-run")
     assert rc == 0 and dry["ok"] is True
