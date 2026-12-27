@@ -85,6 +85,9 @@ def test_cli_init_backlog_memory_prime() -> None:
         rc, init_out = _run_cli("init", "--project-dir", td, "--name", "Tesla Test App", "--mode", "external")
         assert rc == 0 and init_out["ok"] is True
         assert init_out["data"]["project"]["mode"] == "external"
+        assert init_out["data"]["front_foot_pinned"] is True
+        agents_text = (Path(td) / "AGENTS.md").read_text(encoding="utf-8")
+        assert "HOLOCUBE_FRONT_FOOT_START" in agents_text and "using-holocube" in agents_text
 
         # Create root task + dependent task
         rc, t1 = _run_cli("backlog", "create", "--project-dir", td, "--title", "Build API", "--priority", "1")
@@ -185,6 +188,7 @@ def test_plugin_manifests_and_skills_integrity() -> None:
         assert data["name"] == "holocube" and data["version"] == "1.2.27.12.26"
 
     assert (REPO_ROOT / "hooks.json").is_file(), "Missing root hooks.json for Antigravity"
+    assert (REPO_ROOT / "rules" / "AGENTS.md").is_file(), "Missing plugin rules/AGENTS.md front-foot priority rule"
     assert (REPO_ROOT / "mcp_config.json").is_file(), "Missing root mcp_config.json for bundled Context7 MCP"
     mcp_cfg = loads_strict((REPO_ROOT / "mcp_config.json").read_text(encoding="utf-8"))
     assert "context7" in mcp_cfg.get("mcpServers", {}), "context7 MCP server missing from mcp_config.json"
