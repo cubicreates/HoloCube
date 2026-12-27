@@ -1,16 +1,9 @@
 {
-  "hooks": {
+  "holocube-session-start": {
     "SessionStart": [
       {
         "matcher": "startup|clear|compact",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "\"${CLAUDE_PLUGIN_ROOT}/hooks/run-hook.cmd\" session-start",
-            "shell": "bash",
-            "async": false
-          }
-        ]
+        "command": "./hooks/run-hook.cmd session-start"
       }
     ]
   }

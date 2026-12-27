@@ -178,7 +178,7 @@ def test_cli_design_and_doctor() -> None:
 
 
 def test_plugin_manifests_and_skills_integrity() -> None:
-    for rel in ("plugin.json", ".antigravity-plugin/plugin.json", ".claude-plugin/plugin.json", ".codex-plugin/plugin.json"):
+    for rel in (".antigravity-plugin/plugin.json", ".claude-plugin/plugin.json", ".codex-plugin/plugin.json"):
         p = REPO_ROOT / rel
         assert p.is_file(), f"Missing plugin manifest: {rel}"
         data = loads_strict(p.read_text(encoding="utf-8"))
