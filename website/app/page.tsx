@@ -3,6 +3,7 @@ import { AgileLoopInteractive } from "@/components/AgileLoopInteractive";
 import { CompanySimulator } from "@/components/CompanySimulator";
 import { CopyButton } from "@/components/CopyButton";
 import { InstallTabs } from "@/components/InstallTabs";
+import { ReviewSection } from "@/components/ReviewSection";
 
 const COMPARISON_ROWS = [
   {
@@ -207,6 +208,22 @@ export default function HomePage() {
             </h2>
           </div>
           <InstallTabs />
+        </div>
+      </section>
+
+      {/* REVIEWS & REMARKS SECTION */}
+      <section id="reviews" className="py-16 md:py-section px-gutter-md md:px-page-margin border-t border-outline scroll-mt-16">
+        <div className="mx-auto" style={{ maxWidth: "1360px" }}>
+          <div className="mb-10">
+            <span className="font-mono text-mono-sm text-accent uppercase tracking-wider">Community Telemetry</span>
+            <h2 className="font-headline text-headline-lg-mobile md:text-headline-lg text-on-surface mt-1">
+              Reviews &amp; Engineering Remarks
+            </h2>
+            <p className="font-body text-body-md text-on-surface-variant max-w-2xl mt-2">
+              Post as a Guest or with your real email. Your email is never exposed publicly, and when the Next.js SMTP backend is connected, all notifications route server-side with zero maintainer email leaks.
+            </p>
+          </div>
+          <ReviewSection />
         </div>
       </section>
     </>

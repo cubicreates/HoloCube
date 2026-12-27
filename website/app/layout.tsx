@@ -38,9 +38,15 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       className={`dark scroll-smooth ${spaceGrotesk.variable} ${inter.variable} ${jetbrainsMono.variable}`}
     >
       <body className="relative bg-surface text-on-surface font-body antialiased selection:bg-accent selection:text-on-accent overflow-x-hidden">
-        {/* Crisp Architectural Dot Telemetry Backdrop — Zero AI Neon Slop */}
+        {/* Punchy Aerospace Telemetry Motion & Glowing Dot Matrix Backdrop */}
         <div className="pointer-events-none fixed inset-0 z-0 overflow-hidden" aria-hidden="true">
           <div className="precision-grid absolute inset-0" />
+          <div className="absolute inset-x-0 top-52 h-px bg-gradient-to-r from-transparent via-accent/25 to-transparent" />
+          <div className="absolute inset-y-0 left-1/2 w-px bg-gradient-to-b from-accent/20 via-outline/30 to-transparent" />
+          <div className="telemetry-scan absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-accent/60 to-transparent" />
+          <div className="glow-amber absolute -top-28 left-1/4 w-96 h-96 md:w-[580px] md:h-[580px] rounded-full bg-accent/15 blur-3xl" />
+          <div className="glow-emerald absolute top-1/3 -right-16 w-80 h-80 md:w-[500px] md:h-[500px] rounded-full bg-success/12 blur-3xl" />
+          <div className="glow-warm-core absolute bottom-0 left-1/3 w-72 h-72 md:w-[440px] md:h-[440px] rounded-full bg-accent/10 blur-3xl" />
         </div>
 
         <div className="relative z-10 min-h-screen flex flex-col">
