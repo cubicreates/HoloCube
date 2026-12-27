@@ -32,6 +32,7 @@ If `.holocube/project.json` exists, run `holocube prime --project-dir .` and loa
 | UI/UX design, Stitch screens, architecture spec, design review | `holocube-design-spec` (Queen Bee + UI UX Pro Max + Stitch + EGM) |
 | Existing/legacy codebase change or brownfield onboarding | `holocube-openspec` + `holocube-graph` (delta specs + AST knowledge graph) |
 | Mapping architecture, callers, God Nodes, or blast radius | `holocube-graph` (Graphify Tree-sitter knowledge graph — saves ~10x tokens) |
+| Live version-exact library/framework API docs & code examples | `holocube-docs` (Bundled Context7 MCP — zero outdated API hallucinations) |
 | Writing code, implementing features, fixing bugs | `holocube-dev-implement` (Queen Bee + Ruflo + Beads + TDD + Code Goldfish) |
 | Testing, bug triage, security audit, E2E verification | `holocube-qa-verify` (Paranoid Environment-First + `agent-browser` + Strix) |
 | User shares a video / screen recording / demo URL | `holocube-watch` (extract timestamped frames & transcript first) |

@@ -16,7 +16,7 @@ Keep the live product healthy after launch and close the **Agile SDLC loop** cle
 3. For major incidents, append a concise **Blameless Postmortem** (Timeline, Root Cause, Fix, Prevention) to `.holocube/docs/POSTMORTEMS.md`.
 
 ### Track B — Routine Hygiene & Security Patches
-- Audit outdated dependencies, CVEs, and deprecation warnings.
+- Audit outdated dependencies, CVEs, and deprecation warnings (use **`holocube-docs` / Context7** to verify breaking changes for the target library version before upgrading).
 - Apply scoped upgrades in a clean branch, run the full test suite + QA smoke check, and ship via **`holocube-deploy`**.
 
 ### Track C — New Features & v2 Roadmap (Agile Loop Back to Planning!)

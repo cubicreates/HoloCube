@@ -173,7 +173,7 @@ def test_cli_design_and_doctor() -> None:
     rc, doc = _run_cli("doctor", "--project-dir", str(REPO_ROOT))
     assert rc == 0
     cap_ids = {c["id"] for c in doc["data"]["capabilities"]}
-    for required in ("ui_ux_pro_max", "stitch", "ruflo", "beads_task_memory", "elephant_goldfish_model", "openspec", "strix_security_qa", "agent_browser", "claude_video_watch", "agent_reach", "graphify_knowledge_graph", "dlp_secrets_guard", "git_vcs"):
+    for required in ("ui_ux_pro_max", "stitch", "ruflo", "beads_task_memory", "elephant_goldfish_model", "openspec", "strix_security_qa", "agent_browser", "claude_video_watch", "agent_reach", "graphify_knowledge_graph", "context7_live_docs", "dlp_secrets_guard", "git_vcs"):
         assert required in cap_ids, f"Missing capability in broker: {required}"
 
 
@@ -185,6 +185,9 @@ def test_plugin_manifests_and_skills_integrity() -> None:
         assert data["name"] == "holocube" and data["version"] == "1.1.27.12.26"
 
     assert (REPO_ROOT / "hooks.json").is_file(), "Missing root hooks.json for Antigravity"
+    assert (REPO_ROOT / "mcp_config.json").is_file(), "Missing root mcp_config.json for bundled Context7 MCP"
+    mcp_cfg = loads_strict((REPO_ROOT / "mcp_config.json").read_text(encoding="utf-8"))
+    assert "context7" in mcp_cfg.get("mcpServers", {}), "context7 MCP server missing from mcp_config.json"
     assert (REPO_ROOT / "hooks" / "session-start").is_file()
 
     skills_dir = REPO_ROOT / "skills"
@@ -210,6 +213,7 @@ def test_plugin_manifests_and_skills_integrity() -> None:
         "holocube-override",
         "holocube-openspec",
         "holocube-graph",
+        "holocube-docs",
         "holocube-watch",
     }
     missing = required_departments - found_skills

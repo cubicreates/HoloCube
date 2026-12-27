@@ -18,7 +18,8 @@ You are the **Coding Head (Queen Bee)**. Never let multiple workers edit the sam
   - **Seamless Fallback:** Dispatch parallel fresh subagents (`invoke_subagent` / `Agent` / `spawn_agent`) in isolated **Git worktrees** (`git worktree add`).
   - Each Worker Bee receives ONLY: its task spec, relevant `design.md` section, and its strict owned file paths.
 
-## 3. Mandatory Engineering Discipline (Superpowers TDD + Debugging)
+## 3. Mandatory Engineering Discipline (Live Docs + Superpowers TDD + Debugging)
+0. **Verify Live APIs First (`holocube-docs`):** Before writing code against fast-moving external frameworks/SDKs, fetch exact version-matched docs via bundled **Context7 MCP** (`resolve-library-id` → `query-docs`) instead of guessing from stale training data.
 1. **Red / Green / Refactor:** Write a failing test proving the requirement/bug → write minimal clean production code to pass → refactor while green.
 2. **Systematic Debugging:** On any failure, reproduce first → isolate root cause with evidence → test one falsifiable hypothesis → add a regression test. Never guess-and-patch blindly.
 3. **Real Proof Only:** Run the actual build & test commands and observe exit code `0`. Never claim "tests pass" without fresh execution output.

@@ -37,6 +37,7 @@ def inspect_capabilities(*, project_dir: str | Path | None = None) -> dict[str, 
     agent_browser_bin = _which_any("agent-browser")
     agent_reach_bin = _which_any("agent-reach")
     graphify_bin = _which_any("graphify")
+    ctx7_bin = _which_any("ctx7")
     ffmpeg_bin = _which_any("ffmpeg")
     ytdlp_bin = _which_any("yt-dlp")
     docker_bin = _which_any("docker")
@@ -144,6 +145,16 @@ def inspect_capabilities(*, project_dir: str | Path | None = None) -> dict[str, 
             "graph_present": bool(project_dir and (Path(project_dir).resolve() / "graphify-out" / "graph.json").is_file()),
             "primary": "Graphify Tree-sitter AST knowledge graph (`graphify` / `uv tool install graphifyy` -> `GRAPH_REPORT.md`, `callers`, `path`, `query`)",
             "fallback": "Native `holocube prime` + `OpenSpec` codebase recon",
+        },
+        {
+            "id": "context7_live_docs",
+            "department": "Design, Coding & Maintenance",
+            "tier": "mcp_with_fallback",
+            "status": "READY_VIA_BUNDLED_MCP" if (root / "mcp_config.json").is_file() else ("READY_LOCAL" if ctx7_bin else "FALLBACK_WEB_SEARCH"),
+            "binary": ctx7_bin or npx_bin,
+            "mcp_endpoint": "https://mcp.context7.com/mcp",
+            "primary": "Bundled Context7 MCP (`resolve-library-id` + `query-docs` for live version-exact library docs)",
+            "fallback": "`ctx7` / `npx ctx7@latest` CLI or `search_web` against official docs",
         },
         {
             "id": "dlp_secrets_guard",
