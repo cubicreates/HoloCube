@@ -26,7 +26,7 @@ const jetbrainsMono = JetBrains_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Holocube v2.0 — One Unified MNC-Grade AI Virtual Software Company",
+  title: "Holocube v1.1.27.12.26 — One Unified MNC-Grade AI Virtual Software Company",
   description:
     "Portable, zero-dependency MNC SDLC plugin for Antigravity, Claude Code & Codex: DLP-scrubbed Planning & Resourcing, Queen-Bee Design (UI UX Pro Max + Stitch) & Coding (Ruflo + Elephant-Goldfish), Paranoid QA + Strix Security, and 10-Min Emergency Override.",
 };

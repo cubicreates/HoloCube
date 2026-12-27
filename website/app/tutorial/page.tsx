@@ -3,9 +3,9 @@ import Link from "next/link";
 import { CopyButton } from "@/components/CopyButton";
 
 export const metadata: Metadata = {
-  title: "Line-by-Line Tutorial — Holocube v2.0",
+  title: "Line-by-Line Tutorial — Holocube v1.1.27.12.26",
   description:
-    "Step-by-step, line-by-line walkthrough of the entire Holocube v2.0 MNC virtual software company workflow: Planning, Resourcing, Queen-Bee Design & Coding, Paranoid QA + Strix, Deploy, Maintenance, and 10-Min Emergency Override.",
+    "Step-by-step, line-by-line walkthrough of the entire Holocube v1.1.27.12.26 MNC virtual software company workflow: Planning, Resourcing, Queen-Bee Design & Coding, Paranoid QA + Strix, Deploy, Maintenance, and 10-Min Emergency Override.",
 };
 
 interface TutorialStep {
@@ -190,7 +190,7 @@ export default function TutorialPage() {
           </div>
 
           <h1 className="font-display text-display-lg-mobile md:text-headline-lg text-on-surface">
-            Line-by-Line: How Holocube v2.0 Actually Works
+            Line-by-Line: How Holocube v1.1.27.12.26 Actually Works
           </h1>
           <p className="font-body text-body-lg text-on-surface-variant max-w-3xl">
             Every exact step from raw idea to shipped production app—what you type, what runs under the hood, what files get written, and how each department hands off to the next (plus the 10-minute Emergency Override).
@@ -270,7 +270,7 @@ export default function TutorialPage() {
           <div>
             <h2 className="font-title text-title-lg text-on-surface mb-1">Need exact CLI flags &amp; JSON schemas?</h2>
             <p className="font-body text-body-sm text-on-surface-variant">
-              Inspect every v2.0 command, JSON output envelope, and deterministic exit code.
+              Inspect every v1.1.27.12.26 command, JSON output envelope, and deterministic exit code.
             </p>
           </div>
           <Link
