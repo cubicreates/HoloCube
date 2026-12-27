@@ -12,12 +12,12 @@ Planning was the **open-minded dreamer**. Resourcing is the **skeptical MNC nego
 
 ## 2. Outbound Step (Right After `PRD.md` Is Saved)
 1. Verify `.holocube/docs/PRD.md` exists.
-2. Generate the DLP-scrubbed Resourcing Mega Prompt (auto-attaches `.holocube/docs/PRD.md`, using the plugin CLI wrapper from `using-holocube`):
+2. Generate the DLP-scrubbed Resourcing Mega Prompt immediately (auto-attaches `.holocube/docs/PRD.md`, using the plugin CLI wrapper from `using-holocube`):
    ```bash
    holocube prompt generate --project-dir . --dept resourcing
    ```
-3. Present the clickable path to `.holocube/prompts/resourcing-mega-prompt.md` and instruct the user clearly:
-   - **In `external` mode:** *"Open a **BRAND NEW chat** in ChatGPT / Gemini / Grok / DeepSeek (do NOT reuse the Planning chat so Resourcing stays unbiased), **attach `.holocube/docs/PRD.md`**, and paste this Mega Prompt. Bargain with Resourcing until you agree on v1 scope, then type `FINALIZE HANDOVER` and paste the result back here."*
+3. Read `.holocube/prompts/resourcing-mega-prompt.md` and **OUTPUT THE ENTIRE GENERATED RESOURCING MEGA PROMPT IN A COPY-PASTEABLE CODE BLOCK RIGHT IN YOUR REPLY** (plus the saved file path), and instruct the user clearly:
+   - **In `external` mode:** *"Open a **BRAND NEW chat** in ChatGPT / Gemini / Grok / DeepSeek (do NOT reuse the Planning chat so Resourcing stays unbiased), **attach `.holocube/docs/PRD.md`**, and paste the Resourcing Mega Prompt above. Bargain with Resourcing until you agree on v1 scope, then type **`FINALIZE HANDOVER`** and paste the result back here."*
    - **In `enterprise` mode:** Spawn a fresh zero-history subagent with `.holocube/prompts/resourcing-mega-prompt.md` + `.holocube/docs/PRD.md`.
 
 ## 3. Inbound Step (User Pastes Resourcing & SRS Handover Back)
