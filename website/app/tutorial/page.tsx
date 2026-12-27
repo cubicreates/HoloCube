@@ -27,11 +27,11 @@ const STEPS: TutorialStep[] = [
     surface: "IDE Sidebar / Terminal",
     accent: "text-accent",
     summary:
-      "Boot your workspace in `external` mode (0 IDE tokens for Planning/Resourcing via browser chats) or `enterprise` mode (air-gapped local subagents), then verify all 12 capabilities with one command.",
+      "Boot your workspace in `external` mode (0 IDE tokens for Planning/Resourcing via browser chats) or `enterprise` mode (air-gapped local subagents), then verify all 14 capabilities with one command.",
     whatYouDo: [
       "Open your project folder in Antigravity, Claude Code, or Codex.",
       "Initialize `.holocube/` (creates `docs/`, `prompts/`, `changes/`, `tasks/`, `memory/`, `qa/`).",
-      "Run `doctor` to inspect Stitch MCP, Ruflo, UI UX Pro Max, Beads, EGM, Strix, agent-browser, `/watch`, Agent-Reach, DLP Firewall, and Git.",
+      "Run `doctor` to inspect Stitch MCP, Ruflo, UI UX Pro Max, Beads, EGM, Strix, agent-browser, `/watch`, Agent-Reach, Graphify, bundled Context7 MCP, DLP Firewall, and Git.",
     ],
     cliCommand:
       'py -3 -m core.tools.holocube_cli init --project-dir . --name "MyMusicPlayer" --mode external && py -3 -m core.tools.holocube_cli doctor --project-dir .',

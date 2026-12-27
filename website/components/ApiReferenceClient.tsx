@@ -45,7 +45,7 @@ const COMMANDS: CommandDoc[] = [
     category: "Workspace & Diagnostics",
     mutates: false,
     description:
-      "Unified One-Plugin Capability Broker. Probes all 12 integrated capabilities (`ui_ux_pro_max`, `stitch`, `ruflo`, `beads_task_memory`, `elephant_goldfish_model`, `openspec`, `strix_security_qa`, `agent_browser`, `claude_video_watch`, `agent_reach`, `dlp_secrets_guard`, `git_vcs`) and reports active primary + automatic fallback paths.",
+      "Unified One-Plugin Capability Broker. Probes all 14 integrated capabilities (`ui_ux_pro_max`, `stitch`, `ruflo`, `beads_task_memory`, `elephant_goldfish_model`, `openspec`, `strix_security_qa`, `agent_browser`, `claude_video_watch`, `agent_reach`, `graphify_knowledge_graph`, `context7_live_docs`, `dlp_secrets_guard`, `git_vcs`) and reports active primary + automatic fallback paths.",
     example: "py -3 -m core.tools.holocube_cli --json doctor --project-dir .",
   },
   {

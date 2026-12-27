@@ -222,7 +222,7 @@ export default function HomePage() {
               Engineered to MNC Standards
             </h2>
             <p className="font-body text-body-lg text-on-surface-variant max-w-2xl mx-auto">
-              12 integrated capabilities unified behind one Python 3.11+ stdlib core with automatic zero-friction fallbacks.
+              14 integrated capabilities (including Graphify AST knowledge graph &amp; bundled Context7 MCP) unified behind one Python 3.11+ stdlib core with automatic zero-friction fallbacks.
             </p>
           </div>
 
@@ -266,7 +266,7 @@ export default function HomePage() {
                 <code className="font-mono text-mono-sm text-on-surface bg-surface px-1.5 py-0.5 rounded-sm border border-outline">
                   holocube doctor
                 </code>{" "}
-                to verify all 12 capabilities—with seamless automatic fallbacks so Holocube works immediately as one plugin.
+                to verify all 14 capabilities (including Graphify &amp; Context7 MCP)—with seamless automatic fallbacks so Holocube works immediately as one plugin.
               </p>
             </article>
 

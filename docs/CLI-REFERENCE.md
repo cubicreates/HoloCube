@@ -19,7 +19,7 @@ holocube prime --project-dir .
 ```
 
 ### `doctor`
-Run the **Unified One-Plugin Capability Broker** to inspect all 12 integrated capabilities (`ui_ux_pro_max`, `stitch`, `ruflo`, `beads_task_memory`, `elephant_goldfish_model`, `openspec`, `strix_security_qa`, `agent_browser`, `claude_video_watch`, `agent_reach`, `dlp_secrets_guard`, `git_vcs`) and their active primary/fallback paths.
+Run the **Unified One-Plugin Capability Broker** to inspect all 14 integrated capabilities (`ui_ux_pro_max`, `stitch`, `ruflo`, `beads_task_memory`, `elephant_goldfish_model`, `openspec`, `strix_security_qa`, `agent_browser`, `claude_video_watch`, `agent_reach`, `graphify_knowledge_graph`, `context7_live_docs`, `dlp_secrets_guard`, `git_vcs`) and their active primary/fallback paths.
 ```bash
 holocube doctor --project-dir .
 ```

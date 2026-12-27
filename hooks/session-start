@@ -14,6 +14,10 @@ case "$0" in
   *) SCRIPT_DIR="." ;;
 esac
 PLUGIN_ROOT="$(cd "${SCRIPT_DIR}/.." 2>/dev/null && pwd || printf '%s' "${SCRIPT_DIR}/..")"
+WIN_PLUGIN_ROOT="$PLUGIN_ROOT"
+if command -v cygpath >/dev/null 2>&1; then
+  WIN_PLUGIN_ROOT="$(cygpath -m "$PLUGIN_ROOT" 2>/dev/null || printf '%s' "$PLUGIN_ROOT")"
+fi
 
 nl='
 '
@@ -49,7 +53,7 @@ if [ -r "$skill_md" ]; then
   done
 fi
 
-cli_header="HOLOCUBE_PLUGIN_ROOT=${PLUGIN_ROOT}${nl}HOLOCUBE_CLI_WINDOWS=${PLUGIN_ROOT}/core/tools/wrappers/holocube.cmd${nl}HOLOCUBE_CLI_POSIX=${PLUGIN_ROOT}/core/tools/wrappers/holocube${nl}${nl}"
+cli_header="HOLOCUBE_PLUGIN_ROOT=${WIN_PLUGIN_ROOT}${nl}HOLOCUBE_CLI_WINDOWS=${WIN_PLUGIN_ROOT}/core/tools/wrappers/holocube.cmd${nl}HOLOCUBE_CLI_POSIX=${PLUGIN_ROOT}/core/tools/wrappers/holocube${nl}${nl}"
 full_content="${cli_header}${router_content}"
 
 case "${BASH_VERSION:-}" in

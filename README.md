@@ -62,7 +62,7 @@ Holocube turns **Google Antigravity**, **Claude Code**, or **OpenAI Codex** into
 # Initialize workspace (external browser mode or enterprise air-gap mode)
 py -3 -m core.tools.holocube_cli init --project-dir . --name "MyApp" --mode external
 
-# Check all 12 integrated capabilities & automatic fallbacks
+# Check all 14 integrated capabilities (incl. Graphify + bundled Context7 MCP) & automatic fallbacks
 py -3 -m core.tools.holocube_cli doctor --project-dir .
 
 # Generate DLP-scrubbed Mega Prompts (planning | resourcing | stitch)
