@@ -4,24 +4,26 @@
 
 | Version | Supported |
 | :--- | :--- |
-| `1.0.25.12.26` (`main`) | Yes |
-| `< 1.0.0-rc.1` | No |
+| `1.2.27.12.26` (`main`) | Yes |
+| `< 1.2.27.12.26` | No |
 
 ## Honest Security Architecture & Boundaries
 
-Holocube is designed with **defense-in-depth at the application and policy layer**, and discloses its boundaries honestly:
+Holocube is designed with **defense-in-depth at the application and workflow layer**, and discloses its boundaries honestly:
 
-1. **Application-Level vs. OS-Level Enforcement:**
-   - `holocube guard`, read-only QA tree snapshots (`guard verify-tree-unchanged`), and department permission ceilings provide **policy-level and application-level enforcement**, **not** an OS kernel sandbox.
-   - Host tool-approval prompts, containerization, and OS permissions remain the primary OS-level boundary.
-2. **Sidebar-Powered Strix Security QA Scope:**
-   - Holocube's offensive security playbooks (`resources/security-playbooks/`) are strictly restricted to **`localhost`, `127.0.0.1`, or explicitly authorized staging targets**. Never run dynamic attack tests against third-party or unauthorized production infrastructure.
-3. **Loopback-Only Local CEO Dashboard:**
-   - `holocube dashboard serve` refuses to bind to non-loopback addresses (`0.0.0.0` or LAN IPs) fail-closed (`DASHBOARD_NON_LOOPBACK_DENIED`).
-4. **Zero-Secret & Supply-Chain Hygiene:**
-   - Zone 4 backups apply 5-layer secret defense (denylist, allowlist, content scan, structured redaction, fail-closed quarantine).
-   - Release builds (`holocube release build` / `release verify`) reject Zip Slip path traversal, ZIP symlinks, API keys/private keys, and personal host paths fail-closed.
-   - Production deployments and destructive full-data purges require cryptographic single-use CEO authorization tokens (Ed25519 via OpenSSH `ssh-keygen`).
+1. **Deterministic 5-Layer Outbound DLP Secret Firewall (`secrets_guard.py`):**
+   - Every `holocube prompt generate` and `holocube prompt scrub` invocation deterministically detects and redacts PEM private key blocks, AWS Access Keys (`AKIA`/`ASIA`), GitHub tokens (`ghp_`/`github_pat_`), API keys (`sk-`), Google API keys (`AIza`), Slack tokens (`xox`), Bearer JWTs, URI passwords (`proto://user:pass@host`), and sensitive JSON/env key-value pairs before text leaves disk.
+2. **Enterprise Air-Gap Mode (`--mode enterprise`):**
+   - Prevents accidental pasting of proprietary corporate IP into public consumer chatbots (`chatgpt.com`, `gemini.com`, `grok.ai`, `deepseek.com`) by routing Planning & Resourcing inside isolated local/enterprise subagents.
+3. **Zero Third-Party Core Supply Chain:**
+   - The core CLI (`core/tools/holocube_cli/`) runs strictly on **Python 3.11+ standard library only** — zero external pip/npm runtime dependencies, strict duplicate-key JSON rejection (`strict_json.py`), and path-traversal protection (`paths.py`).
+4. **Sidebar-Powered Strix Security QA & Counterevidence Judge:**
+   - Offensive playbooks (`resources/security-playbooks/`) are strictly restricted to **`localhost`, `127.0.0.1`, or explicitly authorized staging targets**. Never run dynamic attack tests against third-party or unauthorized production infrastructure.
+   - Every candidate vulnerability must survive the fresh Counterevidence Judge (`agents/qa_counterevidence_judge.md`) with a reproducible PoC or be rejected.
+5. **Bundled Context7 MCP Privacy:**
+   - `mcp_config.json` connects to `https://mcp.context7.com/mcp` for public library documentation only. Never send proprietary business logic, internal URLs, or credentials in library-doc queries.
+6. **Application-Level vs. OS-Level Enforcement:**
+   - Holocube enforces workflow boundaries, read-only QA verification (`git status --porcelain`), and path checks at the **application/policy layer**, **not** an OS kernel sandbox. Host IDE tool-approval prompts, containerization, and OS permissions remain the primary OS-level boundary.
 
 ## Reporting a Vulnerability
 

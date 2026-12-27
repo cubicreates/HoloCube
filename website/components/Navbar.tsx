@@ -8,6 +8,7 @@ const NAV_LINKS = [
   { href: "/departments", label: "Departments" },
   { href: "/tutorial", label: "Tutorial" },
   { href: "/security", label: "Security" },
+  { href: "/#reviews", label: "Reviews" },
   { href: "/api-reference", label: "API Reference" },
 ];
 

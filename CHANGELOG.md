@@ -2,6 +2,13 @@
 
 All notable engineering milestones for **Holocube (`holocube`)** are documented in this file.
 
+## [1.2.27.12.26] — MNC-Grade Core Rebuild, Graphify AST, Bundled Context7 MCP & 5-Page Website
+- **86% Core Bloat Cut:** Stripped legacy M0–M10 JSON bureaucracy stampers, duplicate task trackers, and 100+ milestone reports; consolidated onto a lean Python 3.11+ stdlib core (`init`, `prime`, `backlog`, `remember`/`recall`, `design`, `prompt`, `doctor`) with deterministic 5-layer DLP secret firewall (`secrets_guard.py`) and dual privacy modes (`external` | `enterprise`).
+- **Real MNC SDLC Mega Prompts:** Rebuilt `planning.md` (Open-Minded Dreamer, ISO/IEC/IEEE 29148), `resourcing.md` (Skeptical Bargainer, TELOS + FMEA + Options A/B/C + SRS), and `stitch.md` (Anti-Slop fallback).
+- **Complete 14-Skill Department Suite + Bundled MCP:** Added `holocube-resourcing`, `holocube-deploy`, `holocube-maintenance`, `holocube-override` (10-min hackathon bypass), `holocube-graph` (Graphify Tree-sitter AST), `holocube-docs` (bundled `mcp_config.json` for Context7 MCP), plus Paranoid QA Gate 0 Environment Triage.
+- **Native Antigravity Packaging:** Added native `hooks.json`, `mcp_config.json`, `assets/logo.svg`, and Windows `cygpath -m` path resolution in `hooks/session-start` (verified with `agy plugin validate .` and external-repo E2E tests).
+- **5-Page Website Revamp:** Shipped `/` (interactive 4-tab simulator, 8-department Agile loop, 1-vs-14 matrix, Guest/Email Review UI), `/departments`, `/tutorial`, `/security`, and `/api-reference` in `#38BDF8` cube-logo blue.
+
 ## [1.0.25.12.26 / M13] — Queen-Bee Hive Coordinator, 3-Tier Router, 4-Step Memory Distillation & Video Vision
 - Implemented native zero-dependency Queen-Bee Hierarchical Hive coordinator (`core/tools/holocube_cli/hive_ops.py`: `holocube hive route|plan|assign|complete-slice|status`) with automatic Fast Lane vs. Hive Mode classification, disjoint `owned_paths` collision blocking, and strict worker edit boundary enforcement.
 - Added 4-step memory distillation (`holocube distill`: `RETRIEVE -> JUDGE -> DISTILL -> CONSOLIDATE`) promoting durable close-notes from closed backlog tasks into `.holocube/memory/` and compacting closed tasks.

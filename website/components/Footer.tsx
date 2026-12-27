@@ -40,6 +40,9 @@ export function Footer() {
           <Link href="/security" className="font-label text-label-md text-on-surface-variant hover:text-on-surface">
             Enterprise Security
           </Link>
+          <Link href="/#reviews" className="font-label text-label-md text-on-surface-variant hover:text-on-surface">
+            Reviews
+          </Link>
           <Link href="/api-reference" className="font-label text-label-md text-on-surface-variant hover:text-on-surface">
             API Reference
           </Link>
