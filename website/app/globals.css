@@ -2,28 +2,28 @@
 @tailwind components;
 @tailwind utilities;
 
-/* Illuminated Precision Dot Matrix */
+/* Subtle Illuminated Dot Matrix Matched to Cube Logo (#38BDF8) */
 .precision-grid {
   background-image:
-    radial-gradient(rgba(245, 158, 11, 0.22) 1px, transparent 1px),
-    radial-gradient(rgba(250, 250, 250, 0.08) 1px, transparent 1px);
+    radial-gradient(rgba(56, 189, 248, 0.14) 1px, transparent 1px),
+    radial-gradient(rgba(250, 250, 250, 0.06) 1px, transparent 1px);
   background-size: 96px 96px, 24px 24px;
   background-position: 0 0, 12px 12px;
-  -webkit-mask-image: radial-gradient(ellipse 90% 75% at 50% 22%, #000 35%, rgba(0, 0, 0, 0.35) 72%, transparent 100%);
-  mask-image: radial-gradient(ellipse 90% 75% at 50% 22%, #000 35%, rgba(0, 0, 0, 0.35) 72%, transparent 100%);
+  -webkit-mask-image: radial-gradient(ellipse 90% 75% at 50% 22%, #000 30%, rgba(0, 0, 0, 0.28) 70%, transparent 100%);
+  mask-image: radial-gradient(ellipse 90% 75% at 50% 22%, #000 30%, rgba(0, 0, 0, 0.28) 70%, transparent 100%);
 }
 
-/* Subtle horizontal telemetry scanline */
+/* Dimmed horizontal telemetry scanline — retainer motion, never overpowers copy */
 @keyframes telemetryScan {
   0% {
     transform: translateY(-10vh);
     opacity: 0;
   }
   15% {
-    opacity: 0.45;
+    opacity: 0.22;
   }
   85% {
-    opacity: 0.45;
+    opacity: 0.22;
   }
   100% {
     transform: translateY(105vh);
@@ -31,64 +31,64 @@
   }
 }
 
-@keyframes driftAmber {
+@keyframes driftLogoBlue {
   0%, 100% {
-    transform: translate3d(-6%, -4%, 0) scale(1);
-    opacity: 0.55;
-  }
-  50% {
-    transform: translate3d(8%, 6%, 0) scale(1.14);
-    opacity: 0.9;
-  }
-}
-
-@keyframes driftEmerald {
-  0%, 100% {
-    transform: translate3d(6%, 4%, 0) scale(1.04);
-    opacity: 0.4;
-  }
-  50% {
-    transform: translate3d(-8%, -6%, 0) scale(0.94);
-    opacity: 0.78;
-  }
-}
-
-@keyframes driftWarmCore {
-  0%, 100% {
-    transform: translate3d(0, 0, 0) scale(0.96);
+    transform: translate3d(-5%, -4%, 0) scale(1);
     opacity: 0.28;
   }
   50% {
-    transform: translate3d(5%, -5%, 0) scale(1.1);
-    opacity: 0.6;
+    transform: translate3d(7%, 5%, 0) scale(1.1);
+    opacity: 0.48;
+  }
+}
+
+@keyframes driftEmeraldSubtle {
+  0%, 100% {
+    transform: translate3d(5%, 4%, 0) scale(1.03);
+    opacity: 0.2;
+  }
+  50% {
+    transform: translate3d(-7%, -5%, 0) scale(0.95);
+    opacity: 0.36;
+  }
+}
+
+@keyframes driftBlueDeep {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) scale(0.96);
+    opacity: 0.16;
+  }
+  50% {
+    transform: translate3d(4%, -4%, 0) scale(1.06);
+    opacity: 0.32;
   }
 }
 
 .telemetry-scan {
-  animation: telemetryScan 13s linear infinite;
+  animation: telemetryScan 15s linear infinite;
   will-change: transform, opacity;
 }
 
-.glow-amber {
-  animation: driftAmber 14s ease-in-out infinite;
+.glow-logo-blue {
+  animation: driftLogoBlue 16s ease-in-out infinite;
   will-change: transform, opacity;
 }
 
-.glow-emerald {
-  animation: driftEmerald 18s ease-in-out infinite;
+.glow-emerald-subtle {
+  animation: driftEmeraldSubtle 20s ease-in-out infinite;
   will-change: transform, opacity;
 }
 
-.glow-warm-core {
-  animation: driftWarmCore 11s ease-in-out infinite;
+.glow-blue-deep {
+  animation: driftBlueDeep 13s ease-in-out infinite;
   will-change: transform, opacity;
 }
 
 @media (prefers-reduced-motion: reduce) {
   .telemetry-scan,
-  .glow-amber,
-  .glow-emerald,
-  .glow-warm-core {
+  .glow-logo-blue,
+  .glow-emerald-subtle,
+  .glow-blue-deep {
     animation: none;
   }
 }
