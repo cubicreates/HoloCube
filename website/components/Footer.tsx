@@ -26,7 +26,7 @@ export function Footer() {
             </span>
           </div>
           <span className="font-mono text-mono-sm text-on-surface-variant">
-            v1.2.27.12.26 · MIT License · Python 3.11+ Stdlib Core · 14 Capabilities · 1 Bundled MCP
+            v1.3.27.12.26 · MIT License · Python 3.11+ Stdlib Core · 14 Capabilities · 1 Bundled MCP
           </span>
         </div>
 

@@ -29,6 +29,7 @@ from holocube_cli.errors import HolocubeError
 from holocube_cli.paths import validate_path
 from holocube_cli.secrets_guard import scrub_outbound_text
 from holocube_cli.strict_json import loads_strict
+from holocube_cli.updater import check_for_update
 
 
 def _run_cli(*args: str) -> tuple[int, dict[str, Any]]:
@@ -185,7 +186,7 @@ def test_plugin_manifests_and_skills_integrity() -> None:
         p = REPO_ROOT / rel
         assert p.is_file(), f"Missing plugin manifest: {rel}"
         data = loads_strict(p.read_text(encoding="utf-8"))
-        assert data["name"] == "holocube" and data["version"] == "1.2.27.12.26"
+        assert data["name"] == "holocube" and data["version"] == "1.3.27.12.26"
 
     assert (REPO_ROOT / "hooks.json").is_file(), "Missing root hooks.json for Antigravity"
     assert (REPO_ROOT / "rules" / "AGENTS.md").is_file(), "Missing plugin rules/AGENTS.md front-foot priority rule"
@@ -303,6 +304,18 @@ def test_external_customer_repo_wrapper_execution() -> None:
             assert payload["ok"] is True
 
 
+def test_updater_airgap_and_dry_run() -> None:
+    res = check_for_update(enterprise_airgap=True)
+    assert res["status"] == "SKIPPED_ENTERPRISE_AIRGAP"
+    assert res["current_version"] == "1.3.27.12.26"
+    assert res["update_available"] is False
+
+    rc, dry = _run_cli("update", "--apply", "--dry-run")
+    assert rc == 0 and dry["ok"] is True
+    assert dry["data"]["current_version"] == "1.3.27.12.26"
+    assert dry["data"]["executed"] is False
+
+
 def main() -> int:
     tests = [
         test_strict_json_rejects_duplicate_keys,
@@ -314,6 +327,7 @@ def main() -> int:
         test_plugin_manifests_and_skills_integrity,
         test_end_to_end_mnc_sdlc_flow,
         test_external_customer_repo_wrapper_execution,
+        test_updater_airgap_and_dry_run,
     ]
     passed = 0
     for fn in tests:

@@ -24,6 +24,7 @@ from .output import build_error_payload, build_success_payload, emit_human, emit
 from .project import project_init
 from .prompt_ops import generate_mega_prompt
 from .secrets_guard import scrub_outbound_text
+from .updater import apply_update, check_for_update
 from .task_memory import (
     memory_recall,
     memory_remember,
@@ -137,6 +138,14 @@ def _build_parser() -> argparse.ArgumentParser:
     p_doc = sub.add_parser("doctor", help="Inspect all integrated capabilities and fallback paths.")
     p_doc.add_argument("--project-dir", default=".")
 
+    # update (Non-blocking version check + explicit 1-command updater)
+    p_upd = sub.add_parser("update", help="Check for or apply Holocube updates from GitHub.")
+    p_upd.add_argument("--check", action="store_true", help="Check GitHub for a newer version (default).")
+    p_upd.add_argument("--apply", action="store_true", help="Apply the update via agy CLI or git pull.")
+    p_upd.add_argument("--force", action="store_true", help="Bypass 24-hour local version cache.")
+    p_upd.add_argument("--dry-run", action="store_true", help="Preview the update command without executing.")
+    p_upd.add_argument("--project-dir", default=".")
+
     return parser
 
 
@@ -160,6 +169,8 @@ def _dispatch(args: argparse.Namespace) -> tuple[str, dict[str, Any]]:
         graph_report = pdir / "graphify-out" / "GRAPH_REPORT.md"
         data["graph_available"] = graph_json.is_file()
         data["graph_report_path"] = str(graph_report) if graph_report.is_file() else None
+        is_enterprise = data.get("project", {}).get("mode") == "enterprise"
+        data["update_status"] = check_for_update(force=False, enterprise_airgap=is_enterprise)
         return "prime", data
 
     if cmd == "backlog":
@@ -247,6 +258,11 @@ def _dispatch(args: argparse.Namespace) -> tuple[str, dict[str, Any]]:
 
     if cmd == "doctor":
         return "doctor", inspect_capabilities(project_dir=args.project_dir)
+
+    if cmd == "update":
+        if args.apply:
+            return "update apply", apply_update(dry_run=args.dry_run)
+        return "update check", check_for_update(force=args.force)
 
     raise HolocubeError(
         error_code="UNKNOWN_COMMAND",

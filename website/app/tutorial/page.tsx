@@ -3,9 +3,9 @@ import Link from "next/link";
 import { CopyButton } from "@/components/CopyButton";
 
 export const metadata: Metadata = {
-  title: "Line-by-Line Tutorial — Holocube v1.2.27.12.26",
+  title: "Line-by-Line Tutorial — Holocube v1.3.27.12.26",
   description:
-    "Step-by-step, line-by-line engineering walkthrough of Holocube v1.2.27.12.26: Init, Dreamer Planning, Skeptic Resourcing, Queen-Bee Design & Coding, Paranoid QA + Strix, Deploy, Maintenance, and 10-Min Override.",
+    "Step-by-step, line-by-line engineering walkthrough of Holocube v1.3.27.12.26: Init, Dreamer Planning, Skeptic Resourcing, Queen-Bee Design & Coding, Paranoid QA + Strix, Deploy, Maintenance, and 10-Min Override.",
 };
 
 interface TutorialStep {
@@ -189,7 +189,7 @@ export default function TutorialPage() {
             <span className="text-accent">Line-by-Line Tutorial</span>
           </div>
           <h1 className="font-display text-display-lg-mobile md:text-headline-lg text-on-surface">
-            Line-by-Line: How Holocube v1.2.27.12.26 Works
+            Line-by-Line: How Holocube v1.3.27.12.26 Works
           </h1>
           <p className="font-body text-body-lg text-on-surface-variant max-w-3xl">
             Every exact step from raw idea to shipped production release—what you type, what runs under the hood, expected output, and artifacts written at each handoff.

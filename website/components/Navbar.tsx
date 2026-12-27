@@ -33,7 +33,7 @@ export function Navbar() {
           </svg>
           <span className="font-headline text-title-lg text-on-surface tracking-tight">Holocube</span>
           <span className="hidden sm:inline-flex items-center px-2 py-0.5 rounded-sm bg-surface-container border border-outline font-mono text-mono-sm text-accent">
-            v1.2.27.12.26
+            v1.3.27.12.26
           </span>
         </Link>
 
@@ -119,7 +119,7 @@ export function Navbar() {
             Install Holocube
           </Link>
           <div className="pt-2 mt-1 border-t border-outline flex items-center justify-between px-3">
-            <span className="font-mono text-mono-sm text-accent">v1.2.27.12.26</span>
+            <span className="font-mono text-mono-sm text-accent">v1.3.27.12.26</span>
             <span className="font-mono text-mono-sm text-on-surface-variant">MIT Open Source</span>
           </div>
         </nav>

@@ -49,6 +49,15 @@ const COMMANDS: CommandDoc[] = [
     example: "py -3 -m core.tools.holocube_cli --json doctor --project-dir .",
   },
   {
+    command: "update",
+    department: "Core",
+    category: "Workspace & Diagnostics",
+    mutates: true,
+    description:
+      "Checks GitHub for newer Holocube releases (`--check`, 24h local cache, skipped in `--mode enterprise` air-gap mode) and applies updates in 1 command (`--apply`) via `agy plugin install github:cubicreates/HoloCube` or `git pull --ff-only`.",
+    example: "py -3 -m core.tools.holocube_cli --json update --check",
+  },
+  {
     command: "prompt generate",
     department: "Planning / Resourcing / Design",
     category: "Mega Prompts & DLP",

@@ -1,4 +1,4 @@
-# Getting Started With Holocube (`v1.2.27.12.26`)
+# Getting Started With Holocube (`v1.3.27.12.26`)
 
 ## 1. Install the Plugin
 - **Antigravity:** `agy plugin install github:cubicreates/HoloCube`

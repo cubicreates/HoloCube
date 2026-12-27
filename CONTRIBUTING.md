@@ -1,4 +1,4 @@
-# Contributing to Holocube (`v1.2.27.12.26`)
+# Contributing to Holocube (`v1.3.27.12.26`)
 
 Thank you for contributing to **Holocube (`holocube`)**!
 

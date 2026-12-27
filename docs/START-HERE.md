@@ -1,4 +1,4 @@
-# Start Here — The 5-Minute Guide to Holocube (`v1.2.27.12.26`)
+# Start Here — The 5-Minute Guide to Holocube (`v1.3.27.12.26`)
 
 > **You do NOT need to memorize terminal commands.** Talk to your AI in plain English — Holocube runs its Python CLI and 14 integrated capabilities behind the scenes.
 

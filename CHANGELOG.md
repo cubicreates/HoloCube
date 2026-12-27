@@ -2,6 +2,12 @@
 
 All notable engineering milestones for **Holocube (`holocube`)** are documented in this file.
 
+## [1.3.27.12.26] — Safe Auto-Update Check, Front-Foot Priority Rules, First-Contact Welcome & Stitch Opt-In
+- **Safe Self-Update (`holocube update --check` / `--apply`):** Added zero-dependency Python stdlib `updater.py` with 24-hour cached GitHub version check surfaced non-blockingly in `holocube prime` (automatically skipped in `--mode enterprise` air-gap mode) and 1-command updates via `agy plugin install github:cubicreates/HoloCube` or `git pull --ff-only`.
+- **Front-Foot Priority Across Multi-Plugin Setups:** Bundled native `rules/AGENTS.md` (`✔ rules: 1`) and idempotent workspace `AGENTS.md` pinning on `holocube init` so Holocube supersedes overlapping generic workflow plugins in Antigravity, Claude Code, and Codex.
+- **First-Contact Welcome & Stitch MCP Smooth-Sailing Flow:** Added concise first-contact Holocube introduction + 30-second tutorial offer + optional Google Stitch MCP API-key setup with automatic `stitch.com` prompt fallback.
+- **Website Polish:** Matched primary/accent palette to cube logo blue (`#38BDF8`), dimmed ambient telemetry glow, added direct `Reviews` nav link, and added Guest/Real-Email Review UI (SMTP-ready).
+
 ## [1.2.27.12.26] — MNC-Grade Core Rebuild, Graphify AST, Bundled Context7 MCP & 5-Page Website
 - **86% Core Bloat Cut:** Stripped legacy M0–M10 JSON bureaucracy stampers, duplicate task trackers, and 100+ milestone reports; consolidated onto a lean Python 3.11+ stdlib core (`init`, `prime`, `backlog`, `remember`/`recall`, `design`, `prompt`, `doctor`) with deterministic 5-layer DLP secret firewall (`secrets_guard.py`) and dual privacy modes (`external` | `enterprise`).
 - **Real MNC SDLC Mega Prompts:** Rebuilt `planning.md` (Open-Minded Dreamer, ISO/IEC/IEEE 29148), `resourcing.md` (Skeptical Bargainer, TELOS + FMEA + Options A/B/C + SRS), and `stitch.md` (Anti-Slop fallback).

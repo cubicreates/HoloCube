@@ -1,4 +1,4 @@
-# Holocube v1.2.27.12.26 CLI Reference
+# Holocube v1.3.27.12.26 CLI Reference
 
 All commands run on **Python 3.11+ standard library only** (`py -3 -m core.tools.holocube_cli` on Windows, `python3 -m core.tools.holocube_cli` on macOS/Linux). Pass `--json` before any subcommand for machine-readable output.
 
@@ -22,6 +22,13 @@ holocube prime --project-dir .
 Run the **Unified One-Plugin Capability Broker** to inspect all 14 integrated capabilities (`ui_ux_pro_max`, `stitch`, `ruflo`, `beads_task_memory`, `elephant_goldfish_model`, `openspec`, `strix_security_qa`, `agent_browser`, `claude_video_watch`, `agent_reach`, `graphify_knowledge_graph`, `context7_live_docs`, `dlp_secrets_guard`, `git_vcs`) and their active primary/fallback paths.
 ```bash
 holocube doctor --project-dir .
+```
+
+### `update`
+Check GitHub for newer Holocube releases (24-hour local cache; automatically skipped in `--mode enterprise` air-gap workspaces) or apply an update in 1 command via `agy plugin install github:cubicreates/HoloCube` / `git pull --ff-only`.
+```bash
+holocube update --check [--force]
+holocube update --apply [--dry-run]
 ```
 
 ### `prompt generate` / `prompt scrub`

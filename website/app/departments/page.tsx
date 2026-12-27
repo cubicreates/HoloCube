@@ -2,9 +2,9 @@ import type { Metadata } from "next";
 import Link from "next/link";
 
 export const metadata: Metadata = {
-  title: "Departments & 14 Capabilities — Holocube v1.2.27.12.26",
+  title: "Departments & 14 Capabilities — Holocube v1.3.27.12.26",
   description:
-    "Inside Holocube v1.2.27.12.26: all 8 MNC software departments and all 14 unified capabilities orchestrated behind one zero-dependency plugin.",
+    "Inside Holocube v1.3.27.12.26: all 8 MNC software departments and all 14 unified capabilities orchestrated behind one zero-dependency plugin.",
 };
 
 const CAPABILITIES = [
@@ -38,7 +38,7 @@ export default function DepartmentsPage() {
             Inside the Virtual Engineering Company
           </h1>
           <p className="font-body text-body-lg text-on-surface-variant max-w-3xl">
-            Every capability in Holocube `v1.2.27.12.26` is exposed through a single plugin and probed via{" "}
+            Every capability in Holocube `v1.3.27.12.26` is exposed through a single plugin and probed via{" "}
             <code className="font-mono text-mono-sm text-accent">holocube doctor</code>—with automatic zero-friction fallbacks so nothing ever breaks on Day 1.
           </p>
         </div>

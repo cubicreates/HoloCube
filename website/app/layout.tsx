@@ -26,7 +26,7 @@ const jetbrainsMono = JetBrains_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Holocube v1.2.27.12.26 — Stop Letting Your AI Coding Agent Grade Its Own Homework",
+  title: "Holocube v1.3.27.12.26 — Stop Letting Your AI Coding Agent Grade Its Own Homework",
   description:
     "One zero-dependency plugin turning Antigravity, Claude Code & Codex into an 8-department MNC engineering org: DLP-scrubbed Planning & Resourcing, Queen-Bee Design & Coding, Graphify AST, Context7 MCP, Paranoid QA + Strix Security, and 10-Min Emergency Override.",
 };

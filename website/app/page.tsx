@@ -53,7 +53,7 @@ export default function HomePage() {
           <div className="inline-flex items-center gap-2 px-3 py-1 rounded-sm bg-surface-container border border-outline mb-6">
             <span className="w-2 h-2 rounded-full bg-success shrink-0" aria-hidden="true" />
             <span className="font-mono text-mono-sm text-on-surface-variant">
-              v1.2.27.12.26 · 14 Skills · 9 Goldfish Agents · 1 Bundled MCP · Zero Core Dependencies
+              v1.3.27.12.26 · 14 Skills · 9 Goldfish Agents · 1 Bundled MCP · Zero Core Dependencies
             </span>
           </div>
 
@@ -140,7 +140,7 @@ export default function HomePage() {
                   <th className="px-4 py-3 font-mono text-mono-sm text-on-surface-variant">Engineering Bottleneck</th>
                   <th className="px-4 py-3 font-label text-label-md text-on-surface-variant">Raw IDE Prompting</th>
                   <th className="px-4 py-3 font-label text-label-md text-on-surface-variant">14 Separate Plugins</th>
-                  <th className="px-4 py-3 font-label text-label-md text-accent">Holocube v1.2.27.12.26</th>
+                  <th className="px-4 py-3 font-label text-label-md text-accent">Holocube v1.3.27.12.26</th>
                 </tr>
               </thead>
               <tbody>

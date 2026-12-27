@@ -4,8 +4,8 @@
 
 | Version | Supported |
 | :--- | :--- |
-| `1.2.27.12.26` (`main`) | Yes |
-| `< 1.2.27.12.26` | No |
+| `1.3.27.12.26` (`main`) | Yes |
+| `< 1.3.27.12.26` | No |
 
 ## Honest Security Architecture & Boundaries
 

@@ -1,4 +1,4 @@
-# Supported Harnesses & Multi-Plugin Priority (`v1.2.27.12.26`)
+# Supported Harnesses & Multi-Plugin Priority (`v1.3.27.12.26`)
 
 Holocube ships multi-harness manifests in one canonical repository so all **14 skills, 9 Goldfish agents, 1 bundled MCP server (`context7`), and 1 `SessionStart` hook** work cleanly across Antigravity, Claude Code, and OpenAI Codex.
 

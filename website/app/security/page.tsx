@@ -2,9 +2,9 @@ import type { Metadata } from "next";
 import Link from "next/link";
 
 export const metadata: Metadata = {
-  title: "Enterprise & DLP Security — Holocube v1.2.27.12.26",
+  title: "Enterprise & DLP Security — Holocube v1.3.27.12.26",
   description:
-    "How Holocube v1.2.27.12.26 meets MNC security expectations: deterministic 5-layer DLP secret firewall, enterprise air-gap mode, zero-dependency Python stdlib core, and Strix PoC Counterevidence Judge.",
+    "How Holocube v1.3.27.12.26 meets MNC security expectations: deterministic 5-layer DLP secret firewall, enterprise air-gap mode, zero-dependency Python stdlib core, and Strix PoC Counterevidence Judge.",
 };
 
 const DLP_PATTERNS = [
@@ -30,7 +30,7 @@ export default function SecurityPage() {
             Built to Pass an MNC Security Review
           </h1>
           <p className="font-body text-body-lg text-on-surface-variant max-w-3xl">
-            Zero hype, zero fake crypto theater. Here is the exact security architecture—and the honest boundaries—of Holocube <code className="font-mono text-mono-sm text-accent">v1.2.27.12.26</code>.
+            Zero hype, zero fake crypto theater. Here is the exact security architecture—and the honest boundaries—of Holocube <code className="font-mono text-mono-sm text-accent">v1.3.27.12.26</code>.
           </p>
         </div>
 
