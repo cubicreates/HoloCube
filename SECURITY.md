@@ -22,7 +22,10 @@ Holocube is designed with **defense-in-depth at the application and workflow lay
    - Every candidate vulnerability must survive the fresh Counterevidence Judge (`agents/qa_counterevidence_judge.md`) with a reproducible PoC or be rejected.
 5. **Bundled Context7 MCP Privacy:**
    - `mcp_config.json` connects to `https://mcp.context7.com/mcp` for public library documentation only. Never send proprietary business logic, internal URLs, or credentials in library-doc queries.
-6. **Application-Level vs. OS-Level Enforcement:**
+6. **Safe Self-Update (`updater.py`) — Zero Silent Execution:**
+   - `holocube update --check` (and `holocube prime`) performs a read-only version lookup against `core/version.json` on GitHub (cached 24h, 2.5s timeout) and prints a `pip`-style `[notice]` on mismatch — **automatically skipped in `--mode enterprise` air-gap workspaces**.
+   - Updates are **never** silently downloaded or executed in the background; applying an update requires explicit user invocation (`holocube update --apply`).
+7. **Application-Level vs. OS-Level Enforcement:**
    - Holocube enforces workflow boundaries, read-only QA verification (`git status --porcelain`), and path checks at the **application/policy layer**, **not** an OS kernel sandbox. Host IDE tool-approval prompts, containerization, and OS permissions remain the primary OS-level boundary.
 
 ## Reporting a Vulnerability
