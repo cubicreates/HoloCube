@@ -1,10 +1,10 @@
 #!/bin/sh
-# SessionStart hook for Holocube plugin.
-# Pure POSIX shell (zero forks on bash 4+). Respects .holocube-engine-repo guard.
+# SessionStart hook for Holocube v2.0 plugin.
+# Pure POSIX shell. Respects .holocube-engine-repo guard and injects resolved HOLOCUBE_PLUGIN_ROOT & HOLOCUBE_CLI.
 
 set -eu
 
-# Engine source repository guard (D-16): stand down customer-project routing here.
+# Engine source repository guard: stand down customer-project routing here.
 if [ -f ".holocube-engine-repo" ]; then
   exit 0
 fi
@@ -13,7 +13,7 @@ case "$0" in
   */*|*\\*) SCRIPT_DIR="${0%[/\\]*}" ;;
   *) SCRIPT_DIR="." ;;
 esac
-PLUGIN_ROOT="${SCRIPT_DIR}/.."
+PLUGIN_ROOT="$(cd "${SCRIPT_DIR}/.." 2>/dev/null && pwd || printf '%s' "${SCRIPT_DIR}/..")"
 
 nl='
 '
@@ -48,6 +48,9 @@ if [ -r "$skill_md" ]; then
     esac
   done
 fi
+
+cli_header="HOLOCUBE_PLUGIN_ROOT=${PLUGIN_ROOT}${nl}HOLOCUBE_CLI_WINDOWS=${PLUGIN_ROOT}/core/tools/wrappers/holocube.cmd${nl}HOLOCUBE_CLI_POSIX=${PLUGIN_ROOT}/core/tools/wrappers/holocube${nl}${nl}"
+full_content="${cli_header}${router_content}"
 
 case "${BASH_VERSION:-}" in
   [4-9].*|[1-9][0-9].*)
@@ -89,7 +92,7 @@ case "${BASH_VERSION:-}" in
     ;;
 esac
 
-escape_for_json "$router_content"
+escape_for_json "$full_content"
 session_context="<HOLOCUBE_ROUTER>\n${escaped_out}\n</HOLOCUBE_ROUTER>"
 
 if [ -n "${CLAUDE_PLUGIN_ROOT:-}" ]; then

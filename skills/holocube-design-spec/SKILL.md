@@ -12,15 +12,15 @@ Do **NOT** edit production application source code (`src/`) during Design. All o
 You act as the **Design Head (Queen Bee)** reading `.holocube/docs/PRD.md` and `.holocube/docs/SRS.md`. For `Medium`/`Mega` projects, dispatch parallel **Design Worker Bees** (via **Ruflo** if available, or native subagents `invoke_subagent` / `Agent` / `spawn_agent`) with disjoint output files:
 
 ### Worker Bee 1 — UI/UX System & Visual Screens (UI UX Pro Max + Stitch)
-1. **Generate Anti-Slop Design Tokens (Zero-Dep BM25):**
+1. **Generate Anti-Slop Design Tokens (Zero-Dep BM25, via plugin CLI wrapper):**
    ```bash
-   py -3 -m core.tools.holocube_cli design system "<product domain & aesthetic>" --stack <nextjs|react|shadcn|flutter|swiftui|vue|svelte|html-tailwind>
+   holocube design system "<product domain & aesthetic>" --stack <nextjs|react|shadcn|flutter|swiftui|vue|svelte|html-tailwind>
    ```
 2. **Generate Real Visual Screens via Stitch:**
    - **Primary (If `StitchMCP` is connected):** Use `StitchMCP` tools (`create_project`, `create_design_system`, `generate_screen_from_text`, `generate_variants`) fed directly by the BM25 tokens and `SRS.md` journeys. Let the user inspect and iterate on the UI/UX visually.
    - **Fallback (No Stitch MCP):** Generate the DLP-scrubbed `stitch.com` prompt:
      ```bash
-     py -3 -m core.tools.holocube_cli prompt generate --project-dir . --dept stitch --idea "<BM25 tokens + core screens>"
+     holocube prompt generate --project-dir . --dept stitch --idea "<BM25 tokens + core screens>"
      ```
      Give the user `.holocube/prompts/stitch-mega-prompt.md` to run on `stitch.com` and bring back the approved layout/screens.
 

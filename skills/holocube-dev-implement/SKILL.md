@@ -6,7 +6,7 @@ description: MNC Coding Department (Queen Bee + Ruflo / Subagents + Beads + TDD 
 # Holocube Coding Department — Queen Bee, Ruflo, Beads, TDD & Code Goldfish
 
 ## 1. Boot Clean (Single Source of Truth)
-1. Run `py -3 -m core.tools.holocube_cli prime --project-dir .` and `backlog ready --project-dir .` to see only unblocked tasks and durable memories.
+1. Run `holocube prime --project-dir .` and `holocube backlog ready --project-dir .` (via the plugin CLI wrapper from `using-holocube`) to see only unblocked tasks and durable memories.
 2. Check available execution engine via `holocube doctor --project-dir .`.
 
 ## 2. Queen-Bee + Worker-Bee Execution (Ruflo Primary / Native Fallback)

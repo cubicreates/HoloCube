@@ -178,12 +178,13 @@ def test_cli_design_and_doctor() -> None:
 
 
 def test_plugin_manifests_and_skills_integrity() -> None:
-    for rel in (".antigravity-plugin/plugin.json", ".claude-plugin/plugin.json", ".codex-plugin/plugin.json"):
+    for rel in ("plugin.json", ".antigravity-plugin/plugin.json", ".claude-plugin/plugin.json", ".codex-plugin/plugin.json"):
         p = REPO_ROOT / rel
         assert p.is_file(), f"Missing plugin manifest: {rel}"
         data = loads_strict(p.read_text(encoding="utf-8"))
-        assert data["name"] == "holocube" and data["version"] == "2.0.0"
+        assert data["name"] == "holocube" and data["version"] == "1.1.27.12.26"
 
+    assert (REPO_ROOT / "hooks.json").is_file(), "Missing root hooks.json for Antigravity"
     assert (REPO_ROOT / "hooks" / "session-start").is_file()
 
     skills_dir = REPO_ROOT / "skills"
@@ -266,6 +267,28 @@ def test_end_to_end_mnc_sdlc_flow() -> None:
         assert "SRS.md" in prm["data"]["docs_present"]
 
 
+def test_external_customer_repo_wrapper_execution() -> None:
+    """Prove the bundled OS wrapper runs cleanly from an external customer repo with NO `core/` folder."""
+    wrapper = REPO_ROOT / "core" / "tools" / "wrappers" / ("holocube.cmd" if sys.platform == "win32" else "holocube")
+    assert wrapper.is_file(), f"Missing CLI wrapper: {wrapper}"
+    with tempfile.TemporaryDirectory(prefix="hc_ext_customer_") as td:
+        for args in (
+            ("--json", "init", "--project-dir", ".", "--name", "ExternalApp", "--mode", "external"),
+            ("--json", "prompt", "generate", "--project-dir", ".", "--dept", "planning", "--idea", "Music app"),
+            ("--json", "doctor", "--project-dir", "."),
+        ):
+            proc = subprocess.run(
+                [str(wrapper), *args],
+                cwd=td,
+                capture_output=True,
+                text=True,
+                check=False,
+            )
+            assert proc.returncode == 0, f"Wrapper failed in external repo for {args}: stderr={proc.stderr} stdout={proc.stdout}"
+            payload = json.loads(proc.stdout)
+            assert payload["ok"] is True
+
+
 def main() -> int:
     tests = [
         test_strict_json_rejects_duplicate_keys,
@@ -276,6 +299,7 @@ def main() -> int:
         test_cli_design_and_doctor,
         test_plugin_manifests_and_skills_integrity,
         test_end_to_end_mnc_sdlc_flow,
+        test_external_customer_repo_wrapper_execution,
     ]
     passed = 0
     for fn in tests:

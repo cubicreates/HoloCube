@@ -37,7 +37,7 @@ export function Footer() {
             </span>
           </div>
           <span className="inline-flex items-center px-3 py-1 rounded-full bg-surface-container border border-outline font-mono text-mono-sm text-on-surface-variant w-fit">
-            Version 2.0.0 · MIT License · Python 3.11+ Zero Dependencies
+            Version 1.1.27.12.26 · MIT License · Python 3.11+ Zero Dependencies
           </span>
         </div>
 

@@ -4,8 +4,8 @@
   "plugins": [
     {
       "name": "holocube",
-      "description": "Portable AI virtual software engineering organization with Elephant-Goldfish Design & Coding, anti-slop UI/UX, Sidebar-Powered Strix QA, and SIRRP governance.",
-      "version": "1.0.25.12.26",
+      "description": "MNC-grade AI virtual software engineering company: DLP-protected Planning & Resourcing Mega Prompts, Queen-Bee Design (UI UX Pro Max + Stitch) & Coding (Ruflo + Elephant-Goldfish), Paranoid Environment-First QA + Strix Security, Deployment, Maintenance, and 10-Min Emergency Override.",
+      "version": "1.1.27.12.26",
       "source": "./"
     }
   ]

@@ -12,9 +12,9 @@ description: MNC Planning Department (Open-Minded Ideation). Protects IDE tokens
 ## 2. Outbound Step (User Shares an Idea)
 1. Ensure the workspace is initialized (`holocube init --project-dir . --name "<Name>" --mode external|enterprise`).
 2. If the user shared competitor links or demo videos and `agent-reach` / `holocube-watch` is available, gather verified context first (never invent unvisited content).
-3. Generate the DLP-scrubbed Mega Prompt:
+3. Generate the DLP-scrubbed Mega Prompt (using the plugin CLI wrapper from `using-holocube`):
    ```bash
-   py -3 -m core.tools.holocube_cli prompt generate --project-dir . --dept planning --idea "<user's idea>"
+   holocube prompt generate --project-dir . --dept planning --idea "<user's idea>"
    ```
 4. Check `dlp_redactions_applied` in the output (warn the user if any secret was caught and scrubbed).
 5. Give the user the clickable path to `.holocube/prompts/planning-mega-prompt.md` and tell them:

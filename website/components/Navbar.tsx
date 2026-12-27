@@ -36,7 +36,7 @@ export function Navbar() {
             role="status"
             className="hidden sm:inline-flex items-center px-2.5 py-0.5 rounded-full bg-surface-container border border-outline font-mono text-mono-sm text-on-surface-variant"
           >
-            v2.0.0
+            v1.1.27.12.26
           </span>
         </Link>
 
@@ -141,7 +141,7 @@ export function Navbar() {
             API Reference
           </Link>
           <div className="pt-2 mt-1 border-t border-outline flex items-center justify-between px-3">
-            <span className="font-mono text-mono-sm text-on-surface-variant">v2.0.0</span>
+            <span className="font-mono text-mono-sm text-on-surface-variant">v1.1.27.12.26</span>
             <span className="font-mono text-mono-sm text-on-surface-variant">MIT Open Source</span>
           </div>
         </nav>

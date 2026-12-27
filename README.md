@@ -6,7 +6,7 @@
 
 **External chatbots ideate & bargain (0 IDE tokens). Your IDE sidebar designs, codes, red-teams, and ships.**
 
-[![Version](https://img.shields.io/badge/version-2.0.0-2563eb?style=for-the-badge)](core/version.json)
+[![Version](https://img.shields.io/badge/version-1.1.27.12.26-2563eb?style=for-the-badge)](core/version.json)
 [![License: MIT](https://img.shields.io/badge/License-MIT-10b981?style=for-the-badge)](LICENSE)
 [![Python 3.11+ Stdlib](https://img.shields.io/badge/Python-3.11%2B%20Zero--Dep-f59e0b?style=for-the-badge&logo=python&logoColor=white)](core/tools/holocube_cli/cli.py)
 [![Platforms](https://img.shields.io/badge/Harnesses-Antigravity%20%7C%20Claude%20Code%20%7C%20Codex-7c3aed?style=for-the-badge)](docs/HARNESSES.md)

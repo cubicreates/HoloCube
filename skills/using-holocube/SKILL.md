@@ -12,14 +12,17 @@ If you were dispatched as a subagent (Worker Bee, Goldfish reviewer, or Strix at
 ## 1. Engine Repo Guard
 If `.holocube-engine-repo` exists in the workspace root, **STAND DOWN immediately**. You are working on Holocube's own source code — follow `AGENTS.md`.
 
-## 2. Session Boot (Save Tokens)
-If `.holocube/project.json` exists, run:
-```bash
-py -3 -m core.tools.holocube_cli prime --project-dir .
-```
-*(Use `python3` on macOS/Linux.)* Load only the active department skill below — never load all skills at once.
+## 2. How to Run the Holocube CLI From ANY Customer Repo
+Never assume `core/` exists in the user's project directory! Always invoke the plugin's bundled CLI wrapper using `HOLOCUBE_PLUGIN_ROOT` (injected by `SessionStart`, or resolved relative to this skill's `../../core/tools/wrappers/` directory):
+- **Windows:** `"<HOLOCUBE_PLUGIN_ROOT>/core/tools/wrappers/holocube.cmd" <command>`
+- **macOS / Linux:** `"<HOLOCUBE_PLUGIN_ROOT>/core/tools/wrappers/holocube" <command>`
 
-## 3. Department Routing Table
+*(Referred to as `holocube <command>` in all department skills below.)*
+
+## 3. Session Boot (Save Tokens)
+If `.holocube/project.json` exists, run `holocube prime --project-dir .` and load **only** the active department skill below — never load all skills at once.
+
+## 4. Department Routing Table
 
 | User Intent / Entry Point | Activate Skill |
 | :--- | :--- |
@@ -35,6 +38,6 @@ py -3 -m core.tools.holocube_cli prime --project-dir .
 | Post-launch maintenance, bug triage, Agile v2 loop | `holocube-maintenance` |
 | First-time user asking how Holocube works | `holocube-tutorial` |
 
-## 4. Cross-Harness Subagent Mapping (For Queen Bee & Fresh Goldfish)
+## 5. Cross-Harness Subagent Mapping (For Queen Bee & Fresh Goldfish)
 - **Antigravity:** `invoke_subagent` | **Claude Code:** `Agent` | **Codex:** `spawn_agent`
 - Never fake a fresh Goldfish review in the same conversation context.

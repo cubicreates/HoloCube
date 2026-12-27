@@ -53,7 +53,7 @@ export default function HomePage() {
           >
             <span className="w-2 h-2 rounded-full bg-success shrink-0" aria-hidden="true" />
             <span className="font-mono text-mono-sm text-on-surface-variant">
-              v2.0.0 · Zero Dependencies · Antigravity, Claude Code &amp; Codex
+              v1.1.27.12.26 · Zero Dependencies · Antigravity, Claude Code &amp; Codex
             </span>
           </div>
 

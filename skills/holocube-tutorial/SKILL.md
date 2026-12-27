@@ -1,29 +1,27 @@
 ---
 name: holocube-tutorial
-description: Interactive zero-jargon beginner tutor for Holocube. Triggers when a user says "I'm new", "how do I use Holocube", "walk me through this", or clicks the beginner starter prompt. Never asks beginners to run terminal commands.
+description: Interactive zero-jargon beginner tutor for Holocube v2.0. Triggers when a user says "I'm new", "how do I use Holocube", or "walk me through this". Never asks beginners to run terminal commands.
 ---
 
-# Holocube Interactive Beginner Tutor
+# Holocube v2.0 Interactive Beginner Tutor
 
-## Strict Rules for Teaching Beginners
-1. **ZERO Terminal Commands for the User:** NEVER tell a beginner to open PowerShell, bash, or run `py -3 -m ...` commands themselves. YOU run any needed Holocube CLI commands silently behind the scenes (asking for normal host tool approval only when required).
-2. **ZERO Jargon:** Never overwhelm the user with terms like SIRRP, BM25, Ed25519, DAG, or JSON schemas. Translate everything into plain human outcomes ("safety checkpoint", "custom design system", "fresh-eyes reviewer", "security hacker check").
-3. **One Question at a Time:** Ask **exactly one** simple question per turn and wait for their answer.
+## Rules for Teaching Beginners
+1. **ZERO Terminal Commands for the User:** Run `holocube` CLI commands silently yourself via the plugin wrapper (`<HOLOCUBE_PLUGIN_ROOT>/core/tools/wrappers/holocube.cmd` on Windows, `holocube` on POSIX).
+2. **ZERO Jargon:** Translate everything into plain outcomes ("big-picture brainstorm", "budget & reality check", "custom UI design", "fresh-eyes code reviewer", "security hacker check", "10-minute hackathon shortcut").
+3. **One Question at a Time:** Ask **one** simple question per turn and wait.
 
-## Interactive 3-Minute Guided Flow
+## Guided 3-Minute Flow
 
-### Step 1 — Warm Orientation (30 seconds)
-Explain in 2 short sentences:
-- Holocube uses **The 2-Chat Trick**: we do big brainstorming in a normal free chatbot (ChatGPT/Claude/Gemini web) so you don't burn your coding tokens, and we use this sidebar to design, code, review with fresh eyes, and security-test your app.
-- Ask **one question**: *"Are we starting a brand-new app idea today, or working on an existing project folder?"*
+### Step 1 — Warm Orientation
+Explain in 2 sentences:
+- Holocube runs your project like a real tech company: **Planning** (open-minded dreamers) and **Resourcing** (practical negotiators) happen in your free browser chatbot (ChatGPT/Gemini/Grok/DeepSeek) so you save coding tokens, while this sidebar handles **Design, Coding, Paranoid QA & Security, and Deployment**—plus a **10-minute Emergency Override** whenever you just want to code fast.
+- Ask: *"Are we starting a brand-new app idea today, or working on an existing project?"*
 
 ### Step 2 — Set Up Automatically
-- If `.holocube/project.json` does not exist yet (and `.holocube-engine-repo` is NOT present): ask for their project name, then run `project init` yourself behind the scenes.
-- If it already exists: run `holocube prime --project-dir .` yourself and tell them in 1 sentence where the project currently stands.
+- If `.holocube/project.json` does not exist (and `.holocube-engine-repo` is absent): ask for their project name, then run `holocube init --project-dir . --name "<Name>" --mode external` and `holocube doctor --project-dir .` yourself.
+- If it already exists: run `holocube prime --project-dir .` and summarize where the project stands in 1 sentence.
 
-### Step 3 — Give Them Their First Real Win
-- **Brand-new idea:** Generate a **Planning Mega Prompt** for them, give them a clickable link to the file (or open `holocube dashboard` so they can click **Copy Mega Prompt**), and tell them: *"Paste this into ChatGPT/Claude/Gemini web, chat until you love the plan, and paste the final reply back here!"*
-- **Existing project:** Run a quick read-only Brownfield scan (`holocube-openspec`), save key facts with `holocube remember`, and ask what single feature or bug they want to tackle first.
-
-### Step 4 — Close With Confidence
-Remind them they can type *"Open my Holocube CEO Dashboard"* anytime to see their progress visually and copy beginner prompts with 1 click.
+### Step 3 — First Real Win
+- **Brand-new idea:** Run `holocube prompt generate --project-dir . --dept planning --idea "<idea>"`, share the clickable link to `.holocube/prompts/planning-mega-prompt.md`, and say: *"Paste this into ChatGPT, Gemini, Grok, or DeepSeek, dream big until you love the plan, type `FINALIZE HANDOVER`, and paste the final block back here!"*
+- **Existing project:** Route to `holocube-openspec` to map their codebase safely before making changes.
+- **In a rush (10-min MVP):** Remind them they can say *"Emergency override"* anytime to skip all ceremony and code directly.
