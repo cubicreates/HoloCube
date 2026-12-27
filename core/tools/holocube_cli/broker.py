@@ -36,6 +36,7 @@ def inspect_capabilities(*, project_dir: str | Path | None = None) -> dict[str, 
     ruflo_bin = _which_any("ruflo")
     agent_browser_bin = _which_any("agent-browser")
     agent_reach_bin = _which_any("agent-reach")
+    graphify_bin = _which_any("graphify")
     ffmpeg_bin = _which_any("ffmpeg")
     ytdlp_bin = _which_any("yt-dlp")
     docker_bin = _which_any("docker")
@@ -133,6 +134,16 @@ def inspect_capabilities(*, project_dir: str | Path | None = None) -> dict[str, 
             "binary": agent_reach_bin or uvx_bin,
             "primary": "`agent-reach` multi-platform reader (GitHub, YouTube, Reddit, X)",
             "fallback": "Host IDE `search_web` / browser research",
+        },
+        {
+            "id": "graphify_knowledge_graph",
+            "department": "Design, Coding, QA & Brownfield",
+            "tier": "managed_or_fallback",
+            "status": "READY_LOCAL" if graphify_bin else ("READY_EPHEMERAL_UVX" if uvx_bin else "FALLBACK_OPENSPEC_RECON"),
+            "binary": graphify_bin or uvx_bin,
+            "graph_present": bool(project_dir and (Path(project_dir).resolve() / "graphify-out" / "graph.json").is_file()),
+            "primary": "Graphify Tree-sitter AST knowledge graph (`graphify` / `uv tool install graphifyy` -> `GRAPH_REPORT.md`, `callers`, `path`, `query`)",
+            "fallback": "Native `holocube prime` + `OpenSpec` codebase recon",
         },
         {
             "id": "dlp_secrets_guard",

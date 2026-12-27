@@ -173,7 +173,7 @@ def test_cli_design_and_doctor() -> None:
     rc, doc = _run_cli("doctor", "--project-dir", str(REPO_ROOT))
     assert rc == 0
     cap_ids = {c["id"] for c in doc["data"]["capabilities"]}
-    for required in ("ui_ux_pro_max", "stitch", "ruflo", "beads_task_memory", "elephant_goldfish_model", "openspec", "strix_security_qa", "agent_browser", "claude_video_watch", "agent_reach", "dlp_secrets_guard", "git_vcs"):
+    for required in ("ui_ux_pro_max", "stitch", "ruflo", "beads_task_memory", "elephant_goldfish_model", "openspec", "strix_security_qa", "agent_browser", "claude_video_watch", "agent_reach", "graphify_knowledge_graph", "dlp_secrets_guard", "git_vcs"):
         assert required in cap_ids, f"Missing capability in broker: {required}"
 
 
@@ -209,6 +209,7 @@ def test_plugin_manifests_and_skills_integrity() -> None:
         "holocube-maintenance",
         "holocube-override",
         "holocube-openspec",
+        "holocube-graph",
         "holocube-watch",
     }
     missing = required_departments - found_skills
@@ -260,11 +261,16 @@ def test_end_to_end_mnc_sdlc_flow() -> None:
         rc, cmp = _run_cli("backlog", "compact", "--project-dir", td)
         assert rc == 0 and cmp["data"]["compacted_this_run"] == 1
 
-        # 7. Prime sees PRD.md & SRS.md cleanly
+        # 7. Prime sees PRD.md, SRS.md, and Graphify report when present
+        (p / "graphify-out").mkdir(parents=True, exist_ok=True)
+        (p / "graphify-out" / "graph.json").write_text('{"nodes": [], "links": []}', encoding="utf-8")
+        (p / "graphify-out" / "GRAPH_REPORT.md").write_text("# Graph Report\n", encoding="utf-8")
         rc, prm = _run_cli("prime", "--project-dir", td)
         assert rc == 0
         assert "PRD.md" in prm["data"]["docs_present"]
         assert "SRS.md" in prm["data"]["docs_present"]
+        assert prm["data"]["graph_available"] is True
+        assert prm["data"]["graph_report_path"].endswith("GRAPH_REPORT.md")
 
 
 def test_external_customer_repo_wrapper_execution() -> None:

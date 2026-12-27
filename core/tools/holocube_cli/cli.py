@@ -153,8 +153,13 @@ def _dispatch(args: argparse.Namespace) -> tuple[str, dict[str, Any]]:
 
     if cmd == "prime":
         data = project_prime(project_dir=args.project_dir)
-        docs_dir = Path(args.project_dir).resolve() / ".holocube" / "docs"
+        pdir = Path(args.project_dir).resolve()
+        docs_dir = pdir / ".holocube" / "docs"
         data["docs_present"] = sorted(p.name for p in docs_dir.glob("*.md")) if docs_dir.is_dir() else []
+        graph_json = pdir / "graphify-out" / "graph.json"
+        graph_report = pdir / "graphify-out" / "GRAPH_REPORT.md"
+        data["graph_available"] = graph_json.is_file()
+        data["graph_report_path"] = str(graph_report) if graph_report.is_file() else None
         return "prime", data
 
     if cmd == "backlog":

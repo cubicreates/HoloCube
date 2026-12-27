@@ -27,7 +27,7 @@ Whenever verifying a reported failure or unexpected behavior (especially involvi
    - **Claude Code / Codex / CLI:** Use `agent-browser` (`open`, `snapshot -i`, `click @e1`, `console`, `errors`, `a11y`, `screenshot`).
 
 ## 4. Gate 2 — Sidebar-Powered Strix Security Red-Teaming (Zero Extra API Keys)
-An MNC never ships major security holes. Spawn **fresh parallel attacker subagents** using bundled playbooks (`resources/security-playbooks/`):
+An MNC never ships major security holes. If `graphify-out/graph.json` exists, use `graphify path` to trace `Entrypoint -> Auth -> DB` attack surfaces first. Spawn **fresh parallel attacker subagents** using bundled playbooks (`resources/security-playbooks/`):
 - **Attacker 1 (Access Control & Auth):** IDOR, BFLA, JWT/session flaws, privilege escalation (`access_control_auth.md`).
 - **Attacker 2 (Injection & Server-Side):** SQLi/NoSQLi, command injection, SSRF, path traversal, mass assignment (`injection_server_side.md`).
 - **Attacker 3 (Client, API & Business Logic):** XSS, CSRF, race conditions, workflow bypasses, stack-specific checks (`client_business_logic.md` + `stacks/*.md`).

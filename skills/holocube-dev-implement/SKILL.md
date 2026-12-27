@@ -13,7 +13,7 @@ description: MNC Coding Department (Queen Bee + Ruflo / Subagents + Beads + TDD 
 You are the **Coding Head (Queen Bee)**. Never let multiple workers edit the same file simultaneously:
 - **Fast Lane (1–2 files):** Claim the task (`holocube backlog claim --project-dir . --task-id <id> --owner dev-lead`) and implement directly under TDD.
 - **Swarm / Multi-Module (3+ files):**
-  - Split work into **strictly disjoint file-ownership slices** mapped to Beads task IDs.
+  - If `graphify-out/graph.json` exists, use `holocube-graph` (`callers` / `importers`) to verify **blast radius** and split work into **strictly disjoint file-ownership slices** mapped to Beads task IDs.
   - **Primary:** Dispatch Worker Bees through **Ruflo** (`ruflo` / `npx ruflo`) when installed and enabled.
   - **Seamless Fallback:** Dispatch parallel fresh subagents (`invoke_subagent` / `Agent` / `spawn_agent`) in isolated **Git worktrees** (`git worktree add`).
   - Each Worker Bee receives ONLY: its task spec, relevant `design.md` section, and its strict owned file paths.
@@ -26,7 +26,7 @@ You are the **Coding Head (Queen Bee)**. Never let multiple workers edit the sam
 ## 4. Mandatory Pre-QA Gate: Google Elephant-Goldfish Code Review
 Before handing off to QA, you (the **Elephant**) MUST spawn **fresh Goldfish Code Reviewers** with **zero conversation history**, passing ONLY:
 - The approved spec (`.holocube/changes/<slug>/design.md` and `.holocube/docs/SRS.md`)
-- The exact `git diff` and changed file paths
+- The exact `git diff` and changed file paths (plus Graphify caller/blast-radius output if `graphify-out/graph.json` exists)
 - Personas: `agents/code_goldfish_reviewer.md` + `agents/codebase_details.md` + `resources/standards/code-goldfish-standard.md`
 
 Fix every 🔴 Blocker and 🟡 Major finding, re-run all developer tests, record any non-obvious architectural lesson with `holocube remember`, close completed Beads tasks (`holocube backlog close`), and hand off to **`holocube-qa-verify`**. Never self-certify as QA.

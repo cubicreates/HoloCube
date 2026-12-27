@@ -20,7 +20,7 @@ Never assume `core/` exists in the user's project directory! Always invoke the p
 *(Referred to as `holocube <command>` in all department skills below.)*
 
 ## 3. Session Boot (Save Tokens)
-If `.holocube/project.json` exists, run `holocube prime --project-dir .` and load **only** the active department skill below — never load all skills at once.
+If `.holocube/project.json` exists, run `holocube prime --project-dir .` and load **only** the active department skill below — never load all skills at once. If `prime` reports `graph_available: true`, read `graphify-out/GRAPH_REPORT.md` / use `holocube-graph` BEFORE blindly grepping raw files.
 
 ## 4. Department Routing Table
 
@@ -30,7 +30,8 @@ If `.holocube/project.json` exists, run `holocube prime --project-dir .` and loa
 | New product idea, feature vision, or v2 Agile cycle | `holocube-planning-handover` (Open-Minded Dreamer Mega Prompt) |
 | Planning handover pasted back / feasibility / budgeting / SRS | `holocube-resourcing` (Skeptical MNC Bargainer Mega Prompt) |
 | UI/UX design, Stitch screens, architecture spec, design review | `holocube-design-spec` (Queen Bee + UI UX Pro Max + Stitch + EGM) |
-| Existing/legacy codebase change or brownfield onboarding | `holocube-openspec` (compact `.holocube/changes/<slug>/` delta) |
+| Existing/legacy codebase change or brownfield onboarding | `holocube-openspec` + `holocube-graph` (delta specs + AST knowledge graph) |
+| Mapping architecture, callers, God Nodes, or blast radius | `holocube-graph` (Graphify Tree-sitter knowledge graph — saves ~10x tokens) |
 | Writing code, implementing features, fixing bugs | `holocube-dev-implement` (Queen Bee + Ruflo + Beads + TDD + Code Goldfish) |
 | Testing, bug triage, security audit, E2E verification | `holocube-qa-verify` (Paranoid Environment-First + `agent-browser` + Strix) |
 | User shares a video / screen recording / demo URL | `holocube-watch` (extract timestamped frames & transcript first) |

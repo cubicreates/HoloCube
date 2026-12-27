@@ -25,7 +25,7 @@ You act as the **Design Head (Queen Bee)** reading `.holocube/docs/PRD.md` and `
      Give the user `.holocube/prompts/stitch-mega-prompt.md` to run on `stitch.com` and bring back the approved layout/screens.
 
 ### Worker Bee 2 — System Architecture & OpenSpec Delta Bundle
-Write a compact **OpenSpec** bundle under `.holocube/changes/<slug>/`:
+If working in an existing repo and `graphify-out/GRAPH_REPORT.md` exists (or `graphify` is available), inspect module communities and God Nodes via `holocube-graph` first so your architecture respects real boundaries. Write a compact **OpenSpec** bundle under `.holocube/changes/<slug>/`:
 - `proposal.md` (why + scope linked to `SRS.md`)
 - `specs/` (`ADDED / MODIFIED / REMOVED` requirements with `WHEN / THEN`)
 - `design.md` (locked architecture, API/DB contracts, UI tokens + Stitch screen references)
