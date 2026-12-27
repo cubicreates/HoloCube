@@ -16,13 +16,20 @@ You act as the **Design Head (Queen Bee)** reading `.holocube/docs/PRD.md` and `
    ```bash
    holocube design system "<product domain & aesthetic>" --stack <nextjs|react|shadcn|flutter|swiftui|vue|svelte|html-tailwind>
    ```
-2. **Generate Real Visual Screens via Stitch:**
-   - **Primary (If `StitchMCP` is connected):** Use `StitchMCP` tools (`create_project`, `create_design_system`, `generate_screen_from_text`, `generate_variants`) fed directly by the BM25 tokens and `SRS.md` journeys. Let the user inspect and iterate on the UI/UX visually.
-   - **Fallback (No Stitch MCP):** Generate the DLP-scrubbed `stitch.com` prompt:
-     ```bash
-     holocube prompt generate --project-dir . --dept stitch --idea "<BM25 tokens + core screens>"
-     ```
-     Give the user `.holocube/prompts/stitch-mega-prompt.md` to run on `stitch.com` and bring back the approved layout/screens.
+2. **Generate Real Visual Screens via Stitch (Smart Auto-Check):**
+   - **If `StitchMCP` (or `stitch`) is already connected:** Call it automatically (`create_project`, `create_design_system`, `generate_screen_from_text`, `generate_variants`) fed by the BM25 tokens and `SRS.md` journeys — zero copy-paste, user never leaves the IDE.
+   - **If Stitch MCP is NOT connected yet (UI projects only):** Offer 2 crisp choices:
+     - **Option A — Smooth Sailing (Connect Stitch MCP once & stay in IDE):**
+       1. Go to `https://stitch.withgoogle.com` → Profile → **Stitch Settings** → **API Keys** → **Create Key**.
+       2. Connect it to your IDE (never commit the key to Git!):
+          - **Claude Code:** `claude mcp add --transport http stitch https://stitch.googleapis.com/mcp --header "X-Goog-Api-Key: <YOUR_KEY>" --scope user`
+          - **Antigravity / Codex (`mcp_config.json`):** Add `"stitch": { "serverUrl": "https://stitch.googleapis.com/mcp", "headers": { "X-Goog-Api-Key": "<YOUR_KEY>" } }`
+       3. Once connected, confirm and Holocube drives Stitch directly.
+     - **Option B — Skip Setup for Now (Zero-Config Fallback):** Generate the DLP-scrubbed `stitch.com` prompt immediately:
+       ```bash
+       holocube prompt generate --project-dir . --dept stitch --idea "<BM25 tokens + core screens>"
+       ```
+       Give the user `.holocube/prompts/stitch-mega-prompt.md` and redirect them to `https://stitch.withgoogle.com` to paste it and bring back the approved screens.
 
 ### Worker Bee 2 — System Architecture & OpenSpec Delta Bundle
 If working in an existing repo and `graphify-out/GRAPH_REPORT.md` exists (or `graphify` is available), inspect module communities and God Nodes via `holocube-graph` first so your architecture respects real boundaries. Write a compact **OpenSpec** bundle under `.holocube/changes/<slug>/`:

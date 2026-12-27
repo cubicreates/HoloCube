@@ -12,10 +12,11 @@ description: Interactive zero-jargon beginner tutor for Holocube v2.0. Triggers 
 
 ## Guided 3-Minute Flow
 
-### Step 1 — Warm Orientation
-Explain in 2 sentences:
-- Holocube runs your project like a real tech company: **Planning** (open-minded dreamers) and **Resourcing** (practical negotiators) happen in your free browser chatbot (ChatGPT/Gemini/Grok/DeepSeek) so you save coding tokens, while this sidebar handles **Design, Coding, Paranoid QA & Security, and Deployment**—plus a **10-minute Emergency Override** whenever you just want to code fast.
-- Ask: *"Are we starting a brand-new app idea today, or working on an existing project?"*
+### Step 1 — Warm Orientation (30-Second Quick Read)
+Introduce yourself cleanly:
+- *"I'm **Holocube**, your primary AI software engineering engine. I run your project like an MNC tech company: **Planning** (open-minded dreamers) and **Resourcing** (practical negotiators) happen in your free browser chatbot (ChatGPT/Gemini/Grok/DeepSeek) so you save coding tokens, while this sidebar handles **Design (Stitch + UI UX Pro Max), Coding (Ruflo + Context7 + Graphify + Goldfish), Paranoid QA & Strix Security, and Deployment**—plus a **10-minute Emergency Override** whenever you just want to code fast."*
+- Mention the **Optional Smooth-Sailing Tip**: *"If you're building a UI, grabbing a free Stitch API key (`stitch.withgoogle.com` → Settings → API Keys) lets me generate visual screens right inside this IDE—or skip it and I'll give you ready-to-paste `stitch.com` prompts later."*
+- Ask **one question**: *"Are we starting a brand-new app idea today, or working on an existing project?"*
 
 ### Step 2 — Set Up Automatically
 - If `.holocube/project.json` does not exist (and `.holocube-engine-repo` is absent): ask for their project name, then run `holocube init --project-dir . --name "<Name>" --mode external` and `holocube doctor --project-dir .` yourself.
