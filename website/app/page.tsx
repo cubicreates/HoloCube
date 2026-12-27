@@ -1,43 +1,45 @@
 import Link from "next/link";
+import { AgileLoopInteractive } from "@/components/AgileLoopInteractive";
+import { CompanySimulator } from "@/components/CompanySimulator";
 import { CopyButton } from "@/components/CopyButton";
 import { InstallTabs } from "@/components/InstallTabs";
 
-const PROMPTS = [
+const COMPARISON_ROWS = [
   {
-    num: "01",
-    title: "Planning (Dreamer)",
-    accent: "text-accent",
-    text: "I have a project idea: [describe it]. Initialize Holocube and give me the Planning Mega Prompt.",
+    dimension: "Brainstorming Token Cost",
+    raw: "Burns expensive IDE coding quota",
+    fragmented: "Still burns IDE quota",
+    holocube: "0 IDE tokens (external mode) or Air-Gap Enterprise",
   },
   {
-    num: "02",
-    title: "Resourcing (Skeptic)",
-    accent: "text-accent",
-    text: "Here is the Planning Handover from my browser chat. Save PRD.md and give me the Resourcing Mega Prompt.",
+    dimension: "Self-Review Blind Spots",
+    raw: "Same chat praises its own broken code",
+    fragmented: "Manual prompt copy-pasting",
+    holocube: "Fresh zero-history Elephant-Goldfish reviewers",
   },
   {
-    num: "03",
-    title: "Queen-Bee Design",
-    accent: "text-accent",
-    text: "Here is the negotiated SRS from Resourcing. Save it, run UI UX Pro Max + Stitch, and review with fresh Goldfish eyes.",
+    dimension: "Large Codebase Navigation",
+    raw: "Blindly greps 50 files per turn",
+    fragmented: "Separate install & manual wiring",
+    holocube: "Graphify Tree-sitter AST graph surfaced in `prime`",
   },
   {
-    num: "04",
-    title: "Queen-Bee Coding",
-    accent: "text-accent",
-    text: "Dispatch Coding Worker Bees on the ready Beads tasks with TDD, then run a fresh Code Goldfish diff review.",
+    dimension: "Outdated Library APIs",
+    raw: "Hallucinates 2023 framework syntax",
+    fragmented: "Manual MCP config per workspace",
+    holocube: "Bundled Context7 MCP server out of the box",
   },
   {
-    num: "05",
-    title: "Paranoid QA + Strix",
-    accent: "text-error",
-    text: "Run zero-trust QA (check environment first, then functional E2E) and Strix security red-teaming on my local app.",
+    dimension: "QA & Security Verification",
+    raw: "Trusts dev claims & static guesses",
+    fragmented: "No fault-isolation protocol",
+    holocube: "Gate 0 Env Triage + Strix PoC Counterevidence Judge",
   },
   {
-    num: "06",
-    title: "10-Min Override",
-    accent: "text-success",
-    text: "Emergency override: skip all SDLC ceremony and build this quick prototype right now.",
+    dimension: "Hackathon / 10-Min MVP",
+    raw: "Fast, but no structure later",
+    fragmented: "Rigid ceremony gets in the way",
+    holocube: "Instant 1-sentence Emergency Override bypass",
   },
 ];
 
@@ -45,238 +47,166 @@ export default function HomePage() {
   return (
     <>
       {/* HERO SECTION */}
-      <section className="py-16 md:py-section px-gutter-md md:px-page-margin">
-        <div className="mx-auto flex flex-col items-center text-center" style={{ maxWidth: "1440px" }}>
-          <div
-            role="status"
-            className="inline-flex items-center gap-gutter-sm px-3.5 py-1.5 rounded-full bg-surface-container border border-outline mb-gutter-lg"
-          >
+      <section className="pt-14 pb-16 md:pt-20 md:pb-24 px-gutter-md md:px-page-margin">
+        <div className="mx-auto flex flex-col items-start" style={{ maxWidth: "1360px" }}>
+          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-sm bg-surface-container border border-outline mb-6">
             <span className="w-2 h-2 rounded-full bg-success shrink-0" aria-hidden="true" />
             <span className="font-mono text-mono-sm text-on-surface-variant">
-              v1.1.27.12.26 · Zero Dependencies · Antigravity, Claude Code &amp; Codex
+              v1.2.27.12.26 · 14 Skills · 9 Goldfish Agents · 1 Bundled MCP · Zero Core Dependencies
             </span>
           </div>
 
-          <h1 className="font-display text-display-lg-mobile md:text-display-lg text-on-surface max-w-4xl text-balance mb-gutter-lg">
-            One Unified MNC-Grade AI Software Company Plugin.
+          <h1 className="font-display text-display-lg-mobile md:text-display-lg text-on-surface max-w-4xl text-balance mb-5">
+            Stop Letting Your AI Coding Agent Grade Its Own Homework.
           </h1>
 
-          <p className="font-body text-body-lg text-on-surface-variant max-w-2xl text-pretty mb-gutter-xl">
-            Browser chatbots ideate &amp; negotiate feasibility (0 IDE tokens burned, DLP-scrubbed). Your IDE sidebar runs Queen-Bee Design (UI UX Pro Max + Stitch), Coding (Ruflo + Beads + Elephant-Goldfish), Paranoid Environment-First QA + Strix Security, Deployment, and a 10-Minute Emergency Override.
+          <p className="font-body text-body-lg text-on-surface-variant max-w-2xl text-pretty mb-8">
+            One unified plugin that turns <span className="text-on-surface font-medium">Antigravity</span>,{" "}
+            <span className="text-on-surface font-medium">Claude Code</span>, or{" "}
+            <span className="text-on-surface font-medium">Codex</span> into an 8-department MNC engineering org—with a 10-minute Emergency Override whenever you just need to ship.
           </p>
 
-          <div className="flex flex-col sm:flex-row flex-wrap items-center justify-center gap-gutter-md w-full sm:w-auto mb-12 md:mb-16">
-            <a
-              href="#install"
-              className="w-full sm:w-auto inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-3 rounded bg-primary text-on-primary font-label text-label-lg border border-primary hover:bg-primary-container focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent transition-colors duration-state-change ease-state-change"
-            >
-              Install Holocube ↓
-            </a>
-            <Link
-              href="/tutorial"
-              className="w-full sm:w-auto inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-3 rounded bg-surface-container text-accent font-label text-label-lg border border-accent/40 hover:border-accent hover:bg-surface-container-high focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent transition-colors duration-state-change ease-state-change"
-            >
-              Line-by-Line Tutorial →
-            </Link>
-            <Link
-              href="/api-reference"
-              className="w-full sm:w-auto inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-3 rounded bg-surface-container text-on-surface font-label text-label-lg border border-outline hover:border-outline-variant hover:bg-surface-container-high focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent transition-colors duration-state-change ease-state-change"
-            >
-              API &amp; CLI Reference
-            </Link>
+          {/* 1-Line Install + Primary CTAs */}
+          <div className="w-full max-w-3xl flex flex-col gap-4 mb-12">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-3 rounded bg-surface-container border border-outline">
+              <code className="font-mono text-mono-md text-accent break-all">
+                agy plugin install github:cubicreates/HoloCube
+              </code>
+              <CopyButton text="agy plugin install github:cubicreates/HoloCube" />
+            </div>
+
+            <div className="flex flex-wrap items-center gap-3">
+              <a
+                href="#simulator"
+                className="inline-flex items-center justify-center px-5 py-2.5 rounded bg-primary text-on-primary font-label text-label-lg font-semibold hover:bg-primary-container transition-colors"
+              >
+                Watch It Work ↓
+              </a>
+              <Link
+                href="/tutorial"
+                className="inline-flex items-center justify-center px-5 py-2.5 rounded bg-surface-container text-on-surface font-label text-label-lg border border-outline hover:border-outline-variant hover:bg-surface-container-high transition-colors"
+              >
+                Line-by-Line Tutorial →
+              </Link>
+              <Link
+                href="/security"
+                className="inline-flex items-center justify-center px-5 py-2.5 rounded bg-surface-container text-on-surface-variant font-label text-label-lg border border-outline hover:text-on-surface hover:border-outline-variant transition-colors"
+              >
+                Enterprise &amp; DLP Security
+              </Link>
+            </div>
           </div>
 
-          {/* Hero Visual Card ("The MNC Dual-Window Flow") */}
-          <div className="w-full max-w-5xl text-left rounded-md bg-surface-container border border-outline overflow-hidden">
-            <div className="px-gutter-lg py-3 border-b border-outline bg-surface-container-low flex items-center justify-between gap-gutter-md">
-              <div className="flex items-center gap-gutter-sm">
-                <span className="font-mono text-mono-sm text-accent uppercase tracking-wider">MNC Hybrid SDLC Flow</span>
-              </div>
-              <span className="font-mono text-mono-sm text-on-surface-variant">External Mode or Enterprise Air-Gap</span>
-            </div>
-
-            <div className="p-gutter-lg md:p-gutter-xl grid grid-cols-1 lg:grid-cols-12 gap-gutter-lg items-stretch">
-              <div className="lg:col-span-5 flex flex-col justify-between gap-gutter-md p-gutter-lg rounded bg-surface border border-outline">
-                <div className="flex flex-col gap-gutter-sm">
-                  <div className="flex flex-wrap items-center justify-between gap-gutter-sm">
-                    <span className="font-mono text-mono-sm text-accent">WINDOW 1</span>
-                    <span
-                      role="status"
-                      className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-success-container border border-success/40 font-mono text-mono-sm text-on-success-container whitespace-nowrap shrink-0"
-                    >
-                      <span className="w-1.5 h-1.5 rounded-full bg-success" aria-hidden="true" />
-                      0 IDE Tokens + DLP Scrubbed
-                    </span>
-                  </div>
-                  <h2 className="font-title text-title-lg text-on-surface">
-                    Browser Chat — ChatGPT / Gemini / Grok / DeepSeek
-                  </h2>
-                  <p className="font-body text-body-sm text-on-surface-variant">
-                    Two separate chats: open-minded Planning dreams big (ISO 29148), then skeptical Resourcing bargains feasibility (TELOS + FMEA) before writing SRS.md.
-                  </p>
-                </div>
-                <div className="grid grid-cols-2 gap-gutter-sm pt-gutter-sm">
-                  <div className="px-3 py-2 rounded-sm bg-surface-container border border-outline font-label text-label-md text-on-surface">
-                    1. Planning (Dreamer)
-                  </div>
-                  <div className="px-3 py-2 rounded-sm bg-surface-container border border-outline font-label text-label-md text-on-surface">
-                    2. Resourcing (Skeptic)
-                  </div>
-                </div>
-              </div>
-
-              <div className="lg:col-span-2 flex lg:flex-col items-center justify-center gap-gutter-md py-gutter-sm">
-                <div className="px-3 py-1.5 rounded-sm bg-surface-container-high border border-outline-variant font-mono text-mono-sm text-accent text-center whitespace-nowrap">
-                  Mega Prompt →
-                </div>
-                <div className="px-3 py-1.5 rounded-sm bg-surface-container-high border border-outline-variant font-mono text-mono-sm text-on-surface-variant text-center whitespace-nowrap">
-                  ← Paste Markdown
-                </div>
-              </div>
-
-              <div className="lg:col-span-5 flex flex-col justify-between gap-gutter-md p-gutter-lg rounded bg-surface border border-outline">
-                <div className="flex flex-col gap-gutter-sm">
-                  <span className="font-mono text-mono-sm text-accent">WINDOW 2</span>
-                  <h2 className="font-title text-title-lg text-on-surface">
-                    IDE Sidebar — Antigravity / Claude Code / Codex
-                  </h2>
-                  <p className="font-body text-body-sm text-on-surface-variant">
-                    Queen-Bee multi-agent execution with disjoint file ownership, fresh Goldfish reviews, zero-trust QA, and a 10-min Emergency Override.
-                  </p>
-                </div>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-gutter-sm pt-gutter-sm">
-                  <div className="px-3 py-2 rounded-sm bg-surface-container border border-outline font-mono text-mono-sm text-on-surface">
-                    3. UI UX Pro Max + Stitch
-                  </div>
-                  <div className="px-3 py-2 rounded-sm bg-surface-container border border-outline font-mono text-mono-sm text-on-surface">
-                    4. Ruflo + Code Goldfish
-                  </div>
-                  <div className="px-3 py-2 rounded-sm bg-surface-container border border-error/40 font-mono text-mono-sm text-on-surface">
-                    5. Env-First QA + Strix
-                  </div>
-                  <div className="px-3 py-2 rounded-sm bg-surface-container border border-success/40 font-mono text-mono-sm text-on-surface">
-                    6. Deploy + 10m Override
-                  </div>
-                </div>
-              </div>
-            </div>
+          {/* LIVE INTERACTIVE SIMULATOR */}
+          <div id="simulator" className="w-full scroll-mt-20">
+            <CompanySimulator />
           </div>
         </div>
       </section>
 
-      {/* TABBED INSTALLATION SECTION */}
-      <section id="install" className="py-16 md:py-section px-gutter-md md:px-page-margin border-t border-outline">
-        <div className="mx-auto max-w-5xl">
-          <div className="text-center mb-12">
-            <h2 className="font-headline text-headline-lg-mobile md:text-headline-lg text-on-surface mb-gutter-sm">
-              Install in 30 Seconds — One Plugin, Zero Bloat
+      {/* INTERACTIVE 8-DEPARTMENT AGILE LOOP */}
+      <section className="py-16 md:py-section px-gutter-md md:px-page-margin border-t border-outline">
+        <div className="mx-auto" style={{ maxWidth: "1360px" }}>
+          <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-8">
+            <div>
+              <span className="font-mono text-mono-sm text-accent uppercase tracking-wider">Closed-Loop MNC SDLC</span>
+              <h2 className="font-headline text-headline-lg-mobile md:text-headline-lg text-on-surface mt-1">
+                8 Departments. One Agile Loop. One Instant Bypass.
+              </h2>
+            </div>
+            <Link href="/departments" className="font-mono text-mono-sm text-accent hover:underline">
+              Explore all 8 departments &amp; 14 capabilities →
+            </Link>
+          </div>
+          <AgileLoopInteractive />
+        </div>
+      </section>
+
+      {/* 1 PLUGIN VS 14 FRAGMENTED PLUGINS */}
+      <section className="py-16 md:py-section px-gutter-md md:px-page-margin border-t border-outline">
+        <div className="mx-auto" style={{ maxWidth: "1360px" }}>
+          <div className="mb-8">
+            <span className="font-mono text-mono-sm text-accent uppercase tracking-wider">Why One Unified Plugin</span>
+            <h2 className="font-headline text-headline-lg-mobile md:text-headline-lg text-on-surface mt-1">
+              Raw AI Chat vs. 14 Fragmented Plugins vs. Holocube
             </h2>
-            <p className="font-body text-body-lg text-on-surface-variant">
-              Works with Desktop Apps, IDE sidebars, or CLI.
-            </p>
+          </div>
+
+          <div className="rounded-md bg-surface-container border border-outline overflow-x-auto">
+            <table className="w-full text-left border-collapse min-w-[680px]">
+              <thead>
+                <tr className="border-b border-outline bg-surface-container-low">
+                  <th className="px-4 py-3 font-mono text-mono-sm text-on-surface-variant">Engineering Bottleneck</th>
+                  <th className="px-4 py-3 font-label text-label-md text-on-surface-variant">Raw IDE Prompting</th>
+                  <th className="px-4 py-3 font-label text-label-md text-on-surface-variant">14 Separate Plugins</th>
+                  <th className="px-4 py-3 font-label text-label-md text-accent">Holocube v1.2.27.12.26</th>
+                </tr>
+              </thead>
+              <tbody>
+                {COMPARISON_ROWS.map((row) => (
+                  <tr key={row.dimension} className="border-b border-outline last:border-b-0">
+                    <td className="px-4 py-3.5 font-title text-title-md text-on-surface">{row.dimension}</td>
+                    <td className="px-4 py-3.5 font-body text-body-sm text-on-surface-variant">{row.raw}</td>
+                    <td className="px-4 py-3.5 font-body text-body-sm text-on-surface-variant">{row.fragmented}</td>
+                    <td className="px-4 py-3.5 font-mono text-mono-sm text-success">{row.holocube}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      {/* DUAL MODE: STUDENT / INDIE VS ENTERPRISE / MNC */}
+      <section className="py-16 md:py-section px-gutter-md md:px-page-margin border-t border-outline">
+        <div className="mx-auto" style={{ maxWidth: "1360px" }}>
+          <div className="mb-8">
+            <span className="font-mono text-mono-sm text-accent uppercase tracking-wider">Built for Both Ends of the Spectrum</span>
+            <h2 className="font-headline text-headline-lg-mobile md:text-headline-lg text-on-surface mt-1">
+              Free for a College Student. Compliant for a Tesla Engineer.
+            </h2>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <article className="p-6 rounded-md bg-surface-container border border-outline flex flex-col gap-4">
+              <div className="flex items-center justify-between gap-2">
+                <span className="font-mono text-mono-sm text-accent">--mode external</span>
+                <span className="px-2 py-0.5 rounded-sm bg-success-container border border-success/40 font-mono text-mono-sm text-on-success-container">
+                  Default · $0 Discovery Tokens
+                </span>
+              </div>
+              <h3 className="font-headline text-headline-md text-on-surface">Indie &amp; Student Courier Mode</h3>
+              <p className="font-body text-body-md text-on-surface-variant">
+                Offloads long Planning &amp; Resourcing conversations to free ChatGPT, Gemini, Grok, or DeepSeek browser tabs via DLP-scrubbed Mega Prompts. Your paid IDE coding tokens stay 100% reserved for Design, Coding, and QA.
+              </p>
+            </article>
+
+            <article className="p-6 rounded-md bg-surface-container border border-outline flex flex-col gap-4">
+              <div className="flex items-center justify-between gap-2">
+                <span className="font-mono text-mono-sm text-accent">--mode enterprise</span>
+                <span className="px-2 py-0.5 rounded-sm bg-surface border border-outline-variant font-mono text-mono-sm text-on-surface">
+                  Air-Gapped · Zero Exfiltration
+                </span>
+              </div>
+              <h3 className="font-headline text-headline-md text-on-surface">Enterprise &amp; MNC Mode</h3>
+              <p className="font-body text-body-md text-on-surface-variant">
+                Runs the exact same ISO 29148 Planning &amp; TELOS Resourcing personas inside isolated local/enterprise subagents so proprietary IP never touches public consumer chatbots—backed by a deterministic 5-layer DLP secret firewall.
+              </p>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      {/* INSTALL SECTION */}
+      <section id="install" className="py-16 md:py-section px-gutter-md md:px-page-margin border-t border-outline scroll-mt-16">
+        <div className="mx-auto max-w-5xl">
+          <div className="mb-10">
+            <span className="font-mono text-mono-sm text-accent uppercase tracking-wider">30-Second Setup</span>
+            <h2 className="font-headline text-headline-lg-mobile md:text-headline-lg text-on-surface mt-1">
+              Install Once Across Antigravity, Claude Code &amp; Codex
+            </h2>
           </div>
           <InstallTabs />
-        </div>
-      </section>
-
-      {/* HOW TO START SECTION */}
-      <section id="start" className="py-16 md:py-section px-gutter-md md:px-page-margin border-t border-outline">
-        <div className="mx-auto max-w-5xl">
-          <div className="text-center mb-12">
-            <h2 className="font-headline text-headline-lg-mobile md:text-headline-lg text-on-surface mb-gutter-sm">
-              Zero Jargon. Just 6 Plain-English Sentences.
-            </h2>
-            <p className="font-body text-body-lg text-on-surface-variant max-w-2xl mx-auto">
-              Want the complete click-by-click, line-by-line walkthrough?{" "}
-              <Link href="/tutorial" className="text-accent hover:underline font-medium">
-                Read the full Tutorial →
-              </Link>
-            </p>
-          </div>
-
-          <div className="flex flex-col gap-gutter-md">
-            {PROMPTS.map((p) => (
-              <article
-                key={p.num}
-                className="flex flex-col lg:flex-row lg:items-center justify-between gap-gutter-md p-gutter-md rounded-md bg-surface-container border border-outline"
-              >
-                <div className="flex items-center gap-gutter-sm lg:w-64 shrink-0">
-                  <span className={`font-mono text-mono-sm ${p.accent}`}>{p.num}</span>
-                  <h3 className="font-title text-title-lg text-on-surface">{p.title}</h3>
-                </div>
-                <div className="flex-1 min-w-0 bg-surface border border-outline rounded-sm px-3.5 py-2.5">
-                  <p className="font-mono text-mono-sm sm:text-mono-md text-on-surface-variant break-words">&quot;{p.text}&quot;</p>
-                </div>
-                <CopyButton text={p.text} />
-              </article>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* FEATURES BENTO GRID */}
-      <section id="features" className="py-16 md:py-section px-gutter-md md:px-page-margin border-t border-outline">
-        <div className="mx-auto" style={{ maxWidth: "1440px" }}>
-          <div className="text-center mb-12">
-            <h2 className="font-headline text-headline-lg-mobile md:text-headline-lg text-on-surface mb-gutter-sm">
-              Engineered to MNC Standards
-            </h2>
-            <p className="font-body text-body-lg text-on-surface-variant max-w-2xl mx-auto">
-              14 integrated capabilities (including Graphify AST knowledge graph &amp; bundled Context7 MCP) unified behind one Python 3.11+ stdlib core with automatic zero-friction fallbacks.
-            </p>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-gutter-lg items-stretch">
-            <article className="h-full flex flex-col gap-gutter-md p-gutter-lg rounded-md bg-surface-container border border-outline">
-              <h3 className="font-title text-title-lg text-on-surface">Dreamer Planning + Skeptic Resourcing</h3>
-              <p className="font-body text-body-md text-on-surface-variant">
-                ISO/IEC/IEEE 29148 Planning followed by TELOS + FMEA Resourcing that bargains Options A/B/C. Built-in DLP secret firewall +{" "}
-                <code className="font-mono text-mono-sm text-on-surface bg-surface px-1.5 py-0.5 rounded-sm border border-outline">
-                  enterprise
-                </code>{" "}
-                air-gap mode.
-              </p>
-            </article>
-
-            <article className="h-full flex flex-col gap-gutter-md p-gutter-lg rounded-md bg-surface-container border border-outline">
-              <h3 className="font-title text-title-lg text-on-surface">Queen-Bee Design (UI UX Pro Max + Stitch)</h3>
-              <p className="font-body text-body-md text-on-surface-variant">
-                Offline BM25 design tokens feed directly into Stitch MCP (or stitch.com prompt fallback), paired with OpenSpec delta specs and fresh Goldfish critique.
-              </p>
-            </article>
-
-            <article className="h-full flex flex-col gap-gutter-md p-gutter-lg rounded-md bg-surface-container border border-outline">
-              <h3 className="font-title text-title-lg text-on-surface">Queen-Bee Coding (Ruflo + Beads + Goldfish)</h3>
-              <p className="font-body text-body-md text-on-surface-variant">
-                Single Beads task DAG dispatched via Ruflo or native subagent Git worktrees under Red/Green TDD, gated by zero-history Code Goldfish diff reviewers.
-              </p>
-            </article>
-
-            <article className="h-full flex flex-col gap-gutter-md p-gutter-lg rounded-md bg-surface-container border border-error/50">
-              <h3 className="font-title text-title-lg text-on-surface">Paranoid Environment-First QA + Strix</h3>
-              <p className="font-body text-body-md text-on-surface-variant">
-                Trusts nobody—audits OS/emulator/hardware/video frames before blaming code, runs agent-browser E2E, and executes Strix red-teaming with a PoC Counterevidence Judge.
-              </p>
-            </article>
-
-            <article className="h-full flex flex-col gap-gutter-md p-gutter-lg rounded-md bg-surface-container border border-outline">
-              <h3 className="font-title text-title-lg text-on-surface">Unified Capability Broker</h3>
-              <p className="font-body text-body-md text-on-surface-variant">
-                Run{" "}
-                <code className="font-mono text-mono-sm text-on-surface bg-surface px-1.5 py-0.5 rounded-sm border border-outline">
-                  holocube doctor
-                </code>{" "}
-                to verify all 14 capabilities (including Graphify &amp; Context7 MCP)—with seamless automatic fallbacks so Holocube works immediately as one plugin.
-              </p>
-            </article>
-
-            <article className="h-full flex flex-col gap-gutter-md p-gutter-lg rounded-md bg-surface-container border border-success/40">
-              <h3 className="font-title text-title-lg text-on-surface">Agile Maintenance + 10-Min Override</h3>
-              <p className="font-body text-body-md text-on-surface-variant">
-                Calm Git-tagged releases and Maintenance looping v2 back to Planning—plus an instant Emergency Override that drops all SDLC ceremony for hackathons and 10-min MVPs.
-              </p>
-            </article>
-          </div>
         </div>
       </section>
     </>

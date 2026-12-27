@@ -182,7 +182,7 @@ def test_plugin_manifests_and_skills_integrity() -> None:
         p = REPO_ROOT / rel
         assert p.is_file(), f"Missing plugin manifest: {rel}"
         data = loads_strict(p.read_text(encoding="utf-8"))
-        assert data["name"] == "holocube" and data["version"] == "1.1.27.12.26"
+        assert data["name"] == "holocube" and data["version"] == "1.2.27.12.26"
 
     assert (REPO_ROOT / "hooks.json").is_file(), "Missing root hooks.json for Antigravity"
     assert (REPO_ROOT / "mcp_config.json").is_file(), "Missing root mcp_config.json for bundled Context7 MCP"

@@ -2,29 +2,19 @@ import Link from "next/link";
 
 export function Footer() {
   return (
-    <footer className="border-t border-outline bg-surface-container-low py-12 px-gutter-md md:px-page-margin">
+    <footer className="border-t border-outline bg-surface-container-low py-10 px-gutter-md md:px-page-margin">
       <div
         className="mx-auto flex flex-col md:flex-row items-start md:items-center justify-between gap-gutter-lg"
-        style={{ maxWidth: "1440px" }}
+        style={{ maxWidth: "1360px" }}
       >
-        <div className="flex flex-col gap-gutter-sm">
-          <div className="flex items-center gap-gutter-sm">
-            <svg className="w-5 h-5 text-accent shrink-0" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-              <path
-                d="M12 2L21 7V17L12 22L3 17V7L12 2Z"
-                stroke="currentColor"
-                strokeWidth="1.75"
-                strokeLinejoin="round"
-              />
-              <path
-                d="M12 22V12M12 12L21 7M12 12L3 7"
-                stroke="currentColor"
-                strokeWidth="1.75"
-                strokeLinejoin="round"
-              />
+        <div className="flex flex-col gap-2">
+          <div className="flex items-center gap-2">
+            <svg className="w-4 h-4 text-accent shrink-0" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path d="M12 2L21 7V17L12 22L3 17V7L12 2Z" stroke="currentColor" strokeWidth="1.75" strokeLinejoin="round" />
+              <path d="M12 22V12M12 12L21 7M12 12L3 7" stroke="currentColor" strokeWidth="1.75" strokeLinejoin="round" />
             </svg>
-            <span className="font-body text-body-md text-on-surface">
-              Made by{" "}
+            <span className="font-body text-body-sm text-on-surface">
+              Built by{" "}
               <a
                 href="https://github.com/cubicreates"
                 target="_blank"
@@ -32,59 +22,34 @@ export function Footer() {
                 className="text-accent hover:underline font-medium"
               >
                 Cubicreates
-              </a>{" "}
-              <span className="font-mono text-mono-sm text-on-surface-variant">(@cubicreates)</span>
+              </a>
             </span>
           </div>
-          <span className="inline-flex items-center px-3 py-1 rounded-full bg-surface-container border border-outline font-mono text-mono-sm text-on-surface-variant w-fit">
-            Version 1.1.27.12.26 · MIT License · Python 3.11+ Zero Dependencies
+          <span className="font-mono text-mono-sm text-on-surface-variant">
+            v1.2.27.12.26 · MIT License · Python 3.11+ Stdlib Core · 14 Capabilities · 1 Bundled MCP
           </span>
         </div>
 
-        <nav aria-label="Footer navigation" className="flex flex-wrap items-center gap-x-gutter-lg gap-y-gutter-sm">
+        <nav aria-label="Footer navigation" className="flex flex-wrap items-center gap-x-6 gap-y-2">
+          <Link href="/departments" className="font-label text-label-md text-on-surface-variant hover:text-on-surface">
+            Departments
+          </Link>
+          <Link href="/tutorial" className="font-label text-label-md text-on-surface-variant hover:text-on-surface">
+            Tutorial
+          </Link>
+          <Link href="/security" className="font-label text-label-md text-on-surface-variant hover:text-on-surface">
+            Enterprise Security
+          </Link>
+          <Link href="/api-reference" className="font-label text-label-md text-on-surface-variant hover:text-on-surface">
+            API Reference
+          </Link>
           <a
             href="https://github.com/cubicreates/HoloCube"
             target="_blank"
             rel="noopener noreferrer"
-            className="font-label text-label-lg text-on-surface-variant hover:text-on-surface transition-colors duration-state-change ease-state-change"
+            className="font-label text-label-md text-on-surface-variant hover:text-on-surface"
           >
-            GitHub Repo
-          </a>
-          <a
-            href="https://github.com/cubicreates"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="font-label text-label-lg text-on-surface-variant hover:text-on-surface transition-colors duration-state-change ease-state-change"
-          >
-            Cubicreates
-          </a>
-          <Link
-            href="/tutorial"
-            className="font-label text-label-lg text-on-surface-variant hover:text-on-surface transition-colors duration-state-change ease-state-change"
-          >
-            Line-by-Line Tutorial
-          </Link>
-          <Link
-            href="/api-reference"
-            className="font-label text-label-lg text-on-surface-variant hover:text-on-surface transition-colors duration-state-change ease-state-change"
-          >
-            API &amp; CLI Reference
-          </Link>
-          <a
-            href="https://github.com/cubicreates/HoloCube/blob/main/SECURITY.md"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="font-label text-label-lg text-on-surface-variant hover:text-on-surface transition-colors duration-state-change ease-state-change"
-          >
-            Security Policy
-          </a>
-          <a
-            href="https://github.com/cubicreates/HoloCube/blob/main/CHANGELOG.md"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="font-label text-label-lg text-on-surface-variant hover:text-on-surface transition-colors duration-state-change ease-state-change"
-          >
-            Changelog
+            GitHub
           </a>
         </nav>
       </div>

@@ -26,9 +26,9 @@ const jetbrainsMono = JetBrains_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Holocube v1.1.27.12.26 — One Unified MNC-Grade AI Virtual Software Company",
+  title: "Holocube v1.2.27.12.26 — Stop Letting Your AI Coding Agent Grade Its Own Homework",
   description:
-    "Portable, zero-dependency MNC SDLC plugin for Antigravity, Claude Code & Codex: DLP-scrubbed Planning & Resourcing, Queen-Bee Design (UI UX Pro Max + Stitch) & Coding (Ruflo + Elephant-Goldfish), Paranoid QA + Strix Security, and 10-Min Emergency Override.",
+    "One zero-dependency plugin turning Antigravity, Claude Code & Codex into an 8-department MNC engineering org: DLP-scrubbed Planning & Resourcing, Queen-Bee Design & Coding, Graphify AST, Context7 MCP, Paranoid QA + Strix Security, and 10-Min Emergency Override.",
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
@@ -37,15 +37,10 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       lang="en"
       className={`dark scroll-smooth ${spaceGrotesk.variable} ${inter.variable} ${jetbrainsMono.variable}`}
     >
-      <body className="relative bg-surface text-on-surface font-body antialiased selection:bg-primary selection:text-on-primary overflow-x-hidden">
-        {/* Fluorescent Glowing Motion & Cartesian Coordinate Background */}
+      <body className="relative bg-surface text-on-surface font-body antialiased selection:bg-accent selection:text-on-accent overflow-x-hidden">
+        {/* Crisp Architectural Dot Telemetry Backdrop — Zero AI Neon Slop */}
         <div className="pointer-events-none fixed inset-0 z-0 overflow-hidden" aria-hidden="true">
-          <div className="cartesian-grid absolute inset-0" />
-          <div className="absolute inset-x-0 top-48 h-px bg-accent/15" />
-          <div className="absolute inset-y-0 left-1/2 w-px bg-accent/15" />
-          <div className="glow-orb-primary absolute -top-24 left-1/4 w-96 h-96 md:w-[560px] md:h-[560px] rounded-full bg-accent/10 blur-3xl" />
-          <div className="glow-orb-secondary absolute top-1/3 right-1/6 w-80 h-80 md:w-[500px] md:h-[500px] rounded-full bg-primary/10 blur-3xl" />
-          <div className="glow-orb-emerald absolute bottom-12 left-1/3 w-72 h-72 md:w-[420px] md:h-[420px] rounded-full bg-success/10 blur-3xl" />
+          <div className="precision-grid absolute inset-0" />
         </div>
 
         <div className="relative z-10 min-h-screen flex flex-col">

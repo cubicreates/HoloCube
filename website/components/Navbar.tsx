@@ -1,83 +1,66 @@
 "use client";
 
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { useState } from "react";
+
+const NAV_LINKS = [
+  { href: "/departments", label: "Departments" },
+  { href: "/tutorial", label: "Tutorial" },
+  { href: "/security", label: "Security" },
+  { href: "/api-reference", label: "API Reference" },
+];
 
 export function Navbar() {
   const [menuOpen, setMenuOpen] = useState(false);
+  const pathname = usePathname();
 
   return (
     <header className="sticky top-0 z-40 w-full bg-surface/90 backdrop-blur-md border-b border-outline">
       <div
-        className="mx-auto px-gutter-md md:px-page-margin h-16 flex items-center justify-between gap-gutter-sm"
-        style={{ maxWidth: "1440px" }}
+        className="mx-auto px-gutter-md md:px-page-margin h-14 flex items-center justify-between gap-gutter-sm"
+        style={{ maxWidth: "1360px" }}
       >
         <Link
           href="/"
           onClick={() => setMenuOpen(false)}
-          className="flex items-center gap-gutter-sm min-w-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent rounded-sm"
+          className="flex items-center gap-2.5 min-w-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent rounded-sm"
         >
-          <svg className="w-6 h-6 text-accent shrink-0" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-            <path
-              d="M12 2L21 7V17L12 22L3 17V7L12 2Z"
-              stroke="currentColor"
-              strokeWidth="1.75"
-              strokeLinejoin="round"
-            />
-            <path
-              d="M12 22V12M12 12L21 7M12 12L3 7"
-              stroke="currentColor"
-              strokeWidth="1.75"
-              strokeLinejoin="round"
-            />
+          <svg className="w-5 h-5 text-accent shrink-0" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M12 2L21 7V17L12 22L3 17V7L12 2Z" stroke="currentColor" strokeWidth="1.75" strokeLinejoin="round" />
+            <path d="M12 22V12M12 12L21 7M12 12L3 7" stroke="currentColor" strokeWidth="1.75" strokeLinejoin="round" />
           </svg>
           <span className="font-headline text-title-lg text-on-surface tracking-tight">Holocube</span>
-          <span
-            role="status"
-            className="hidden sm:inline-flex items-center px-2.5 py-0.5 rounded-full bg-surface-container border border-outline font-mono text-mono-sm text-on-surface-variant"
-          >
-            v1.1.27.12.26
+          <span className="hidden sm:inline-flex items-center px-2 py-0.5 rounded-sm bg-surface-container border border-outline font-mono text-mono-sm text-accent">
+            v1.2.27.12.26
           </span>
         </Link>
 
-        <nav aria-label="Primary navigation" className="hidden md:flex items-center gap-gutter-xl">
-          <Link
-            href="/#install"
-            className="font-label text-label-lg text-on-surface-variant hover:text-on-surface transition-colors duration-state-change ease-state-change"
-          >
-            Install
-          </Link>
-          <Link
-            href="/tutorial"
-            className="font-label text-label-lg text-on-surface-variant hover:text-on-surface transition-colors duration-state-change ease-state-change"
-          >
-            Tutorial
-          </Link>
-          <Link
-            href="/#features"
-            className="font-label text-label-lg text-on-surface-variant hover:text-on-surface transition-colors duration-state-change ease-state-change"
-          >
-            Architecture
-          </Link>
-          <Link
-            href="/api-reference"
-            className="font-label text-label-lg text-accent hover:text-on-surface transition-colors duration-state-change ease-state-change"
-          >
-            API Reference
-          </Link>
+        <nav aria-label="Primary navigation" className="hidden md:flex items-center gap-6">
+          {NAV_LINKS.map((item) => {
+            const active = pathname === item.href;
+            return (
+              <Link
+                key={item.href}
+                href={item.href}
+                className={`font-label text-label-lg transition-colors duration-state-change ${
+                  active ? "text-on-surface" : "text-on-surface-variant hover:text-on-surface"
+                }`}
+              >
+                {item.label}
+              </Link>
+            );
+          })}
         </nav>
 
-        <div className="flex items-center gap-gutter-sm md:gap-gutter-md">
-          <span className="hidden lg:inline-flex font-mono text-mono-sm text-on-surface-variant">
-            MIT Open Source
-          </span>
+        <div className="flex items-center gap-2.5">
           <a
             href="https://github.com/cubicreates/HoloCube"
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center justify-center gap-gutter-xs px-3 py-2 rounded bg-surface-container text-on-surface font-label text-label-md sm:text-label-lg border border-outline hover:border-outline-variant hover:bg-surface-container-high focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent transition-colors duration-state-change ease-state-change"
+            className="inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded bg-surface-container text-on-surface font-label text-label-md border border-outline hover:border-outline-variant hover:bg-surface-container-high transition-colors"
           >
-            <svg className="w-4 h-4 text-on-surface shrink-0" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <svg className="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
               <path
                 fillRule="evenodd"
                 clipRule="evenodd"
@@ -87,15 +70,21 @@ export function Navbar() {
             <span>GitHub</span>
           </a>
 
-          {/* Mobile Hamburger Button */}
+          <Link
+            href="/#install"
+            className="hidden sm:inline-flex items-center justify-center px-3 py-1.5 rounded bg-primary text-on-primary font-label text-label-md font-semibold hover:bg-primary-container transition-colors"
+          >
+            Install
+          </Link>
+
           <button
             type="button"
-            aria-label={menuOpen ? "Close navigation menu" : "Open navigation menu"}
+            aria-label={menuOpen ? "Close menu" : "Open menu"}
             aria-expanded={menuOpen}
             onClick={() => setMenuOpen((prev) => !prev)}
-            className="md:hidden inline-flex items-center justify-center w-10 h-10 rounded bg-surface-container border border-outline text-on-surface hover:border-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent transition-colors"
+            className="md:hidden inline-flex items-center justify-center w-9 h-9 rounded bg-surface-container border border-outline text-on-surface"
           >
-            <svg className="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+            <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
               {menuOpen ? (
                 <path d="M18 6L6 18M6 6l12 12" strokeLinecap="round" strokeLinejoin="round" />
               ) : (
@@ -106,42 +95,30 @@ export function Navbar() {
         </div>
       </div>
 
-      {/* Mobile Navigation Drawer */}
       {menuOpen && (
         <nav
           aria-label="Mobile navigation"
-          className="md:hidden border-t border-outline bg-surface-container-low px-gutter-md py-gutter-md flex flex-col gap-gutter-sm"
+          className="md:hidden border-t border-outline bg-surface-container-low px-gutter-md py-gutter-md flex flex-col gap-1"
         >
+          {NAV_LINKS.map((item) => (
+            <Link
+              key={item.href}
+              href={item.href}
+              onClick={() => setMenuOpen(false)}
+              className="px-3 py-2 rounded-sm font-label text-label-lg text-on-surface hover:bg-surface-container"
+            >
+              {item.label}
+            </Link>
+          ))}
           <Link
             href="/#install"
             onClick={() => setMenuOpen(false)}
-            className="px-3 py-2.5 rounded-sm font-label text-label-lg text-on-surface hover:bg-surface-container transition-colors"
+            className="px-3 py-2 rounded-sm font-label text-label-lg text-accent hover:bg-surface-container"
           >
-            Install
-          </Link>
-          <Link
-            href="/tutorial"
-            onClick={() => setMenuOpen(false)}
-            className="px-3 py-2.5 rounded-sm font-label text-label-lg text-on-surface hover:bg-surface-container transition-colors"
-          >
-            Line-by-Line Tutorial
-          </Link>
-          <Link
-            href="/#features"
-            onClick={() => setMenuOpen(false)}
-            className="px-3 py-2.5 rounded-sm font-label text-label-lg text-on-surface hover:bg-surface-container transition-colors"
-          >
-            Architecture
-          </Link>
-          <Link
-            href="/api-reference"
-            onClick={() => setMenuOpen(false)}
-            className="px-3 py-2.5 rounded-sm font-label text-label-lg text-accent hover:bg-surface-container transition-colors"
-          >
-            API Reference
+            Install Holocube
           </Link>
           <div className="pt-2 mt-1 border-t border-outline flex items-center justify-between px-3">
-            <span className="font-mono text-mono-sm text-on-surface-variant">v1.1.27.12.26</span>
+            <span className="font-mono text-mono-sm text-accent">v1.2.27.12.26</span>
             <span className="font-mono text-mono-sm text-on-surface-variant">MIT Open Source</span>
           </div>
         </nav>

@@ -1,4 +1,4 @@
-# Holocube v2.0 CLI Reference
+# Holocube v1.2.27.12.26 CLI Reference
 
 All commands run on **Python 3.11+ standard library only** (`py -3 -m core.tools.holocube_cli` on Windows, `python3 -m core.tools.holocube_cli` on macOS/Linux). Pass `--json` before any subcommand for machine-readable output.
 
