@@ -22,7 +22,7 @@ from .design_ops import design_system_generate, list_supported_stacks
 from .errors import CeoBrief, EXIT_INTERNAL_IO_ERROR, EXIT_OK, EXIT_VALIDATION_FAILED, HolocubeError
 from .output import build_error_payload, build_success_payload, emit_human, emit_json
 from .project import project_init
-from .prompt_ops import copy_existing_mega_prompt, generate_mega_prompt
+from .prompt_ops import copy_existing_mega_prompt, generate_mega_prompt, get_resume_state
 from .secrets_guard import scrub_outbound_text
 from .updater import apply_update, check_for_update, format_pip_style_notice
 from .task_memory import (
@@ -178,6 +178,7 @@ def _dispatch(args: argparse.Namespace) -> tuple[str, dict[str, Any]]:
         pdir = Path(args.project_dir).resolve()
         docs_dir = pdir / ".holocube" / "docs"
         data["docs_present"] = sorted(p.name for p in docs_dir.glob("*.md")) if docs_dir.is_dir() else []
+        data["resume_state"] = get_resume_state(pdir)
         graph_json = pdir / "graphify-out" / "graph.json"
         graph_report = pdir / "graphify-out" / "GRAPH_REPORT.md"
         data["graph_available"] = graph_json.is_file()

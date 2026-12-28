@@ -245,12 +245,22 @@ def test_end_to_end_mnc_sdlc_flow() -> None:
         assert rc == 0 and "REDACT_GH_TOKEN" in pl["data"]["dlp_redactions_applied"]
         assert "ghp_1234567890" not in Path(pl["data"]["prompt_path"]).read_text(encoding="utf-8")
 
+        # Verify "Hey, where were we?" remembers Planning prompt before PRD.md exists
+        rc, prm_wait = _run_cli("prime", "--project-dir", td)
+        assert rc == 0 and prm_wait["data"]["resume_state"]["stage"] == "AWAITING_PLANNING_HANDOVER"
+        assert len(prm_wait["data"]["resume_state"]["prompts_generated"]) == 1
+
         # 2. Simulate user pasting Planning handover -> PRD.md saved
         (p / ".holocube" / "docs" / "PRD.md").write_text("# HOLOCUBE PLANNING HANDOVER — PRD\nFR-01: Play FLAC\n", encoding="utf-8")
 
         # 3. Resourcing Mega Prompt auto-attaches PRD.md
         rc, rs = _run_cli("prompt", "generate", "--project-dir", td, "--dept", "resourcing", "--no-copy")
         assert rc == 0 and ".holocube/docs/PRD.md" in rs["data"]["attachments"]
+
+        # Verify "Hey, where were we?" remembers Resourcing prompt + PRD.md attachment before SRS.md exists
+        rc, prm_res = _run_cli("prime", "--project-dir", td)
+        assert rc == 0 and prm_res["data"]["resume_state"]["stage"] == "AWAITING_RESOURCING_HANDOVER"
+        assert len(prm_res["data"]["resume_state"]["prompts_generated"]) == 2
 
         # 4. Simulate user pasting Resourcing handover -> SRS.md saved + classification locked
         (p / ".holocube" / "docs" / "SRS.md").write_text("# SRS\nAC-01: Audio output verified on real device\n", encoding="utf-8")

@@ -35,7 +35,13 @@ Never assume `core/` exists in the user's project directory! Always invoke the p
   4. **Confirm auto-copy + provide the clickable fallback link + print the prompt in the SAME turn:**
      - If `copied_to_clipboard` is `true`, say: *"I've already copied it straight to your clipboard — just press **`Ctrl+V`** in ChatGPT / Gemini / Grok / DeepSeek! If it didn't copy automatically, you can click to open & copy it directly from `[planning-mega-prompt.md](<prompt_file_uri>)` (or grab it from the block below)."*
      - Still print the generated prompt block cleanly right below as backup.
-- **If `.holocube/project.json` ALREADY exists:** Skip the welcome, run `holocube prime --project-dir .`, and load **only** the active department skill below. If `prime` reports `update_status.version_mismatch: true`, show the exact `pip`-style `[notice]` banner (`A new release of holocube is available: X -> Y` / `To update, run: holocube update --apply`) once without blocking work. If `prime` reports `graph_available: true`, read `graphify-out/GRAPH_REPORT.md` / use `holocube-graph` BEFORE blindly grepping raw files.
+- **If `.holocube/project.json` ALREADY exists (including when the user asks `"Hey, where were we?"`, `"continue"`, or reopens a terminal after closing/updating):**
+  1. Skip the welcome, run `holocube prime --project-dir .`, and inspect `resume_state` (`stage`, `summary`, `docs_present`, `prompts_generated`).
+  2. If the user asks *"where were we?"* (or resumes while `stage` is `AWAITING_PLANNING_HANDOVER` or `AWAITING_RESOURCING_HANDOVER`), tell them warmly & clearly:
+     - Exact stage & which docs (`PRD.md`, `SRS.md`) and prompts were already generated + attached files,
+     - Give the **clickable `prompt_file_uri` copy link** for the active Planning/Resourcing prompt (and offer `holocube prompt copy --dept <dept>` to re-copy straight to clipboard, or say *"no worries if you lost track — we can regenerate a fresh prompt right now"*).
+  3. If `prime` reports `update_status.version_mismatch: true`, show the exact `pip`-style `[notice]` banner (`A new release of holocube is available: X -> Y` / `To update, run: holocube update --apply`) once without blocking work.
+  4. If `prime` reports `graph_available: true`, read `graphify-out/GRAPH_REPORT.md` / use `holocube-graph` BEFORE blindly grepping raw files. Load **only** the active department skill below.
 
 ## 4. Department Routing Table
 

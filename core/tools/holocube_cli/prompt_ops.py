@@ -10,11 +10,14 @@ Generates clean, persona-driven SDLC Mega Prompts for external chatbots
 
 from __future__ import annotations
 
+import json
 import shutil
 import subprocess
 import sys
 from pathlib import Path
 from typing import Any
+
+from .strict_json import load_file_strict
 
 from .errors import (
     CeoBrief,
@@ -196,6 +199,28 @@ def generate_mega_prompt(
     out_path = prompts_dir / f"{dept}-mega-prompt.md"
     safe_write_bytes(out_path, scrubbed_prompt.encode("utf-8"), [prompts_dir])
     copied = _copy_to_clipboard(scrubbed_prompt) if copy_to_clipboard else False
+    now_utc = utc_now_iso()
+
+    # Persist lightweight prompt history so "Hey, where were we?" always remembers exact prompts & attachments
+    hist_path = prompts_dir / "history.json"
+    history: dict[str, Any] = {"schema_version": "1.0", "prompts": {}}
+    if hist_path.is_file():
+        try:
+            loaded = load_file_strict(hist_path)
+            if isinstance(loaded, dict) and isinstance(loaded.get("prompts"), dict):
+                history = loaded
+        except Exception:
+            pass
+    history["prompts"][dept] = {
+        "department": dept,
+        "generated_utc": now_utc,
+        "prompt_path": str(out_path),
+        "prompt_file_uri": out_path.as_uri(),
+        "attachments": attachments,
+        "idea_preview": idea.strip()[:160],
+        "copy_command": f"holocube prompt copy --project-dir . --dept {dept}",
+    }
+    safe_write_bytes(hist_path, (json.dumps(history, indent=2, ensure_ascii=False) + "\n").encode("utf-8"), [prompts_dir])
 
     return {
         "department": dept,
@@ -208,4 +233,54 @@ def generate_mega_prompt(
         "missing_attachments": missing_attachments,
         "dlp_redactions_applied": dlp_rules,
         "dlp_clean": len(dlp_rules) == 0,
+    }
+
+
+def get_resume_state(project_dir: str | Path) -> dict[str, Any]:
+    """Compute deterministic 'Where were we?' resume state from saved prompts and docs."""
+    pdir = Path(project_dir).resolve()
+    prompts_dir = pdir / ".holocube" / "prompts"
+    docs_dir = pdir / ".holocube" / "docs"
+    hist_path = prompts_dir / "history.json"
+
+    prompts: dict[str, Any] = {}
+    if hist_path.is_file():
+        try:
+            loaded = load_file_strict(hist_path)
+            if isinstance(loaded, dict) and isinstance(loaded.get("prompts"), dict):
+                prompts = loaded["prompts"]
+        except Exception:
+            pass
+
+    docs_present = sorted(p.name for p in docs_dir.glob("*.md")) if docs_dir.is_dir() else []
+    has_prd = "PRD.md" in docs_present
+    has_srs = "SRS.md" in docs_present
+
+    if has_srs:
+        stage = "IN_IDE_EXECUTION"
+        summary = "PRD.md and SRS.md are locked — ready to continue Design, Coding, or QA in the IDE."
+    elif has_prd and "resourcing" in prompts:
+        stage = "AWAITING_RESOURCING_HANDOVER"
+        summary = (
+            "PRD.md is saved and your Resourcing Mega Prompt was generated (attaching PRD.md). "
+            "Paste the Resourcing handover back here when ready, re-copy the prompt via link/clipboard, or regenerate it fresh."
+        )
+    elif has_prd:
+        stage = "READY_FOR_RESOURCING"
+        summary = "PRD.md is saved — next step is generating your Resourcing Mega Prompt."
+    elif "planning" in prompts:
+        stage = "AWAITING_PLANNING_HANDOVER"
+        summary = (
+            "Your Planning Mega Prompt was generated and we were waiting for the PRD handover from ChatGPT/Gemini/Grok/DeepSeek. "
+            "Use the clickable link below to copy it again, or we can generate a fresh one."
+        )
+    else:
+        stage = "NOT_STARTED"
+        summary = "Workspace is initialized, no Planning Mega Prompt generated yet."
+
+    return {
+        "stage": stage,
+        "summary": summary,
+        "docs_present": docs_present,
+        "prompts_generated": list(prompts.values()),
     }
