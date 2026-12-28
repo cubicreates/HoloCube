@@ -23,8 +23,8 @@ description: MNC Planning Department (Open-Minded Ideation). Immediately generat
    ```bash
    holocube prompt generate --project-dir . --dept planning --idea "<user's idea + 1-line existing repo context if any>"
    ```
-4. Read `.holocube/prompts/planning-mega-prompt.md` and **OUTPUT THE ENTIRE GENERATED MEGA PROMPT IN A COPY-PASTEABLE CODE BLOCK RIGHT IN YOUR REPLY** (plus the saved file path), followed by this 2-line instruction:
-   - *"Copy the Planning Mega Prompt above into a fresh chat in **ChatGPT / Gemini / Grok / DeepSeek** and ideate freely (Planning is open-minded and will help you structure your full vision). When you're happy, type **`FINALIZE HANDOVER`** and paste the final block back here."*
+4. Read `.holocube/prompts/planning-mega-prompt.md` and **OUTPUT THE ENTIRE GENERATED MEGA PROMPT IN A COPY-PASTEABLE CODE BLOCK RIGHT IN YOUR REPLY** (plus the saved file path) in the **same single turn** — never make the user send a second prompt just to receive it. Close with:
+   - *"Paste the Planning Mega Prompt above into **ChatGPT, Gemini, Grok, or DeepSeek** and ideate in detail there — this saves your IDE tokens (and money) strictly for coding. When you're done, type **`FINALIZE HANDOVER`** and paste the returned block right back here."*
 
 ## 3. Inbound Step (User Pastes Planning Handover Back)
 1. Save the pasted `# HOLOCUBE PLANNING HANDOVER — PRD` cleanly into `.holocube/docs/PRD.md` (preserving all `FR-xx`, `NFR-xx`, MoSCoW, and open questions).
