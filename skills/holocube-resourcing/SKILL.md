@@ -16,7 +16,7 @@ Planning was the **open-minded dreamer**. Resourcing is the **skeptical MNC nego
    ```bash
    holocube prompt generate --project-dir . --dept resourcing
    ```
-3. Read `.holocube/prompts/resourcing-mega-prompt.md` and **OUTPUT THE ENTIRE GENERATED RESOURCING MEGA PROMPT IN A COPY-PASTEABLE CODE BLOCK RIGHT IN YOUR REPLY** (plus the saved file path), and instruct the user clearly:
+3. Check `copied_to_clipboard` and `prompt_file_uri` from the CLI output, confirm it's auto-copied to their clipboard (*"Already copied to your clipboard — just press **`Ctrl+V`**! If it didn't auto-copy, open `[resourcing-mega-prompt.md](<prompt_file_uri>)` or copy the block below."*), print the prompt block right in your reply, and instruct the user clearly:
    - **In `external` mode:** *"Open a **BRAND NEW chat** in ChatGPT / Gemini / Grok / DeepSeek (do NOT reuse the Planning chat so Resourcing stays unbiased), **attach `.holocube/docs/PRD.md`**, and paste the Resourcing Mega Prompt above. Bargain with Resourcing until you agree on v1 scope, then type **`FINALIZE HANDOVER`** and paste the result back here."*
    - **In `enterprise` mode:** Spawn a fresh zero-history subagent with `.holocube/prompts/resourcing-mega-prompt.md` + `.holocube/docs/PRD.md`.
 

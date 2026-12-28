@@ -138,9 +138,12 @@ def test_cli_prompt_dlp_and_enterprise_mode() -> None:
             "prompt", "generate",
             "--project-dir", td,
             "--dept", "planning",
+            "--no-copy",
             "--idea", "Build internal telemetry tool using key sk-secret1234567890abcdef",
         )
         assert rc == 0 and gen["ok"] is True
+        assert gen["data"]["prompt_file_uri"].startswith("file:///")
+        assert gen["data"]["copied_to_clipboard"] is False
         assert gen["data"]["privacy_mode"] == "enterprise"
         assert gen["data"]["dlp_clean"] is False
         assert "REDACT_API_SK" in gen["data"]["dlp_redactions_applied"]
@@ -154,7 +157,7 @@ def test_cli_prompt_dlp_and_enterprise_mode() -> None:
         # Create PRD.md and verify Resourcing auto-attaches it and includes MNC Bargaining + TELOS + FMEA
         prd_path = Path(td) / ".holocube" / "docs" / "PRD.md"
         prd_path.write_text("# PRD\nBuild an artificial sun.\n", encoding="utf-8")
-        rc, res_gen = _run_cli("prompt", "generate", "--project-dir", td, "--dept", "resourcing")
+        rc, res_gen = _run_cli("prompt", "generate", "--project-dir", td, "--dept", "resourcing", "--no-copy")
         assert rc == 0 and ".holocube/docs/PRD.md" in res_gen["data"]["attachments"]
         res_text = Path(res_gen["data"]["prompt_path"]).read_text(encoding="utf-8")
         assert "MNC Bargaining Rule" in res_text
@@ -162,7 +165,7 @@ def test_cli_prompt_dlp_and_enterprise_mode() -> None:
         assert "FMEA Risk Register" in res_text
 
         # Verify Stitch fallback prompt generates cleanly
-        rc, st_gen = _run_cli("prompt", "generate", "--project-dir", td, "--dept", "stitch", "--idea", "Clean dark telemetry UI")
+        rc, st_gen = _run_cli("prompt", "generate", "--project-dir", td, "--dept", "stitch", "--no-copy", "--idea", "Clean dark telemetry UI")
         assert rc == 0 and st_gen["data"]["dlp_clean"] is True
         st_text = Path(st_gen["data"]["prompt_path"]).read_text(encoding="utf-8")
         assert "Zero Generic AI Slop" in st_text
@@ -236,7 +239,7 @@ def test_end_to_end_mnc_sdlc_flow() -> None:
 
         # 1. Planning Mega Prompt (with an accidental secret to verify DLP firewall)
         rc, pl = _run_cli(
-            "prompt", "generate", "--project-dir", td, "--dept", "planning",
+            "prompt", "generate", "--project-dir", td, "--dept", "planning", "--no-copy",
             "--idea", "Offline hi-fi music player (test token ghp_1234567890abcdefghij1234567890)",
         )
         assert rc == 0 and "REDACT_GH_TOKEN" in pl["data"]["dlp_redactions_applied"]
@@ -246,7 +249,7 @@ def test_end_to_end_mnc_sdlc_flow() -> None:
         (p / ".holocube" / "docs" / "PRD.md").write_text("# HOLOCUBE PLANNING HANDOVER — PRD\nFR-01: Play FLAC\n", encoding="utf-8")
 
         # 3. Resourcing Mega Prompt auto-attaches PRD.md
-        rc, rs = _run_cli("prompt", "generate", "--project-dir", td, "--dept", "resourcing")
+        rc, rs = _run_cli("prompt", "generate", "--project-dir", td, "--dept", "resourcing", "--no-copy")
         assert rc == 0 and ".holocube/docs/PRD.md" in rs["data"]["attachments"]
 
         # 4. Simulate user pasting Resourcing handover -> SRS.md saved + classification locked
@@ -257,7 +260,7 @@ def test_end_to_end_mnc_sdlc_flow() -> None:
         # 5. Design BM25 -> Stitch fallback prompt
         rc, ds = _run_cli("design", "system", "minimalist dark audio studio player", "--stack", "flutter")
         assert rc == 0 and len(ds["data"]["design_system_text"]) > 100
-        rc, st = _run_cli("prompt", "generate", "--project-dir", td, "--dept", "stitch", "--idea", "Audio player screens")
+        rc, st = _run_cli("prompt", "generate", "--project-dir", td, "--dept", "stitch", "--no-copy", "--idea", "Audio player screens")
         assert rc == 0 and st["data"]["dlp_clean"] is True
 
         # 6. Coding Beads DAG -> claim -> close -> compact -> prime
@@ -290,7 +293,7 @@ def test_external_customer_repo_wrapper_execution() -> None:
     with tempfile.TemporaryDirectory(prefix="hc_ext_customer_") as td:
         for args in (
             ("--json", "init", "--project-dir", ".", "--name", "ExternalApp", "--mode", "external"),
-            ("--json", "prompt", "generate", "--project-dir", ".", "--dept", "planning", "--idea", "Music app"),
+            ("--json", "prompt", "generate", "--project-dir", ".", "--dept", "planning", "--no-copy", "--idea", "Music app"),
             ("--json", "doctor", "--project-dir", "."),
         ):
             proc = subprocess.run(

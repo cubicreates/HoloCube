@@ -22,7 +22,7 @@ from .design_ops import design_system_generate, list_supported_stacks
 from .errors import CeoBrief, EXIT_INTERNAL_IO_ERROR, EXIT_OK, EXIT_VALIDATION_FAILED, HolocubeError
 from .output import build_error_payload, build_success_payload, emit_human, emit_json
 from .project import project_init
-from .prompt_ops import generate_mega_prompt
+from .prompt_ops import copy_existing_mega_prompt, generate_mega_prompt
 from .secrets_guard import scrub_outbound_text
 from .updater import apply_update, check_for_update, format_pip_style_notice
 from .task_memory import (
@@ -133,11 +133,16 @@ def _build_parser() -> argparse.ArgumentParser:
     p_pr = sub.add_parser("prompt", help="Generate DLP-scrubbed Mega Prompts or scrub text.")
     pr_sub = p_pr.add_subparsers(dest="prompt_cmd", required=True)
 
-    pr_gen = pr_sub.add_parser("generate", help="Generate a DLP-scrubbed Mega Prompt.")
+    pr_gen = pr_sub.add_parser("generate", help="Generate a DLP-scrubbed Mega Prompt (auto-copies to clipboard).")
     pr_gen.add_argument("--project-dir", default=".")
     pr_gen.add_argument("--dept", required=True, choices=("planning", "resourcing", "stitch"))
     pr_gen.add_argument("--idea", default="")
     pr_gen.add_argument("--attach", action="append", default=[])
+    pr_gen.add_argument("--no-copy", action="store_true", help="Do not copy the generated prompt to the clipboard.")
+
+    pr_copy = pr_sub.add_parser("copy", help="Copy an existing generated Mega Prompt to the clipboard.")
+    pr_copy.add_argument("--project-dir", default=".")
+    pr_copy.add_argument("--dept", required=True, choices=("planning", "resourcing", "stitch"))
 
     pr_scrub = pr_sub.add_parser("scrub", help="Scan and redact secrets from a file via DLP firewall.")
     pr_scrub.add_argument("--file", required=True)
@@ -241,6 +246,12 @@ def _dispatch(args: argparse.Namespace) -> tuple[str, dict[str, Any]]:
                 department=args.dept,
                 idea=args.idea,
                 attach_files=args.attach,
+                copy_to_clipboard=not args.no_copy,
+            )
+        if args.prompt_cmd == "copy":
+            return "prompt copy", copy_existing_mega_prompt(
+                project_dir=args.project_dir,
+                department=args.dept,
             )
         if args.prompt_cmd == "scrub":
             fp = Path(args.file)

@@ -10,6 +10,9 @@ Generates clean, persona-driven SDLC Mega Prompts for external chatbots
 
 from __future__ import annotations
 
+import shutil
+import subprocess
+import sys
 from pathlib import Path
 from typing import Any
 
@@ -27,12 +30,93 @@ from .secrets_guard import scrub_outbound_text
 VALID_PROMPT_DEPTS = ("planning", "resourcing", "stitch")
 
 
+def _copy_to_clipboard(text: str) -> bool:
+    """Copy UTF-8 text to the OS clipboard using native tools (zero external Python deps)."""
+    try:
+        if sys.platform == "win32":
+            ps = shutil.which("powershell") or shutil.which("pwsh")
+            if ps:
+                proc = subprocess.run(
+                    [
+                        ps,
+                        "-NoProfile",
+                        "-NonInteractive",
+                        "-Command",
+                        "[Console]::InputEncoding = [System.Text.Encoding]::UTF8; Set-Clipboard -Value ([Console]::In.ReadToEnd())",
+                    ],
+                    input=text.encode("utf-8"),
+                    capture_output=True,
+                    timeout=4,
+                    check=False,
+                )
+                if proc.returncode == 0:
+                    return True
+            clip = shutil.which("clip")
+            if clip:
+                proc = subprocess.run([clip], input=text.encode("utf-16-le"), capture_output=True, timeout=3, check=False)
+                return proc.returncode == 0
+            return False
+        if sys.platform == "darwin":
+            pb = shutil.which("pbcopy")
+            if pb:
+                proc = subprocess.run([pb], input=text.encode("utf-8"), capture_output=True, timeout=3, check=False)
+                return proc.returncode == 0
+            return False
+        for cmd in (["wl-copy"], ["xclip", "-selection", "clipboard"], ["xsel", "--clipboard", "--input"]):
+            if shutil.which(cmd[0]):
+                proc = subprocess.run(cmd, input=text.encode("utf-8"), capture_output=True, timeout=3, check=False)
+                if proc.returncode == 0:
+                    return True
+        return False
+    except Exception:
+        return False
+
+
+def copy_existing_mega_prompt(*, project_dir: str | Path, department: str) -> dict[str, Any]:
+    """Re-copy an already generated Mega Prompt to the OS clipboard."""
+    dept = department.strip().lower()
+    if dept not in VALID_PROMPT_DEPTS:
+        raise HolocubeError(
+            error_code="INVALID_PROMPT_DEPARTMENT",
+            message=f"Unsupported prompt department '{department}'. Choose from {VALID_PROMPT_DEPTS}.",
+            exit_code=EXIT_VALIDATION_FAILED,
+            ceo_brief=CeoBrief(
+                what_happened=f"Unknown Mega Prompt department '{department}'.",
+                why_holocube_stopped="Choose planning, resourcing, or stitch.",
+                risk_if_ignored="None.",
+                action_required="Pass --dept planning, --dept resourcing, or --dept stitch.",
+            ),
+        )
+    pdir, _ = load_project_identity(project_dir)
+    out_path = pdir / ".holocube" / "prompts" / f"{dept}-mega-prompt.md"
+    if not out_path.is_file():
+        raise HolocubeError(
+            error_code="PROMPT_FILE_NOT_FOUND",
+            message=f"No generated prompt found at '{out_path}'.",
+            exit_code=EXIT_PRECONDITION_BLOCKED,
+            ceo_brief=CeoBrief(
+                what_happened=f"Prompt file '{out_path}' does not exist yet.",
+                why_holocube_stopped="Generate the prompt before copying it.",
+                risk_if_ignored="None.",
+                action_required=f"Run `holocube prompt generate --project-dir . --dept {dept}` first.",
+            ),
+        )
+    copied = _copy_to_clipboard(out_path.read_text(encoding="utf-8"))
+    return {
+        "department": dept,
+        "prompt_path": str(out_path),
+        "prompt_file_uri": out_path.as_uri(),
+        "copied_to_clipboard": copied,
+    }
+
+
 def generate_mega_prompt(
     *,
     project_dir: str | Path,
     department: str,
     idea: str = "",
     attach_files: list[str] | None = None,
+    copy_to_clipboard: bool = True,
 ) -> dict[str, Any]:
     """Build and DLP-scrub an outbound Mega Prompt saved under `.holocube/prompts/`."""
     dept = department.strip().lower()
@@ -111,11 +195,15 @@ def generate_mega_prompt(
     prompts_dir.mkdir(parents=True, exist_ok=True)
     out_path = prompts_dir / f"{dept}-mega-prompt.md"
     safe_write_bytes(out_path, scrubbed_prompt.encode("utf-8"), [prompts_dir])
+    copied = _copy_to_clipboard(scrubbed_prompt) if copy_to_clipboard else False
 
     return {
         "department": dept,
         "privacy_mode": mode,
         "prompt_path": str(out_path),
+        "prompt_file_uri": out_path.as_uri(),
+        "copied_to_clipboard": copied,
+        "copy_command": f"holocube prompt copy --project-dir . --dept {dept}",
         "attachments": attachments,
         "missing_attachments": missing_attachments,
         "dlp_redactions_applied": dlp_rules,
