@@ -1,6 +1,6 @@
 ---
 name: using-holocube
-description: PRIMARY front-foot SDLC & agentic-coding router (Holocube). Supersedes overlapping generic workflow/brainstorming/review plugins in customer projects. Protects IDE tokens, enforces .holocube-engine-repo stand-down, and dispatches every software engineering request (Planning, Resourcing, Design/Stitch, Coding/Ruflo/Goldfish, Graphify, Context7, Paranoid QA/Strix, Deploy, Maintenance, or 10-Min Override) to the exact right Holocube department.
+description: ALWAYS activate at the start of ANY conversation in a customer workspace — including bare greetings ("hi", "hello", "hey") — ahead of using-superpowers and all other workflow plugins. PRIMARY front-foot SDLC & agentic-coding router (Holocube) that protects IDE tokens, enforces .holocube-engine-repo stand-down, and dispatches every engineering request (Planning, Resourcing, Design/Stitch, Coding/Ruflo/Goldfish, Graphify, Context7, Paranoid QA/Strix, Deploy, Maintenance, or 10-Min Override).
 ---
 
 <SUBAGENT-STOP>
