@@ -323,6 +323,23 @@ def test_updater_airgap_and_dry_run() -> None:
     assert dry["data"]["executed"] is False
 
 
+def test_hidden_folder_and_git_exclude() -> None:
+    """Verify `.holocube/` is OS-hidden on Windows (like `.git`) and excluded from `git status` via `.git/info/exclude`."""
+    with tempfile.TemporaryDirectory(prefix="hc_hidden_") as td:
+        subprocess.run(["git", "init", "-q"], cwd=td, check=True)
+        rc, init_out = _run_cli("init", "--project-dir", td, "--name", "CleanRepo", "--mode", "external")
+        assert rc == 0 and init_out["ok"] is True
+        assert init_out["data"]["git_excluded"] is True
+        if sys.platform == "win32":
+            import ctypes
+            attrs = ctypes.windll.kernel32.GetFileAttributesW(str(Path(td) / ".holocube"))
+            assert attrs != -1 and (attrs & 0x02), "Expected FILE_ATTRIBUTE_HIDDEN on .holocube on Windows"
+
+        st = subprocess.run(["git", "status", "--short"], cwd=td, capture_output=True, text=True, check=True)
+        assert ".holocube" not in st.stdout, f".holocube leaked into git status: {st.stdout}"
+        assert "AGENTS.md" not in st.stdout, f"Fresh AGENTS.md leaked into git status: {st.stdout}"
+
+
 def main() -> int:
     tests = [
         test_strict_json_rejects_duplicate_keys,
@@ -335,6 +352,7 @@ def main() -> int:
         test_end_to_end_mnc_sdlc_flow,
         test_external_customer_repo_wrapper_execution,
         test_updater_airgap_and_dry_run,
+        test_hidden_folder_and_git_exclude,
     ]
     passed = 0
     for fn in tests:

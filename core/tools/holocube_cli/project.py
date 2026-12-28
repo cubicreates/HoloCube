@@ -7,8 +7,10 @@ and `enterprise` (air-gapped local subagent) privacy modes.
 
 from __future__ import annotations
 
+import ctypes
 import json
 import re
+import sys
 import uuid
 from pathlib import Path
 from typing import Any
@@ -37,21 +39,61 @@ _FRONT_FOOT_BLOCK = (
 )
 
 
-def _ensure_workspace_front_foot(pdir: Path) -> bool:
-    """Idempotently pin Holocube as the front-foot orchestrator in customer AGENTS.md."""
-    if (pdir / ".holocube-engine-repo").is_file():
+def _hide_dir_windows(path: Path) -> bool:
+    """Mark directory with Windows FILE_ATTRIBUTE_HIDDEN (0x02), just like `git init` hides `.git`."""
+    if sys.platform != "win32":
         return False
+    try:
+        attrs = ctypes.windll.kernel32.GetFileAttributesW(str(path))
+        if attrs == -1:
+            return False
+        if attrs & 0x02:
+            return True
+        return bool(ctypes.windll.kernel32.SetFileAttributesW(str(path), attrs | 0x02))
+    except Exception:
+        return False
+
+
+def _ensure_git_info_exclude(pdir: Path, patterns: list[str]) -> bool:
+    """Idempotently hide Holocube internal files from Git via `.git/info/exclude` without dirtying `.gitignore`."""
+    git_dir = pdir / ".git"
+    if not git_dir.is_dir():
+        return False
+    info_dir = git_dir / "info"
+    info_dir.mkdir(parents=True, exist_ok=True)
+    exclude_file = info_dir / "exclude"
+    existing = exclude_file.read_text(encoding="utf-8") if exclude_file.is_file() else ""
+    existing_lines = {ln.strip() for ln in existing.splitlines()}
+    to_add = [pat for pat in patterns if pat not in existing_lines]
+    if not to_add:
+        return False
+    block = "\n".join(to_add) + "\n"
+    prefix = "" if (not existing or existing.endswith("\n")) else "\n"
+    header = "# Holocube internal workspace state (auto-excluded)\n" if "# Holocube internal workspace state" not in existing else ""
+    exclude_file.write_text(existing + prefix + header + block, encoding="utf-8")
+    return True
+
+
+def _ensure_workspace_front_foot(pdir: Path) -> tuple[bool, bool]:
+    """Idempotently pin Holocube as the front-foot orchestrator in customer AGENTS.md.
+
+    Returns `(pinned, created_fresh)` so fresh Holocube-only `AGENTS.md` files can be
+    excluded from Git without touching user-authored files.
+    """
+    if (pdir / ".holocube-engine-repo").is_file():
+        return False, False
     agents_md = pdir / "AGENTS.md"
     if agents_md.is_file():
         existing = agents_md.read_text(encoding="utf-8")
         if _FRONT_FOOT_START in existing:
-            return False
+            return False, False
         sep = "\n\n" if existing.strip() else ""
         updated = existing.rstrip() + sep + _FRONT_FOOT_BLOCK
-    else:
-        updated = "# Workspace Agent Rules\n\n" + _FRONT_FOOT_BLOCK
+        safe_write_bytes(agents_md, updated.encode("utf-8"), [pdir])
+        return True, False
+    updated = "# Workspace Agent Rules\n\n" + _FRONT_FOOT_BLOCK
     safe_write_bytes(agents_md, updated.encode("utf-8"), [pdir])
-    return True
+    return True, True
 
 
 def repo_root() -> Path:
@@ -115,6 +157,7 @@ def project_init(
     hc_dir = pdir / ".holocube"
     for sub in ("docs", "prompts", "changes", "tasks", "memory", "qa"):
         (hc_dir / sub).mkdir(parents=True, exist_ok=True)
+    hidden_on_os = _hide_dir_windows(hc_dir)
 
     proj_file = hc_dir / "project.json"
     if proj_file.is_file():
@@ -128,8 +171,17 @@ def project_init(
             (json.dumps(existing, indent=2, ensure_ascii=False) + "\n").encode("utf-8"),
             [hc_dir],
         )
-        pinned = _ensure_workspace_front_foot(pdir)
-        return {"project_dir": str(pdir), "created": False, "front_foot_pinned": pinned, "project": existing}
+        pinned, created_agents = _ensure_workspace_front_foot(pdir)
+        exclude_pats = [".holocube/", "AGENTS.md"] if created_agents else [".holocube/"]
+        git_excluded = _ensure_git_info_exclude(pdir, exclude_pats)
+        return {
+            "project_dir": str(pdir),
+            "created": False,
+            "hidden_on_os": hidden_on_os,
+            "git_excluded": git_excluded,
+            "front_foot_pinned": pinned,
+            "project": existing,
+        }
 
     now = utc_now_iso()
     meta: dict[str, Any] = {
@@ -148,8 +200,17 @@ def project_init(
         (json.dumps(meta, indent=2, ensure_ascii=False) + "\n").encode("utf-8"),
         [hc_dir],
     )
-    pinned = _ensure_workspace_front_foot(pdir)
-    return {"project_dir": str(pdir), "created": True, "front_foot_pinned": pinned, "project": meta}
+    pinned, created_agents = _ensure_workspace_front_foot(pdir)
+    exclude_pats = [".holocube/", "AGENTS.md"] if created_agents else [".holocube/"]
+    git_excluded = _ensure_git_info_exclude(pdir, exclude_pats)
+    return {
+        "project_dir": str(pdir),
+        "created": True,
+        "hidden_on_os": hidden_on_os,
+        "git_excluded": git_excluded,
+        "front_foot_pinned": pinned,
+        "project": meta,
+    }
 
 
 def load_project_identity(project_dir: str | Path) -> tuple[Path, dict[str, Any]]:
