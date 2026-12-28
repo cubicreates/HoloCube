@@ -87,7 +87,8 @@ def test_cli_init_backlog_memory_prime() -> None:
         assert rc == 0 and init_out["ok"] is True
         assert init_out["data"]["project"]["mode"] == "external"
         assert init_out["data"]["front_foot_pinned"] is True
-        agents_text = (Path(td) / "AGENTS.md").read_text(encoding="utf-8")
+        assert not (Path(td) / "AGENTS.md").exists(), "Holocube must not drop AGENTS.md into repo root"
+        agents_text = (Path(td) / ".holocube" / "AGENTS.md").read_text(encoding="utf-8")
         assert "HOLOCUBE_FRONT_FOOT_START" in agents_text and "using-holocube" in agents_text
 
         # Create root task + dependent task
@@ -336,8 +337,9 @@ def test_hidden_folder_and_git_exclude() -> None:
             assert attrs != -1 and (attrs & 0x02), "Expected FILE_ATTRIBUTE_HIDDEN on .holocube on Windows"
 
         st = subprocess.run(["git", "status", "--short"], cwd=td, capture_output=True, text=True, check=True)
+        assert not (Path(td) / "AGENTS.md").exists(), "AGENTS.md must live strictly inside .holocube/"
+        assert (Path(td) / ".holocube" / "AGENTS.md").is_file()
         assert ".holocube" not in st.stdout, f".holocube leaked into git status: {st.stdout}"
-        assert "AGENTS.md" not in st.stdout, f"Fresh AGENTS.md leaked into git status: {st.stdout}"
 
 
 def main() -> int:
