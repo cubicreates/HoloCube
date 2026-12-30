@@ -162,10 +162,13 @@ def generate_mega_prompt(
         if not (pdir / rel).is_file():
             missing_attachments.append(rel)
 
-    # Auto-suggest PRD.md for Resourcing if it exists and user didn't pass explicit attachments
+    # Auto-suggest visible holocube/PRD.md for Resourcing (with legacy .holocube/docs/PRD.md fallback)
     if dept == "resourcing" and not attachments:
-        default_prd = pdir / ".holocube" / "docs" / "PRD.md"
-        if default_prd.is_file():
+        visible_prd = pdir / "holocube" / "PRD.md"
+        legacy_prd = pdir / ".holocube" / "docs" / "PRD.md"
+        if visible_prd.is_file():
+            attachments.append("holocube/PRD.md")
+        elif legacy_prd.is_file():
             attachments.append(".holocube/docs/PRD.md")
 
     mode = meta.get("mode", "external")
@@ -237,10 +240,11 @@ def generate_mega_prompt(
 
 
 def get_resume_state(project_dir: str | Path) -> dict[str, Any]:
-    """Compute deterministic 'Where were we?' resume state from saved prompts and docs."""
+    """Compute deterministic 'Where were we?' resume state from saved prompts and visible holocube/ docs."""
     pdir = Path(project_dir).resolve()
     prompts_dir = pdir / ".holocube" / "prompts"
-    docs_dir = pdir / ".holocube" / "docs"
+    visible_docs_dir = pdir / "holocube"
+    legacy_docs_dir = pdir / ".holocube" / "docs"
     hist_path = prompts_dir / "history.json"
 
     prompts: dict[str, Any] = {}
@@ -252,7 +256,12 @@ def get_resume_state(project_dir: str | Path) -> dict[str, Any]:
         except Exception:
             pass
 
-    docs_present = sorted(p.name for p in docs_dir.glob("*.md")) if docs_dir.is_dir() else []
+    docs_set: set[str] = set()
+    if visible_docs_dir.is_dir():
+        docs_set.update(p.name for p in visible_docs_dir.glob("*.md"))
+    if legacy_docs_dir.is_dir():
+        docs_set.update(p.name for p in legacy_docs_dir.glob("*.md"))
+    docs_present = sorted(docs_set)
     has_prd = "PRD.md" in docs_present
     has_srs = "SRS.md" in docs_present
 

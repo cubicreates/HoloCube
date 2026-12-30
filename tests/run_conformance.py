@@ -154,15 +154,16 @@ def test_cli_prompt_dlp_and_enterprise_mode() -> None:
         assert "ISO/IEC/IEEE 29148" in written
         assert "HOLOCUBE PLANNING HANDOVER — PRD" in written
 
-        # Create PRD.md and verify Resourcing auto-attaches it and includes MNC Bargaining + TELOS + FMEA
-        prd_path = Path(td) / ".holocube" / "docs" / "PRD.md"
+        # Create visible holocube/PRD.md and verify Resourcing auto-attaches it and includes MNC Bargaining + TELOS + FMEA
+        prd_path = Path(td) / "holocube" / "PRD.md"
         prd_path.write_text("# PRD\nBuild an artificial sun.\n", encoding="utf-8")
         rc, res_gen = _run_cli("prompt", "generate", "--project-dir", td, "--dept", "resourcing", "--no-copy")
-        assert rc == 0 and ".holocube/docs/PRD.md" in res_gen["data"]["attachments"]
+        assert rc == 0 and "holocube/PRD.md" in res_gen["data"]["attachments"]
         res_text = Path(res_gen["data"]["prompt_path"]).read_text(encoding="utf-8")
         assert "MNC Bargaining Rule" in res_text
         assert "TELOS Feasibility" in res_text
         assert "FMEA Risk Register" in res_text
+        assert "```" not in res_text, "Resourcing prompt must not contain nested triple-backtick fences"
 
         # Verify Stitch fallback prompt generates cleanly
         rc, st_gen = _run_cli("prompt", "generate", "--project-dir", td, "--dept", "stitch", "--no-copy", "--idea", "Clean dark telemetry UI")
@@ -250,20 +251,20 @@ def test_end_to_end_mnc_sdlc_flow() -> None:
         assert rc == 0 and prm_wait["data"]["resume_state"]["stage"] == "AWAITING_PLANNING_HANDOVER"
         assert len(prm_wait["data"]["resume_state"]["prompts_generated"]) == 1
 
-        # 2. Simulate user pasting Planning handover -> PRD.md saved
-        (p / ".holocube" / "docs" / "PRD.md").write_text("# HOLOCUBE PLANNING HANDOVER — PRD\nFR-01: Play FLAC\n", encoding="utf-8")
+        # 2. Simulate user pasting Planning handover -> visible holocube/PRD.md saved
+        (p / "holocube" / "PRD.md").write_text("# HOLOCUBE PLANNING HANDOVER — PRD\nFR-01: Play FLAC\n", encoding="utf-8")
 
-        # 3. Resourcing Mega Prompt auto-attaches PRD.md
+        # 3. Resourcing Mega Prompt auto-attaches visible holocube/PRD.md
         rc, rs = _run_cli("prompt", "generate", "--project-dir", td, "--dept", "resourcing", "--no-copy")
-        assert rc == 0 and ".holocube/docs/PRD.md" in rs["data"]["attachments"]
+        assert rc == 0 and "holocube/PRD.md" in rs["data"]["attachments"]
 
         # Verify "Hey, where were we?" remembers Resourcing prompt + PRD.md attachment before SRS.md exists
         rc, prm_res = _run_cli("prime", "--project-dir", td)
         assert rc == 0 and prm_res["data"]["resume_state"]["stage"] == "AWAITING_RESOURCING_HANDOVER"
         assert len(prm_res["data"]["resume_state"]["prompts_generated"]) == 2
 
-        # 4. Simulate user pasting Resourcing handover -> SRS.md saved + classification locked
-        (p / ".holocube" / "docs" / "SRS.md").write_text("# SRS\nAC-01: Audio output verified on real device\n", encoding="utf-8")
+        # 4. Simulate user pasting Resourcing handover -> visible holocube/SRS.md saved + classification locked
+        (p / "holocube" / "SRS.md").write_text("# SRS\nAC-01: Audio output verified on real device\n", encoding="utf-8")
         rc, _ = _run_cli("init", "--project-dir", td, "--name", "SpaceX Music Player", "--classification", "Medium")
         assert rc == 0
 
@@ -338,21 +339,31 @@ def test_updater_airgap_and_dry_run() -> None:
 
 
 def test_hidden_folder_and_git_exclude() -> None:
-    """Verify `.holocube/` is OS-hidden on Windows (like `.git`) and excluded from `git status` via `.git/info/exclude`."""
+    """Verify hidden `.holocube/` (OS-hidden + .git/info/exclude) AND visible `holocube/` (auto-.gitignored)."""
     with tempfile.TemporaryDirectory(prefix="hc_hidden_") as td:
         subprocess.run(["git", "init", "-q"], cwd=td, check=True)
         rc, init_out = _run_cli("init", "--project-dir", td, "--name", "CleanRepo", "--mode", "external")
         assert rc == 0 and init_out["ok"] is True
         assert init_out["data"]["git_excluded"] is True
+        assert init_out["data"]["docs_gitignored"] is True
+        assert (Path(td) / "holocube").is_dir(), "Visible holocube/ docs folder was not created"
+        gi_text = (Path(td) / ".gitignore").read_text(encoding="utf-8")
+        assert "holocube/" in gi_text
+
+        # Drop a visible PRD.md and verify git ignores BOTH `.holocube/` and `holocube/PRD.md`
+        (Path(td) / "holocube" / "PRD.md").write_text("# PRD\n", encoding="utf-8")
         if sys.platform == "win32":
             import ctypes
             attrs = ctypes.windll.kernel32.GetFileAttributesW(str(Path(td) / ".holocube"))
             assert attrs != -1 and (attrs & 0x02), "Expected FILE_ATTRIBUTE_HIDDEN on .holocube on Windows"
+            vis_attrs = ctypes.windll.kernel32.GetFileAttributesW(str(Path(td) / "holocube"))
+            assert vis_attrs != -1 and not (vis_attrs & 0x02), "Visible holocube/ folder must NOT be OS-hidden"
 
         st = subprocess.run(["git", "status", "--short"], cwd=td, capture_output=True, text=True, check=True)
         assert not (Path(td) / "AGENTS.md").exists(), "AGENTS.md must live strictly inside .holocube/"
         assert (Path(td) / ".holocube" / "AGENTS.md").is_file()
         assert ".holocube" not in st.stdout, f".holocube leaked into git status: {st.stdout}"
+        assert "holocube/PRD.md" not in st.stdout, f"Visible holocube/ leaked into git status: {st.stdout}"
 
 
 def main() -> int:

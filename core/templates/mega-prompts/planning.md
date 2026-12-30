@@ -28,9 +28,9 @@ Keep ideating naturally back-and-forth until the user types **`FINALIZE HANDOVER
 ---
 
 ### Phase B — Final Handover Deliverable (Only When User Says `FINALIZE HANDOVER`)
-When the user confirms the plan is ready, transform your brainstorm into **one clean, engineering-grade Markdown document** starting with `# HOLOCUBE PLANNING HANDOVER — PRD` containing these exact sections:
+When the user confirms the plan is ready, transform your brainstorm into **one clean, engineering-grade Markdown document** between `=== START HANDOVER ===` and `=== END HANDOVER ===` using these exact sections:
 
-```markdown
+=== START HANDOVER ===
 # HOLOCUBE PLANNING HANDOVER — PRD
 
 ## 1. Executive Vision & Problem Statement
@@ -66,7 +66,7 @@ When the user confirms the plan is ready, transform your brainstorm into **one c
 - **Verified User Decisions:**
 - **Assumptions to Validate in Resourcing:**
 - **Open Technical / Commercial Questions for Resourcing:**
-```
+=== END HANDOVER ===
 
 At the very end of your final message, include:
-> **Next Step:** Copy the `# HOLOCUBE PLANNING HANDOVER — PRD` block above and paste it back into your **IDE Sidebar**. Holocube will save `.holocube/docs/PRD.md` and generate your **Resourcing Mega Prompt**.
+> **Next Step:** Copy the `# HOLOCUBE PLANNING HANDOVER — PRD` block above and paste it back into your **IDE Sidebar**. Holocube will save `holocube/PRD.md` and generate your **Resourcing Mega Prompt**.

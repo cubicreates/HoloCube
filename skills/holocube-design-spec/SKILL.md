@@ -6,10 +6,10 @@ description: MNC Design Department (Queen Bee + Worker Bees). Orchestrates UI UX
 # Holocube Design Department — Queen Bee, UI UX Pro Max, Stitch & Goldfish
 
 ## 1. Design-Only Boundary
-Do **NOT** edit production application source code (`src/`) during Design. All outputs go to `.holocube/changes/<slug>/` (OpenSpec) or `.holocube/specs/`.
+Do **NOT** edit production application source code (`src/`) during Design. All outputs go to visible `holocube/changes/<slug>/` (OpenSpec) or `holocube/`.
 
 ## 2. Queen-Bee + Worker-Bee Orchestration
-You act as the **Design Head (Queen Bee)** reading `.holocube/docs/PRD.md` and `.holocube/docs/SRS.md`. For `Medium`/`Mega` projects, dispatch parallel **Design Worker Bees** (via **Ruflo** if available, or native subagents `invoke_subagent` / `Agent` / `spawn_agent`) with disjoint output files:
+You act as the **Design Head (Queen Bee)** reading `holocube/PRD.md` and `holocube/SRS.md`. For `Medium`/`Mega` projects, dispatch parallel **Design Worker Bees** (via **Ruflo** if available, or native subagents `invoke_subagent` / `Agent` / `spawn_agent`) with disjoint output files:
 
 ### Worker Bee 1 — UI/UX System & Visual Screens (UI UX Pro Max + Stitch)
 1. **Generate Anti-Slop Design Tokens (Zero-Dep BM25, via plugin CLI wrapper):**
@@ -32,7 +32,7 @@ You act as the **Design Head (Queen Bee)** reading `.holocube/docs/PRD.md` and `
        Give the user `.holocube/prompts/stitch-mega-prompt.md` and redirect them to `https://stitch.withgoogle.com` to paste it and bring back the approved screens.
 
 ### Worker Bee 2 — System Architecture & OpenSpec Delta Bundle
-If working in an existing repo and `graphify-out/GRAPH_REPORT.md` exists (or `graphify` is available), inspect module communities and God Nodes via `holocube-graph` first so your architecture respects real boundaries. Write a compact **OpenSpec** bundle under `.holocube/changes/<slug>/`:
+If working in an existing repo and `graphify-out/GRAPH_REPORT.md` exists (or `graphify` is available), inspect module communities and God Nodes via `holocube-graph` first so your architecture respects real boundaries. Write a compact **OpenSpec** bundle under `holocube/changes/<slug>/`:
 - `proposal.md` (why + scope linked to `SRS.md`)
 - `specs/` (`ADDED / MODIFIED / REMOVED` requirements with `WHEN / THEN`)
 - `design.md` (locked architecture, API/DB contracts, UI tokens + Stitch screen references)

@@ -24,7 +24,7 @@ Never assume `core/` exists in the user's project directory! Always invoke the p
 - **If `.holocube/project.json` DOES NOT exist yet** (first contact in a fresh customer project — triggers on `"hi"`, `"hello"`, `"I have a plan"`, a raw idea, OR a pre-written ChatGPT prompt, unless the user asked for Emergency Override):
   **DO EVERYTHING IN ONE SMOOTH, HUMAN RESPONSE:**
   1. **Check what the user actually sent:**
-     - **If they already pasted a completed `# HOLOCUBE PLANNING HANDOVER — PRD`:** Save `.holocube/docs/PRD.md` and jump straight to `holocube-resourcing`.
+     - **If they already pasted a completed `# HOLOCUBE PLANNING HANDOVER — PRD`:** Save `holocube/PRD.md` and jump straight to `holocube-resourcing`.
      - **If they pasted a pre-structured prompt or detailed idea (e.g. from ChatGPT):** Extract **every valuable piece of information** from their message (goals, features, target users, stack preferences, constraints) and pass that full distilled context into `--idea` so none of their work is lost!
      - **If they just said `"hi"` / `"hello"` (no details yet):** Still trigger cleanly using `--idea "New project — founder will share the idea in the external Planning chat"`.
   2. Immediately run `holocube init --project-dir . --name "<FolderOrProjectName>" --mode external` and `holocube prompt generate --project-dir . --dept planning --idea "<extracted user context>"` (if existing code is in the folder, tag it as `[Optional Existing-Folder Context]` and add a 1-line bold heads-up).
@@ -34,7 +34,7 @@ Never assume `core/` exists in the user's project directory! Always invoke the p
      - *"To save your coding tokens (and money), let's do the heavy brainstorming outside the IDE first — paste this **Planning Mega Prompt** into **ChatGPT, Gemini, Grok, or DeepSeek**, hash out the details there, and drop the final handover block right back here."* *(If you extracted valuable details from their prompt, add 1 quick line: "I already folded the details you shared straight into the prompt below so you don't have to repeat yourself.")*
   4. **Confirm auto-copy + provide the clickable fallback link + print the prompt in the SAME turn:**
      - If `copied_to_clipboard` is `true`, say: *"I've already copied it straight to your clipboard — just press **`Ctrl+V`** in ChatGPT / Gemini / Grok / DeepSeek! If it didn't copy automatically, you can click to open & copy it directly from `[planning-mega-prompt.md](<prompt_file_uri>)` (or grab it from the block below)."*
-     - Still print the generated prompt block cleanly right below as backup.
+     - Still print the generated prompt cleanly right below wrapped in **4 tildes (`~~~~markdown` ... `~~~~`)** so inner headings/code never break copy-paste.
 - **If `.holocube/project.json` ALREADY exists (including when the user asks `"Hey, where were we?"`, `"continue"`, or reopens a terminal after closing/updating):**
   1. Skip the welcome, run `holocube prime --project-dir .`, and inspect `resume_state` (`stage`, `summary`, `docs_present`, `prompts_generated`).
   2. If the user asks *"where were we?"* (or resumes while `stage` is `AWAITING_PLANNING_HANDOVER` or `AWAITING_RESOURCING_HANDOVER`), tell them warmly & clearly:

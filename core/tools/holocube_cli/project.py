@@ -74,6 +74,24 @@ def _ensure_git_info_exclude(pdir: Path, patterns: list[str]) -> bool:
     return True
 
 
+def _ensure_gitignore_visible_docs(pdir: Path) -> bool:
+    """Idempotently add visible `holocube/` docs folder to `.gitignore` (creating `.gitignore` if needed)."""
+    if (pdir / ".holocube-engine-repo").is_file():
+        return False
+    gi = pdir / ".gitignore"
+    existing = gi.read_text(encoding="utf-8") if gi.is_file() else ""
+    existing_lines = {ln.strip() for ln in existing.splitlines()}
+    if "holocube/" in existing_lines or "/holocube/" in existing_lines:
+        return False
+    prefix = "" if (not existing or existing.endswith("\n")) else "\n"
+    block = (
+        "# Holocube generated docs (delete this line if you want to commit PRD/SRS to Git)\n"
+        "holocube/\n"
+    )
+    safe_write_bytes(gi, (existing + prefix + block).encode("utf-8"), [pdir])
+    return True
+
+
 def _ensure_workspace_front_foot(pdir: Path) -> bool:
     """Idempotently write Holocube's front-foot orchestrator rule strictly inside `.holocube/AGENTS.md`."""
     if (pdir / ".holocube-engine-repo").is_file():
@@ -150,10 +168,15 @@ def project_init(
 
     pdir = Path(project_dir).resolve()
     pdir.mkdir(parents=True, exist_ok=True)
+    # 1. Hidden internal engine directory (OS-hidden like .git, excluded via .git/info/exclude)
     hc_dir = pdir / ".holocube"
-    for sub in ("docs", "prompts", "changes", "tasks", "memory", "qa"):
+    for sub in ("prompts", "tasks", "memory"):
         (hc_dir / sub).mkdir(parents=True, exist_ok=True)
     hidden_on_os = _hide_dir_windows(hc_dir)
+
+    # 2. Visible human-readable deliverables directory (PRD.md, SRS.md, QA-REPORT.md, changes/)
+    visible_docs_dir = pdir / "holocube"
+    (visible_docs_dir / "changes").mkdir(parents=True, exist_ok=True)
 
     proj_file = hc_dir / "project.json"
     if proj_file.is_file():
@@ -169,11 +192,14 @@ def project_init(
         )
         pinned = _ensure_workspace_front_foot(pdir)
         git_excluded = _ensure_git_info_exclude(pdir, [".holocube/"])
+        gitignored_docs = _ensure_gitignore_visible_docs(pdir)
         return {
             "project_dir": str(pdir),
             "created": False,
             "hidden_on_os": hidden_on_os,
             "git_excluded": git_excluded,
+            "docs_gitignored": gitignored_docs,
+            "visible_docs_dir": str(visible_docs_dir),
             "front_foot_pinned": pinned,
             "project": existing,
         }
@@ -197,11 +223,14 @@ def project_init(
     )
     pinned = _ensure_workspace_front_foot(pdir)
     git_excluded = _ensure_git_info_exclude(pdir, [".holocube/"])
+    gitignored_docs = _ensure_gitignore_visible_docs(pdir)
     return {
         "project_dir": str(pdir),
         "created": True,
         "hidden_on_os": hidden_on_os,
         "git_excluded": git_excluded,
+        "docs_gitignored": gitignored_docs,
+        "visible_docs_dir": str(visible_docs_dir),
         "front_foot_pinned": pinned,
         "project": meta,
     }

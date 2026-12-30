@@ -21,7 +21,7 @@ Whenever verifying a reported failure or unexpected behavior (especially involvi
 
 ## 3. Gate 1 — Functional & Visual E2E Verification
 1. Execute the project's real unit, integration, and build suites — never mark skipped/unrun checks as PASS.
-2. Trace every check back to `.holocube/docs/SRS.md` acceptance criteria (`AC-xx`).
+2. Trace every check back to `holocube/SRS.md` acceptance criteria (`AC-xx`).
 3. For web/UI apps, exercise live user journeys against `localhost`:
    - **Antigravity:** Delegate live UI flows to the `browser` subagent.
    - **Claude Code / Codex / CLI:** Use `agent-browser` (`open`, `snapshot -i`, `click @e1`, `console`, `errors`, `a11y`, `screenshot`).
@@ -36,5 +36,5 @@ An MNC never ships major security holes. If `graphify-out/graph.json` exists, us
 
 ## 5. Gate 3 — Immutability Check & QA Verdict Report
 1. Run `git status --porcelain` and confirm zero unauthorized edits to `src/`.
-2. Write the consolidated QA & Security Evidence Report to `.holocube/qa/QA-REPORT.md` (`PASS` / `FAIL` / `ENVIRONMENT_FAULT`) with `file:line` citations and PoC evidence.
+2. Write the consolidated QA & Security Evidence Report to `holocube/QA-REPORT.md` (`PASS` / `FAIL` / `ENVIRONMENT_FAULT`) with `file:line` citations and PoC evidence.
 3. On **PASS**, hand off to **`holocube-deploy`**. On **CODE_DEFECT**, route back to **`holocube-dev-implement`** (or **`holocube-design-spec`** if architectural).

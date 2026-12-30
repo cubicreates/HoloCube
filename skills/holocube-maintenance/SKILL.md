@@ -13,7 +13,7 @@ Keep the live product healthy after launch and close the **Agile SDLC loop** cle
 ### Track A — Bug Reports & Production Incidents
 1. **Never Jump Straight to Patching:** Route every reported production bug through **`holocube-qa-verify` Gate 0 (Environment & Fault-Isolation Triage)** first (check logs, runtime env, deployment config, `/watch` video evidence) to separate environment/config issues from actual code bugs.
 2. Once reproduced as a real code defect, create a targeted Beads task (`holocube backlog create`) and route to **`holocube-dev-implement`** (TDD regression test + fix + Code Goldfish) → **`holocube-qa-verify`** → **`holocube-deploy`**.
-3. For major incidents, append a concise **Blameless Postmortem** (Timeline, Root Cause, Fix, Prevention) to `.holocube/docs/POSTMORTEMS.md`.
+3. For major incidents, append a concise **Blameless Postmortem** (Timeline, Root Cause, Fix, Prevention) to `holocube/POSTMORTEMS.md`.
 
 ### Track B — Routine Hygiene & Security Patches
 - Audit outdated dependencies, CVEs, and deprecation warnings (use **`holocube-docs` / Context7** to verify breaking changes for the target library version before upgrading).
@@ -21,5 +21,5 @@ Keep the live product healthy after launch and close the **Agile SDLC loop** cle
 
 ### Track C — New Features & v2 Roadmap (Agile Loop Back to Planning!)
 - When the user asks for a **new feature, major redesign, or v2 release**, do **NOT** hack it into maintenance silently.
-- Summarize the current live state from `.holocube/docs/RELEASES.md` + `holocube prime` and route straight back to **`holocube-planning-handover`** to start the next Agile Sprint / Iteration cleanly!
+- Summarize the current live state from `holocube/RELEASES.md` + `holocube prime` and route straight back to **`holocube-planning-handover`** to start the next Agile Sprint / Iteration cleanly!
 - *(If the user explicitly says it's a tiny 5-minute urgent add-on, route to **`holocube-override`** instead.)*

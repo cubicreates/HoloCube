@@ -25,9 +25,9 @@ description: MNC Planning Department (Open-Minded Ideation). Immediately generat
    ```
 4. Check `copied_to_clipboard` and `prompt_file_uri` from the CLI output. Tell the user clearly:
    - *"It's already copied to your clipboard — just switch to **ChatGPT, Gemini, Grok, or DeepSeek** and press **`Ctrl+V`**! If it wasn't automatically copied, click `[planning-mega-prompt.md](<prompt_file_uri>)` to copy it directly (or copy the block below)."*
-   - Also output the generated prompt right below in a clean code block in the **same single turn**, ending with: *"When you're done ideating, type **`FINALIZE HANDOVER`** and paste the returned block right back here."*
+   - Also output the generated prompt right below wrapped in **4 tildes (`~~~~markdown` ... `~~~~`)** in the **same single turn**, ending with: *"When you're done ideating, type **`FINALIZE HANDOVER`** and paste the returned block right back here."*
 
 ## 3. Inbound Step (User Pastes Planning Handover Back)
-1. Save the pasted `# HOLOCUBE PLANNING HANDOVER — PRD` cleanly into `.holocube/docs/PRD.md` (preserving all `FR-xx`, `NFR-xx`, MoSCoW, and open questions).
+1. Save the pasted `# HOLOCUBE PLANNING HANDOVER — PRD` cleanly into visible `holocube/PRD.md` (preserving all `FR-xx`, `NFR-xx`, MoSCoW, and open questions).
 2. Confirm what was saved in 2 concise lines — do **not** start coding yet.
 3. Immediately run **`holocube-resourcing`** on the SAME turn to generate and print the **Resourcing Mega Prompt**.

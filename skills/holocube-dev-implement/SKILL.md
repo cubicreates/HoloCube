@@ -26,7 +26,7 @@ You are the **Coding Head (Queen Bee)**. Never let multiple workers edit the sam
 
 ## 4. Mandatory Pre-QA Gate: Google Elephant-Goldfish Code Review
 Before handing off to QA, you (the **Elephant**) MUST spawn **fresh Goldfish Code Reviewers** with **zero conversation history**, passing ONLY:
-- The approved spec (`.holocube/changes/<slug>/design.md` and `.holocube/docs/SRS.md`)
+- The approved spec (`holocube/changes/<slug>/design.md` and `holocube/SRS.md`)
 - The exact `git diff` and changed file paths (plus Graphify caller/blast-radius output if `graphify-out/graph.json` exists)
 - Personas: `agents/code_goldfish_reviewer.md` + `agents/codebase_details.md` + `resources/standards/code-goldfish-standard.md`
 

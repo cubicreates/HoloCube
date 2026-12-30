@@ -176,9 +176,9 @@ def _dispatch(args: argparse.Namespace) -> tuple[str, dict[str, Any]]:
     if cmd == "prime":
         data = project_prime(project_dir=args.project_dir)
         pdir = Path(args.project_dir).resolve()
-        docs_dir = pdir / ".holocube" / "docs"
-        data["docs_present"] = sorted(p.name for p in docs_dir.glob("*.md")) if docs_dir.is_dir() else []
-        data["resume_state"] = get_resume_state(pdir)
+        resume = get_resume_state(pdir)
+        data["docs_present"] = resume["docs_present"]
+        data["resume_state"] = resume
         graph_json = pdir / "graphify-out" / "graph.json"
         graph_report = pdir / "graphify-out" / "GRAPH_REPORT.md"
         data["graph_available"] = graph_json.is_file()
