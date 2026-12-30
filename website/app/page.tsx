@@ -53,7 +53,7 @@ export default function HomePage() {
           <div className="inline-flex items-center gap-2 px-3 py-1 rounded-sm bg-surface-container border border-outline mb-6">
             <span className="w-2 h-2 rounded-full bg-success shrink-0" aria-hidden="true" />
             <span className="font-mono text-mono-sm text-on-surface-variant">
-              v1.3.27.12.26 · 14 Skills · 9 Goldfish Agents · 1 Bundled MCP · Zero Core Dependencies
+              v1.3.27.12.26 · Active UAT · 14 Skills · 9 Goldfish Agents · 1 Bundled MCP · Zero Core Dependencies
             </span>
           </div>
 

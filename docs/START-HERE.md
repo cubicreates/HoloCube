@@ -35,7 +35,12 @@
 
 ---
 
+> **Status:** Active User Acceptance Testing (UAT) — core engine, 14 skills, 9 Goldfish agents, and bundled Context7 MCP are live-verified (`11/11` checks passing) and actively refined during real-project UAT.
+
+---
+
 ## 3. How the Dual-Window Flow Works
-1. **Planning (Browser Chat 1 — 0 IDE Tokens):** Paste `.holocube/prompts/planning-mega-prompt.md` into ChatGPT, Gemini, Grok, or DeepSeek. Dream big, structure `FR-xx`/`NFR-xx`/MoSCoW, type `FINALIZE HANDOVER`, and paste the Markdown block back into your IDE.
-2. **Resourcing (NEW Browser Chat 2 + `PRD.md`):** Open a fresh chat, attach `.holocube/docs/PRD.md`, paste `.holocube/prompts/resourcing-mega-prompt.md`, bargain Options A / B / C until locked, type `FINALIZE HANDOVER`, and paste back to save `FEASIBILITY.md` & `SRS.md`.
-3. **IDE Sidebar Execution:** Design (UI UX Pro Max + Stitch + OpenSpec + Goldfish) → Coding (Ruflo/worktrees + Beads + bundled Context7 MCP + Graphify AST + Code Goldfish) → Paranoid QA (Gate 0 Env Triage + `/watch` + `agent-browser` + Strix) → Chill Deployment → Agile Maintenance looping v2 back to Planning.
+1. **Planning (Browser Chat 1 — 0 IDE Tokens):** Just say `"hi"` or describe your idea. Holocube auto-copies the Planning Mega Prompt to your clipboard (plus a clickable `file:///` link). Paste into ChatGPT, Gemini, Grok, or DeepSeek, dream big, type `FINALIZE HANDOVER`, and paste back → saved to visible `holocube/PRD.md` (auto-`.gitignore`d).
+2. **Resourcing (NEW Browser Chat 2 + `holocube/PRD.md`):** Open a fresh chat, attach visible `holocube/PRD.md`, press `Ctrl+V` (auto-copied!), bargain Options A / B / C until locked, type `FINALIZE HANDOVER`, and paste back → saved to `holocube/FEASIBILITY.md` & `holocube/SRS.md`.
+3. **Resume Anytime:** Closed your terminal? Ask *"Hey, where were we?"* — `holocube prime` remembers your generated prompts, attachments, and clickable copy links.
+4. **IDE Sidebar Execution:** Design (UI UX Pro Max + Stitch + OpenSpec + Goldfish) → Coding (Ruflo/worktrees + Beads + bundled Context7 MCP + Graphify AST + Code Goldfish) → Paranoid QA (Gate 0 Env Triage + `/watch` + `agent-browser` + Strix) → Chill Deployment → Agile Maintenance looping v2 back to Planning.

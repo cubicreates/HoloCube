@@ -27,7 +27,7 @@ const COMMANDS: CommandDoc[] = [
     category: "Workspace & Diagnostics",
     mutates: true,
     description:
-      "Initializes `.holocube/` workspace metadata (`project.json`) and standard SDLC subdirectories (`docs/`, `prompts/`, `changes/`, `tasks/`, `memory/`, `qa/`). Supports `--mode external` (0-IDE-token browser chats) or `--mode enterprise` (air-gapped local subagents).",
+      "Initializes hidden `.holocube/` internals (OS-hidden + `.git/info/exclude`) and visible `holocube/` deliverables (auto-added to `.gitignore`). Supports `--mode external` (0-IDE-token browser chats) or `--mode enterprise` (air-gapped local subagents).",
     example: 'py -3 -m core.tools.holocube_cli init --project-dir . --name "MyApp" --mode external',
   },
   {

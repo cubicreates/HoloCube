@@ -30,15 +30,15 @@ const STEPS: TutorialStep[] = [
     department: "Initialize & Capability Broker Check",
     surface: "IDE Sidebar / Terminal",
     summary:
-      "Boot `.holocube/` in `external` mode (0 IDE tokens for browser Planning/Resourcing) or `enterprise` mode (air-gapped local subagents), and inspect all 14 capabilities.",
+      "Boot `.holocube/` (OS-hidden internals) + visible `holocube/` (auto-.gitignored deliverables) in `external` or `enterprise` mode, and inspect all 14 capabilities.",
     whatYouDo: [
       "Open your target project folder (outside the Holocube source repo) in Antigravity, Claude Code, or Codex.",
-      "Initialize `.holocube/` and run `doctor` to confirm all 14 capabilities (including Graphify & bundled Context7 MCP).",
+      "Initialize the clean two-folder layout and run `doctor` to confirm all 14 capabilities (including Graphify & bundled Context7 MCP).",
     ],
     cliCommand:
       'holocube init --project-dir . --name "MyMusicPlayer" --mode external && holocube doctor --project-dir .',
     expectedOutput: 'doctor: ok · capabilities=14 (ui_ux_pro_max=READY, context7=READY_VIA_BUNDLED_MCP, dlp=READY)',
-    outputFiles: [".holocube/project.json"],
+    outputFiles: [".holocube/project.json (hidden)", "holocube/ (visible, .gitignored)"],
   },
   {
     id: "step-02",
@@ -55,8 +55,8 @@ const STEPS: TutorialStep[] = [
     ],
     youType: "I have a project idea: an offline hi-fi music player. Start Planning and give me my Planning Mega Prompt.",
     cliCommand: 'holocube prompt generate --project-dir . --dept planning --idea "Offline hi-fi music player"',
-    expectedOutput: 'prompt generate: ok · dlp_clean=true · saved .holocube/prompts/planning-mega-prompt.md',
-    outputFiles: [".holocube/prompts/planning-mega-prompt.md", ".holocube/docs/PRD.md"],
+    expectedOutput: 'prompt generate: ok · copied_to_clipboard=true · dlp_clean=true',
+    outputFiles: [".holocube/prompts/planning-mega-prompt.md", "holocube/PRD.md"],
   },
   {
     id: "step-03",
@@ -73,8 +73,8 @@ const STEPS: TutorialStep[] = [
     ],
     youType: "Here is the Planning Handover. Save PRD.md and generate my Resourcing Mega Prompt.",
     cliCommand: "holocube prompt generate --project-dir . --dept resourcing",
-    expectedOutput: 'prompt generate: ok · attachments=[".holocube/docs/PRD.md"] · dlp_clean=true',
-    outputFiles: [".holocube/prompts/resourcing-mega-prompt.md", ".holocube/docs/FEASIBILITY.md", ".holocube/docs/SRS.md"],
+    expectedOutput: 'prompt generate: ok · copied_to_clipboard=true · attachments=["holocube/PRD.md"]',
+    outputFiles: [".holocube/prompts/resourcing-mega-prompt.md", "holocube/FEASIBILITY.md", "holocube/SRS.md"],
   },
   {
     id: "step-04",

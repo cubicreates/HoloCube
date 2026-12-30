@@ -7,13 +7,13 @@ All commands run on **Python 3.11+ standard library only** (`py -3 -m core.tools
 ## Commands
 
 ### `init`
-Initialize `.holocube/` workspace structure and privacy mode.
+Initialize the two-folder workspace layout: hidden `.holocube/` (OS-hidden like `.git`, excluded via `.git/info/exclude`) for internal engine state (`project.json`, `AGENTS.md`, `prompts/`, `tasks/`, `memory/`) and visible `holocube/` (auto-added to `.gitignore`) for human-readable deliverables (`PRD.md`, `FEASIBILITY.md`, `SRS.md`, `QA-REPORT.md`, `changes/`).
 ```bash
 holocube init --project-dir . --name "MyApp" --mode external|enterprise --classification TBD|Mini|Medium|Mega
 ```
 
 ### `prime`
-Return a compact session-start snapshot (project metadata, ready tasks, durable memories, and `.holocube/docs/*.md` inventory) to minimize IDE sidebar token usage.
+Return a compact session-start snapshot: project metadata, deterministic `resume_state` (for `"Hey, where were we?"`), ready Beads tasks, durable memories, visible `holocube/*.md` docs, Graphify `graph_available` status, and cached `pip`-style `update_status`.
 ```bash
 holocube prime --project-dir .
 ```
@@ -31,15 +31,16 @@ holocube update --check [--force]
 holocube update --apply [--dry-run]
 ```
 
-### `prompt generate` / `prompt scrub`
-Generate DLP-scrubbed outbound Mega Prompts (`planning`, `resourcing`, `stitch`) saved to `.holocube/prompts/<dept>-mega-prompt.md`, or scan any file through the deterministic secret firewall.
+### `prompt generate` / `prompt copy` / `prompt scrub`
+Generate DLP-scrubbed outbound Mega Prompts (`planning`, `resourcing`, `stitch`) saved to `.holocube/prompts/<dept>-mega-prompt.md` — **automatically copied to your OS clipboard** (pass `--no-copy` to disable) with a clickable `prompt_file_uri` (`file:///...`) fallback link and persistent prompt history.
 ```bash
-holocube prompt generate --project-dir . --dept planning --idea "Your idea"
-holocube prompt generate --project-dir . --dept resourcing [--attach .holocube/docs/PRD.md]
+holocube prompt generate --project-dir . --dept planning --idea "Your idea" [--no-copy]
+holocube prompt generate --project-dir . --dept resourcing [--attach holocube/PRD.md]
 holocube prompt generate --project-dir . --dept stitch --idea "Design tokens + screens"
+holocube prompt copy --project-dir . --dept planning|resourcing|stitch
 holocube prompt scrub --file path/to/file.md
 ```
-- `resourcing` automatically attaches `.holocube/docs/PRD.md` when present.
+- `resourcing` automatically attaches visible `holocube/PRD.md` when present.
 - All outbound prompts pass through `secrets_guard.scrub_outbound_text()` (redacting PEM keys, AWS/GitHub/API tokens, JWTs, URI passwords, and secret key-value fields).
 
 ### `design system` / `design stacks`
